@@ -2,6 +2,9 @@
 // 이름을 다루는 곳은 이 파일 하나뿐이다. 나중에 포털 로그인이 생기면 이 파일만 바꾸면 된다.
 // - playerId(번호표): 처음 들어올 때 만든 긴 무작위 글자. 서버가 "다시 접속한 같은 사람"을 알아보는 데 쓴다.
 // - 둘 다 이 브라우저의 저장소(localStorage)에 기억해 둔다.
+// - 맵(눈꽃마을)도 손님 이름을 같은 키(yut.name)에 써 준다. 그래서 맵에서 정한 이름으로 윷놀이가 열린다.
+
+import { validNickname, NICK_MAX } from '../rules/nickname.js'
 
 // 저장소가 막혀 있을 때(사생활 보호 모드 등) 이번 접속 동안만 쓰는 임시 기억
 const memory = new Map()
@@ -34,7 +37,9 @@ const defaults = () => ({
   dev: Boolean(import.meta.env?.DEV),
 })
 
-// 지금 이 사람의 { playerId, name } (이름을 아직 안 정했으면 name은 null)
+// 지금 이 사람의 { playerId, name, nameTooLong }
+// - 이름을 아직 안 정했으면 name은 null
+// - 저장된 이름이 규칙(8글자)보다 길면 name은 null, nameTooLong은 true (자르지 않고 다시 정하게 한다)
 export function getIdentity(options = {}) {
   const opts = { ...defaults(), ...options }
   const idKey = keyFor('yut.playerId', opts)
@@ -43,7 +48,10 @@ export function getIdentity(options = {}) {
     playerId = crypto.randomUUID()
     write(opts.storage, idKey, playerId)
   }
-  return { playerId, name: read(opts.storage, keyFor('yut.name', opts)) }
+  const saved = read(opts.storage, keyFor('yut.name', opts))
+  const name = validNickname(saved)
+  const nameTooLong = typeof saved === 'string' && [...saved.trim()].length > NICK_MAX
+  return { playerId, name, nameTooLong }
 }
 
 // 닉네임을 기억한다

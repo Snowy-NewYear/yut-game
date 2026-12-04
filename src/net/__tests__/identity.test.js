@@ -58,3 +58,28 @@ test('저장소가 막혀 있어도 오류 없이 playerId를 돌려준다', () 
   expect(id.playerId).toMatch(/^[0-9a-f-]{36}$/)
   expect(() => saveName('연진', { storage: blocked, search: '', dev: false })).not.toThrow()
 })
+
+test('저장된 이름이 9글자 이상이면 name은 null, nameTooLong은 true (자르지 않는다)', () => {
+  const storage = fakeStorage()
+  saveName('가나다라마바사아자', { storage, search: '', dev: false })
+  const me = getIdentity({ storage, search: '', dev: false })
+  expect(me.name).toBe(null)
+  expect(me.nameTooLong).toBe(true)
+})
+
+test('저장된 이름이 규칙에 맞으면 nameTooLong은 false', () => {
+  const storage = fakeStorage()
+  saveName('연진', { storage, search: '', dev: false })
+  expect(getIdentity({ storage, search: '', dev: false })).toMatchObject({ name: '연진', nameTooLong: false })
+})
+
+test('저장된 이름이 없으면 name은 null, nameTooLong은 false', () => {
+  const storage = fakeStorage()
+  expect(getIdentity({ storage, search: '', dev: false })).toMatchObject({ name: null, nameTooLong: false })
+})
+
+test('저장된 이름이 공백뿐이면 다시 정하되 "너무 길다" 안내는 하지 않는다', () => {
+  const storage = fakeStorage()
+  saveName('   ', { storage, search: '', dev: false })
+  expect(getIdentity({ storage, search: '', dev: false })).toMatchObject({ name: null, nameTooLong: false })
+})
