@@ -28,6 +28,12 @@
       "port": 4173
     },
     {
+      "name": "map",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "C:\\Users\\yeonj\\snow-village"],
+      "port": 8080
+    },
+    {
       "name": "yut-server",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
