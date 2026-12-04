@@ -98,3 +98,18 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions → Variab
   ```powershell
   $env:SUPABASE_URL="프로젝트 주소"; $env:SUPABASE_SERVICE_ROLE_KEY="비밀 키"; npm run server
   ```
+
+---
+
+## 10. 눈꽃마을(맵) 연결
+
+맵(`snow-village`)도 이 Supabase 프로젝트를 같이 씁니다. 같은 계정, 같은 닉네임을 쓰기 위해서입니다.
+
+1. **SQL Editor** → **New query**에 이 저장소의 `supabase/village.sql` 내용을 붙여 넣고 **Run**.
+   계정 닉네임 8글자 규칙, 맵이 자기 닉네임을 읽고 쓰는 허락, 맵용 표(`sv_saves`, `sv_board`)가 만들어집니다.
+2. **Realtime → Settings**에서 공개 채널을 허용합니다("Allow public access"가 켜짐, private channels only가 꺼짐).
+   마을에서 다른 사람이 보이게 하는 데 씁니다.
+3. **Authentication → URL Configuration → Redirect URLs**에 아래 두 주소가 있는지 확인합니다.
+   - `https://snowy-newyear.github.io/snow-village/`
+   - `http://localhost:8080/` (내 컴퓨터에서 맵을 시험할 때)
+4. 맵 저장소 `online/config.js`의 `url`, `anonKey`에 이 프로젝트의 주소와 **공개 키**를 넣습니다(8번과 같은 값).
