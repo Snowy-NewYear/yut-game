@@ -198,9 +198,9 @@ async function startWithLogin(timing = FAST) {
 test('로그인 표로 인사하면 me { loggedIn: true, nickname: null }, profile:name 뒤 닉네임이 바뀐다', async () => {
   await startWithLogin()
   const a = connectAs('browser-a', '아무거나', false, 'ta')
-  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: null, authEnabled: true })
+  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: null, authEnabled: true, nameTooLong: false })
   a.emit('profile:name', { name: '  연진  ' })
-  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: '연진', authEnabled: true })
+  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: '연진', authEnabled: true, nameTooLong: false })
   a.emit('quick:join')
   expect((await waitFor(a, 'room')).players).toEqual(['연진'])
 })
@@ -208,7 +208,7 @@ test('로그인 표로 인사하면 me { loggedIn: true, nickname: null }, profi
 test('가짜 표로 인사하면 손님: me { loggedIn: false }, 방의 records에 { guest: true }', async () => {
   await startWithLogin()
   const g = connectAs('guest-1', '손님1', false, 'fake')
-  expect(await waitFor(g, 'me')).toEqual({ loggedIn: false, nickname: null, authEnabled: true })
+  expect(await waitFor(g, 'me')).toEqual({ loggedIn: false, nickname: null, authEnabled: true, nameTooLong: false })
   await waitFor(g, 'where', place('entrance'))
   g.emit('quick:join')
   const view = await waitFor(g, 'room')
@@ -218,7 +218,41 @@ test('가짜 표로 인사하면 손님: me { loggedIn: false }, 방의 records�
 
 test('설정이 없는 서버(빈 저장소)는 me { authEnabled: false }', async () => {
   const g = connectAs('guest-2')
-  expect(await waitFor(g, 'me')).toEqual({ loggedIn: false, nickname: null, authEnabled: false })
+  expect(await waitFor(g, 'me')).toEqual({ loggedIn: false, nickname: null, authEnabled: false, nameTooLong: false })
+})
+
+test('profile:name으로 9글자를 보내면 저장하지 않고 닉네임은 계속 비어 있다', async () => {
+  const store = await startWithLogin()
+  const a = connectAs('browser-a', '아무거나', false, 'ta')
+  await waitFor(a, 'me')
+  a.emit('profile:name', { name: '가나다라마바사아자' })
+  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: null, authEnabled: true, nameTooLong: false })
+  expect(await store.getNickname('ua')).toBe(null)
+})
+
+test('profile:name으로 공백 포함 8글자를 보내면 공백을 빼고 저장한다', async () => {
+  const store = await startWithLogin()
+  const a = connectAs('browser-a', '아무거나', false, 'ta')
+  await waitFor(a, 'me')
+  a.emit('profile:name', { name: '  가나다라마바사아  ' })
+  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: '가나다라마바사아', authEnabled: true, nameTooLong: false })
+  expect(await store.getNickname('ua')).toBe('가나다라마바사아')
+})
+
+test('계정에 9글자 이상 닉네임이 저장돼 있으면 me { nickname: null, nameTooLong: true }, 다시 정하면 풀린다', async () => {
+  const store = await startWithLogin()
+  await store.saveNickname('ua', '가나다라마바사아자차')
+  const a = connectAs('browser-a', '아무거나', false, 'ta')
+  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: null, authEnabled: true, nameTooLong: true })
+  a.emit('profile:name', { name: '연진' })
+  expect(await waitFor(a, 'me')).toEqual({ loggedIn: true, nickname: '연진', authEnabled: true, nameTooLong: false })
+})
+
+test('손님이 9글자 이름으로 인사하면 잘린 이름이 아니라 이름없음으로 들어간다', async () => {
+  const g = connectAs('guest-long', '가나다라마바사아자')
+  await waitFor(g, 'where', place('entrance'))
+  g.emit('quick:join')
+  expect((await waitFor(g, 'room')).players).toEqual(['이름없음'])
 })
 
 test('손님이 user:로 시작하는 이름표를 보내면 받아들이지 않는다', async () => {

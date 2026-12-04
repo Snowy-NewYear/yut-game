@@ -5,11 +5,12 @@ import { createRooms } from './rooms.js'
 import { createMatch, shuffle } from './match.js'
 import { matchResults } from './results.js'
 import { createNullStore } from './store.js'
+import { validNickname } from '../src/rules/nickname.js'
 
-// 닉네임 정리: 앞뒤 공백을 빼고 최대 10글자, 비어 있으면 기본 이름
+// 손님 닉네임: 규칙(1~8글자)에 맞으면 그대로, 아니면 기본 이름 (긴 이름을 잘라 쓰지 않는다.
+// 화면이 미리 막으므로 여기는 마지막 방어다)
 function cleanName(name) {
-  const text = typeof name === 'string' ? name.trim().slice(0, 10) : ''
-  return text || '이름없음'
+  return validNickname(name) ?? '이름없음'
 }
 
 // store: 로그인 확인·닉네임·승패 기록을 다루는 저장소 (store.js). 없으면 로그인·기록이 꺼진다
@@ -20,6 +21,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
   //   place: 'entrance' | 'room' | 'game' (게임 화면을 보는 중) | 'away' (끊김)
   //   matchId: 나가지 않은 게임이 있으면 그 번호, offer: "이어하기/나가기"를 묻는 중인지
   //   userId: 로그인한 계정 id (손님은 null)
+  //   nameTooLong: 계정 닉네임이 8글자보다 길어서 다시 정해야 하는지
   //   record: 대기실에 보여 줄 승률 정보. 손님 { guest: true }, 로그인 { wins, losses }, 모르면 null
   const people = new Map()
   const matches = new Map() // matchId → { match, players: [playerId], code }
@@ -139,6 +141,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       loggedIn: Boolean(person.userId),
       nickname: person.userId ? person.name || null : null,
       authEnabled: store.enabled,
+      nameTooLong: Boolean(person.nameTooLong), // 계정 닉네임이 규칙보다 길어서 다시 정해야 하는지
     })
 
   // 아무 데도 들어가 있지 않은 사람인지 (방을 만들거나 들어갈 수 있는지)
@@ -184,13 +187,15 @@ export function createHub(io, timing = {}, store = createNullStore()) {
         old.disconnect(true)
       }
       if (!person) {
-        person = { playerId, name: '', socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null }
+        person = { playerId, name: '', socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false }
         people.set(playerId, person)
       }
       person.socket = socket
       person.userId = auth?.userId ?? null
       // 로그인한 사람은 계정에 저장된 닉네임 (아직 없으면 빈 이름, 화면이 정하게 한다)
-      person.name = auth ? nickname ?? '' : cleanName(name)
+      // 계정 닉네임이 규칙(8글자)보다 길면 없는 것처럼 다루고 다시 정하게 한다
+      person.name = auth ? validNickname(nickname) ?? '' : cleanName(name)
+      person.nameTooLong = Boolean(auth && nickname && !validNickname(nickname))
       await loadRecord(person)
       if (person.socket !== socket) return // 기다리는 사이 다른 창이 이어받았다
       ready = true
@@ -226,7 +231,14 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     // 로그인한 사람이 게임 닉네임을 정한다 (계정에 저장되어 다른 기기에서도 같다)
     on('profile:name', ({ name }) => {
       if (!person.userId) return
-      person.name = cleanName(name)
+      const valid = validNickname(name)
+      if (!valid) {
+        // 규칙에 안 맞는 이름은 저장하지 않는다. 화면은 닉네임 정하기에 그대로 머문다
+        sendMe(person)
+        return
+      }
+      person.name = valid
+      person.nameTooLong = false
       store.saveNickname(person.userId, person.name).catch((error) => console.error('닉네임 저장 중 오류:', error))
       sendMe(person)
     })
