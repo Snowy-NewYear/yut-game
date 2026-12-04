@@ -89,9 +89,11 @@ test('로그인 버튼은 로그인을 쓸 수 있을 때만, 로그인했으면
   const guest = draw(<EntranceScreen name="가" onSignIn={() => {}} />)
   expect(guest).toContain('카카오로 로그인')
   expect(guest).toContain('구글로 로그인')
-  const mine = draw(<EntranceScreen name="가" loggedIn onSignIn={() => {}} />)
+  const mine = draw(<EntranceScreen name="가" loggedIn onSignIn={() => {}} onSignOut={() => {}} />)
   expect(mine).toContain('로그아웃')
   expect(mine).not.toContain('카카오')
+  // 맵 안에서는 로그아웃을 넘기지 않는다 → 버튼이 없다
+  expect(draw(<EntranceScreen name="가" loggedIn />)).not.toContain('로그아웃')
 })
 
 // ---------- 초대코드 ----------
@@ -150,9 +152,15 @@ test('대기실: 방 정보를 받기 전에도 오류가 없다', () => expect(
 // ---------- 그 밖 ----------
 test('닉네임 화면: 손님과 로그인한 사람', () => {
   const guest = draw(<NameScreen onSave={() => {}} onSignIn={() => {}} />)
-  expect(guest).toContain('maxLength="10"')
+  expect(guest).toContain('maxLength="8"')
+  expect(guest).toContain('최대 8글자')
+  expect(guest).not.toContain('name-notice')
   expect(guest).toContain('카카오로 로그인')
   expect(draw(<NameScreen account onSave={() => {}} />)).toContain('게임에서 쓸 닉네임')
+  // 저장된 이름이 너무 길 때의 안내, 맵 안처럼 onSignIn이 없으면 로그인 버튼 없음
+  const again = draw(<NameScreen onSave={() => {}} notice="8글자까지만 돼요, 다시 정해 주세요" />)
+  expect(again).toContain('8글자까지만 돼요, 다시 정해 주세요')
+  expect(again).not.toContain('카카오')
 })
 
 test('결과 화면: 우승자, 우승자 없이 끝난 판', () => {

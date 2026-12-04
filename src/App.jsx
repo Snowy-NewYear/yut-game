@@ -13,7 +13,12 @@ import YutTestScreen from './ui/YutTestScreen.jsx'
 import { isInVillage, exitToVillage } from './net/village.js'
 
 // 맵(눈꽃마을) 안에서 열렸으면 입구에 "마을로" 버튼을 단다 (주소로 바로 열면 없음)
-const onVillage = isInVillage() ? () => exitToVillage() : undefined
+const inVillage = isInVillage()
+const onVillage = inVillage ? () => exitToVillage() : undefined
+// 맵 안에서는 로그인을 맵 입구에서 하므로, 윷놀이 자체의 로그인·로그아웃 버튼을 숨긴다
+const canSignIn = authEnabled && !inVillage
+// 저장된 이름이 규칙(8글자)보다 길 때 띄우는 안내
+const TOO_LONG = '8글자까지만 돼요, 다시 정해 주세요'
 
 export default function App() {
   const [identity, setIdentity] = useState(() => getIdentity())
@@ -33,7 +38,8 @@ export default function App() {
           saveName(name)
           setIdentity(getIdentity())
         }}
-        onSignIn={authEnabled ? auth.signIn : undefined}
+        onSignIn={canSignIn ? auth.signIn : undefined}
+        notice={identity.nameTooLong ? TOO_LONG : undefined}
       />
     )
   }
@@ -51,7 +57,13 @@ function Online({ identity, auth }) {
 
   // 처음 로그인한 사람: 게임에서 쓸 닉네임을 정한다 (계정에 저장)
   if (me?.loggedIn && !me.nickname) {
-    return <NameScreen account onSave={(name) => send('profile:name', { name })} />
+    return (
+      <NameScreen
+        account
+        notice={me.nameTooLong ? TOO_LONG : undefined}
+        onSave={(name) => send('profile:name', { name })}
+      />
+    )
   }
 
   if (server.gameOver) return <ResultScreen winner={server.gameOver.winner} onBack={server.clearGameOver} />
@@ -93,8 +105,8 @@ function Online({ identity, auth }) {
     <EntranceScreen
       name={me?.loggedIn ? me.nickname : identity.name}
       loggedIn={Boolean(me?.loggedIn)}
-      onSignIn={authEnabled && me?.authEnabled ? auth.signIn : undefined}
-      onSignOut={auth.signOut}
+      onSignIn={canSignIn && me?.authEnabled ? auth.signIn : undefined}
+      onSignOut={inVillage ? undefined : auth.signOut}
       onVillage={onVillage}
       error={server.roomError}
       onQuick={() => send('quick:join')}

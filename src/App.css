@@ -1442,6 +1442,17 @@ body {
   color: #26221d;
 }
 
+/* 닉네임을 다시 정해야 할 때 위에 띄우는 안내 (저장된 이름이 8글자보다 길 때) */
+.name-notice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 2px solid #a2382f;
+  background: #f6d7cf;
+  color: #7a1f16;
+  font-size: 15px;
+  text-align: center;
+}
+
 .name-enter {
   min-height: 52px;
   border: 0;
