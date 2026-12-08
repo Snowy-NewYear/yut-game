@@ -83,3 +83,33 @@ test('저장된 이름이 공백뿐이면 다시 정하되 "너무 길다" 안�
   saveName('   ', { storage, search: '', dev: false })
   expect(getIdentity({ storage, search: '', dev: false })).toMatchObject({ name: null, nameTooLong: false })
 })
+
+// 맵(눈꽃마을)에서 손님으로 들어왔을 때: 윷놀이 이름이 아직 없어도 맵 이름(nick)으로 바로 들어간다
+test('맵 안에서는 yut.name이 없으면 맵 이름(nick)을 쓰고 yut.name에도 저장한다', () => {
+  const storage = fakeStorage()
+  storage.setItem('nick', '말랑한꿀떡')
+  const me = getIdentity({ storage, search: '', dev: false, inVillage: true })
+  expect(me.name).toBe('말랑한꿀떡')
+  expect(storage.data['yut.name']).toBe('말랑한꿀떡')
+})
+
+test('맵 밖(주소로 바로 열기)에서는 맵 이름을 쓰지 않는다', () => {
+  const storage = fakeStorage()
+  storage.setItem('nick', '말랑한꿀떡')
+  expect(getIdentity({ storage, search: '', dev: false, inVillage: false }).name).toBe(null)
+})
+
+test('맵 안이어도 yut.name이 있으면 그것을 쓴다', () => {
+  const storage = fakeStorage()
+  storage.setItem('nick', '맵이름')
+  saveName('윷이름', { storage, search: '', dev: false })
+  expect(getIdentity({ storage, search: '', dev: false, inVillage: true }).name).toBe('윷이름')
+})
+
+test('맵 이름이 8글자보다 길면 쓰지 않는다 (자르지 않음)', () => {
+  const storage = fakeStorage()
+  storage.setItem('nick', '아주아주긴맵이름입니다')
+  const me = getIdentity({ storage, search: '', dev: false, inVillage: true })
+  expect(me.name).toBe(null)
+  expect(storage.data['yut.name']).toBe(undefined)
+})

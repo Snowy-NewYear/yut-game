@@ -21,7 +21,8 @@ const canSignIn = authEnabled && !inVillage
 const TOO_LONG = '8글자까지만 돼요, 다시 정해 주세요'
 
 export default function App() {
-  const [identity, setIdentity] = useState(() => getIdentity())
+  // 맵 안이면 맵에서 정한 손님 이름을 이어받는다
+  const [identity, setIdentity] = useState(() => getIdentity({ inVillage }))
   const auth = useAuth()
 
   // 개발용 윷 던지기 연습 화면: 주소 뒤에 ?yut-test
@@ -36,7 +37,7 @@ export default function App() {
       <NameScreen
         onSave={(name) => {
           saveName(name)
-          setIdentity(getIdentity())
+          setIdentity(getIdentity({ inVillage }))
         }}
         onSignIn={canSignIn ? auth.signIn : undefined}
         notice={identity.nameTooLong ? TOO_LONG : undefined}

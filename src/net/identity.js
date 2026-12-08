@@ -35,6 +35,7 @@ const defaults = () => ({
   storage: globalThis.localStorage,
   search: globalThis.location?.search ?? '',
   dev: Boolean(import.meta.env?.DEV),
+  inVillage: false,
 })
 
 // 지금 이 사람의 { playerId, name, nameTooLong }
@@ -48,8 +49,19 @@ export function getIdentity(options = {}) {
     playerId = crypto.randomUUID()
     write(opts.storage, idKey, playerId)
   }
-  const saved = read(opts.storage, keyFor('yut.name', opts))
-  const name = validNickname(saved)
+  const nameKey = keyFor('yut.name', opts)
+  const saved = read(opts.storage, nameKey)
+  let name = validNickname(saved)
+  // 맵 안에서 열렸는데 윷놀이 이름이 없으면, 맵에서 정한 이름(nick)을 그대로 쓴다.
+  // 맵과 윷놀이는 같은 사이트라 저장소를 같이 본다. 그래서 맵 손님이 이름 화면 없이 바로 들어온다.
+  // 맵 이름이 규칙(8글자)에 안 맞으면 쓰지 않는다(자르지 않음).
+  if (!name && saved == null && opts.inVillage) {
+    const mapName = validNickname(read(opts.storage, 'nick'))
+    if (mapName) {
+      write(opts.storage, nameKey, mapName)
+      name = mapName
+    }
+  }
   const nameTooLong = typeof saved === 'string' && [...saved.trim()].length > NICK_MAX
   return { playerId, name, nameTooLong }
 }
