@@ -1387,27 +1387,103 @@ body {
   font-size: 27px;
 }
 
+/* ---------- 대기실 (보내 주신 대기실 그림에서 잘라 만든 픽셀 판 public/room/*.png) ---------- */
+.room-frame {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* 판 위에 올리는 글자 (판 그림보다 위에) */
+.room-text {
+  position: relative;
+  white-space: nowrap;
+}
+
+.room-exit,
+.room-start,
+.room-pill,
+.seat-badge {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 내 자리는 통째로 버튼 (여백은 .seat 그대로) */
+.seat.mine {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.room-exit,
+.room-title,
+.room-code,
+.seat,
+.room-hint,
+.room-start,
+.picker,
+.picker-dim {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.room-exit {
+  display: flex;
+  align-items: center;
+  padding-left: 54px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: 20px;
+  color: #fff3db;
+}
+
 .room-title {
   display: grid;
   place-items: center;
-  padding-top: 5px;
-  color: #ffd978;
-  font-size: 26px;
-  text-shadow: 0 2px 0 #2a0f0c;
+}
+
+.room-title h1 {
+  position: relative;
+  margin: 0 0 4px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-weight: 400;
+  font-size: 34px;
+  color: #fff3db;
+  -webkit-text-stroke: 0.16em #4a2412;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #4a2412;
 }
 
 .room-code {
-  position: absolute;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  font-size: 14px;
-  text-shadow: 0 2px 0 #0e1530;
+  gap: 6px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
 }
 
-.room-code .tiles {
-  text-shadow: none;
+.room-code-label {
+  margin-right: 6px;
+  white-space: nowrap;
+  font-size: 20px;
+  color: #fff3db;
+  text-shadow: 0 2px 0 #241a48;
+}
+
+.room-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 54px;
+  font-size: 30px;
+  line-height: 1;
+  color: #4a2412;
 }
 
 .seat {
@@ -1415,15 +1491,18 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 34px 6px 6px;
-  color: #26221d;
+  gap: 2px;
+  padding: 62px 8px 12px; /* 위쪽은 방장·나·빼기 배지 줄 */
+  color: #4a2412;
+}
+
+.seat > *:not(.room-frame) {
+  position: relative;
 }
 
 .seat.empty {
-  gap: 10px;
-  padding: 6px;
-  color: #b6bed2;
+  gap: 14px;
+  padding-top: 8px;
 }
 
 .seat-name {
@@ -1431,58 +1510,190 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 22px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: 28px;
   line-height: 1.15;
+}
+
+.seat.empty .seat-name {
+  color: #d9d2f5;
 }
 
 .seat-record {
   min-height: 1.2em;
-  font-size: 14px;
-  color: #6b4424;
+  font-size: 16px;
+  font-weight: 700;
+  color: #8a5a33;
   white-space: nowrap;
 }
 
 .seat-badge {
-  position: absolute;
-  left: 9px;
-  top: 15px;
-  padding: 2px 7px;
-  background: #a2382f;
-  color: #fff3d6;
-  font-size: 13px;
-}
-
-.seat-button {
-  min-height: 44px;
+  position: absolute !important;
+  top: 18px;
+  left: 22px;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
   padding: 0 14px;
-  background: #6d4524;
-  color: #f6ecd4;
-  font-size: 17px;
-  box-shadow: inset 0 -3px #2b1a0e;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: 18px;
+  color: #fff3db;
 }
 
-.seat-button.remove {
-  position: absolute;
-  right: 8px;
-  top: 14px;
-  min-width: 44px;
-  padding: 0 8px;
-  background: #4e2f17;
+.seat-badge.host {
+  padding-left: 46px;
+}
+
+.seat-badge.right {
+  left: auto;
+  right: 22px;
+}
+
+.room-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  margin-top: 4px;
+  padding: 0 18px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
   font-size: 16px;
+  color: #fff3db;
+}
+
+.room-pill.big {
+  height: 54px;
+  padding: 0 26px;
+  font-size: 20px;
 }
 
 .room-hint {
-  position: absolute;
-  margin: 0;
   display: flex;
   align-items: center;
+  margin: 0;
 }
 
-.room-hint span {
-  padding: 7px 12px;
-  background: rgba(20, 28, 51, 0.88);
-  color: #fff;
-  font-size: 16px;
+.room-bubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 24px 0 56px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff3db;
+}
+
+.room-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 8px;
+  color: #fff3db;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+}
+
+.room-start:disabled {
+  cursor: default;
+  filter: grayscale(0.6) brightness(0.8);
+}
+
+.room-start > span:not(.room-frame) {
+  position: relative;
+}
+
+.room-start-label {
+  font-size: 36px;
+  line-height: 1;
+  -webkit-text-stroke: 0.12em #5a1a10;
+  paint-order: stroke fill;
+}
+
+.room-start-sub {
+  font-size: 15px;
+}
+
+/* 받침대 위 캐릭터 */
+.character-stand {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.character-stand > .character-stand-ped {
+  position: absolute;
+  left: 4%;
+  bottom: 0;
+}
+
+.character-stand > img {
+  position: absolute;
+  left: 10%;
+  top: -2%;
+  image-rendering: pixelated;
+}
+
+/* 캐릭터 고르기 창 */
+.picker-dim {
+  background: rgba(20, 16, 50, 0.55);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 30px 30px 24px;
+  color: #4a2412;
+}
+
+.picker > *:not(.room-frame) {
+  position: relative;
+  flex: none;
+}
+
+.picker h2 {
+  margin: 0;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.picker-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 84px;
+  padding: 4px 0;
+  background: #fff6e4;
+  border: 3px solid #e2c08c;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6a3a18;
+  cursor: pointer;
+}
+
+.picker-cell img {
+  width: 54px;
+  height: 54px;
+  image-rendering: pixelated;
+}
+
+.picker-cell.mine {
+  border-color: #b8322a;
+  background: #fff;
+  box-shadow: 0 0 0 3px #b8322a;
 }
 
 .notice {

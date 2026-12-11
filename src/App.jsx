@@ -88,6 +88,7 @@ function Online({ identity, auth }) {
         onStart={() => send('room:start')}
         onLeave={() => send('room:leave')}
         onBot={(add) => send('room:bot', { add })}
+        onCharacter={(character) => send('room:character', { character })}
       />
     )
   }

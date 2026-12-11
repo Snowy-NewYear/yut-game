@@ -28,6 +28,9 @@ export function fitScreen({ width, height, safe = {} }) {
 }
 
 // 실제 화면에서 TAP(44px) 이상이 되는 높이 (그릴 크기 기준)
+// 왼쪽 위 구석 버튼(대기실 나가기, 로비 마을로)의 폭
+const LEAVE_W = 120
+
 const tapSize = (scale) => Math.max(44, Math.ceil(TAP / scale))
 
 const box = (left, top, width, height) => ({ left: Math.floor(left), top: Math.floor(top), width: Math.floor(width), height: Math.floor(height) })
@@ -64,7 +67,7 @@ export function lobbyLayout({ scale, L, T, R, B, CL, CR, CH }, { village = false
   const standGap = Math.round(tray * 0.04)
   const stand = (side, row) =>
     box(side ? trayX + tray + standGap : trayX - standGap - standW, trayY + Math.round(tray * (row ? 0.52 : 0.06)), standW, standH)
-  const villageW = 92 // 대기실의 "나가기" 버튼과 같은 크기
+  const villageW = LEAVE_W // 대기실의 "나가기" 버튼과 같은 크기
   const nameX = village ? L + villageW + GAP : L
   return {
     ...(village && { village: box(L, T, villageW, topH) }),
@@ -82,21 +85,22 @@ export function lobbyLayout({ scale, L, T, R, B, CL, CR, CH }, { village = false
 // 가운데 덩어리: 위에 방 이름·초대코드, 가운데 자리 네 장, 아래에 안내 글
 export function roomLayout({ scale, L, T, R, B, CL, CR, CH }) {
   const codeW = 228
-  const titleW = Math.min(220, CR - CL - 2 * (codeW + 12))
-  const y = T + 58
-  const startH = 66
+  const titleW = Math.min(300, CR - CL - 2 * (codeW + 12))
+  const y = T + 84 // 위쪽: 나가기, 현판(매화), 초대코드
+  const startH = 76
+  const startW = 220
   const gap = 10
   const w = Math.floor((CR - CL - gap * 3) / 4)
   // 자리 카드는 쓸 수 있는 높이의 80%까지만, 그리고 너무 길어지지 않게. 위아래 가운데에 둔다
   const room = B - y - startH - 10
-  const seatH = Math.min(Math.round(room * 0.8), CH - 150)
+  const seatH = Math.min(Math.round(room * 0.8), CH - 170)
   const seatY = y + Math.floor((room - seatH) / 2)
   return {
-    leave: box(L, T, 92, tapSize(scale)),
-    title: box((CL + CR - titleW) / 2, seatY - 58, titleW, 48),
-    code: box(CR - codeW, seatY - 58, codeW, 46),
+    leave: box(L, T, LEAVE_W, tapSize(scale)),
+    title: box((CL + CR - titleW) / 2, seatY - 84, titleW, 74),
+    code: box(CR - codeW, seatY - 70, codeW, 54),
     seats: [0, 1, 2, 3].map((i) => box(CL + i * (w + gap), seatY, w, seatH)),
-    hint: box(CL, seatY + seatH + 10, Math.min(CR - CL, R - 212 - CL), startH - 10),
-    start: box(R - 200, B - startH, 200, startH),
+    hint: box(CL, seatY + seatH + 10, Math.min(CR - CL, R - startW - 12 - CL), startH - 10),
+    start: box(R - startW, B - startH, startW, startH),
   }
 }

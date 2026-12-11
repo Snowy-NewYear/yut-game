@@ -3,6 +3,7 @@ import { test, expect, vi } from 'vitest'
 import { renderToStaticMarkup as draw } from 'react-dom/server'
 import EntranceScreen from '../EntranceScreen.jsx'
 import RoomScreen from '../RoomScreen.jsx'
+import CharacterPicker from '../CharacterPicker.jsx'
 import NameScreen from '../NameScreen.jsx'
 import ResultScreen from '../ResultScreen.jsx'
 import NoticeScreen from '../NoticeScreen.jsx'
@@ -202,9 +203,9 @@ test('대기실: 공개/비공개, 초대코드, 들어오는 방법, 승률', (
 })
 
 test('대기실: 방장만 컴퓨터를 넣고 빼고 시작한다', () => {
-  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['나가기', '컴퓨터1 빼기', '컴퓨터 넣기', '시작'])
+  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['나가기', '캐릭터 바꾸기', '컴퓨터1 빼기', '컴퓨터 넣기', '시작'])
   const guest = draw(<RoomScreen view={view({ bots: 1, myIndex: 1 })} />)
-  expect(labels(guest)).toEqual(['나가기'])
+  expect(labels(guest)).toEqual(['나가기', '캐릭터 바꾸기'])
   expect(guest).toContain('방장이 시작하기를')
 })
 
@@ -213,6 +214,24 @@ test('대기실: 자리는 늘 네 칸이고, 혼자면 시작할 수 없다', (
   expect(alone.match(/class="seat /g)).toHaveLength(4)
   expect(alone).toMatch(/<button[^>]*aria-label="시작"[^>]*disabled/)
   expect(draw(<RoomScreen view={view({ players: ['연진'], bots: 1 })} />)).not.toMatch(/<button[^>]*aria-label="시작"[^>]*disabled/)
+})
+
+test('대기실: 자리마다 캐릭터가 자리 순서 색(빨강·파랑·초록·노랑) 받침대 위에 선다, 같은 캐릭터도 된다', () => {
+  const html = draw(<RoomScreen view={view({ characters: ['tiger', 'tiger', 'pig'], bots: 1 })} />)
+  expect(html.match(/<img src="[^"]*chars\/tiger\.png"/g)).toHaveLength(2) // (그림 미리 받기 link는 빼고 센다)
+  expect(html).toContain('chars/pig.png')
+  expect(html.indexOf('ped-red')).toBeLessThan(html.indexOf('ped-blue'))
+  expect(html.indexOf('ped-blue')).toBeLessThan(html.indexOf('ped-green'))
+  expect(html).toContain('room/seat.png')
+  expect(html).toContain('room/seat-empty.png')
+})
+
+test('캐릭터 고르기 창: 12종 모두 누를 수 있고 지금 내 캐릭터만 눌린 표시', () => {
+  const html = draw(<CharacterPicker box={{ left: 0, top: 0, width: 900, height: 300 }} current="dog" onPick={() => {}} onClose={() => {}} />)
+  expect(labels(html)).toEqual(['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지', '닫기'])
+  expect(html).not.toContain('disabled')
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
+  expect(html).toMatch(/aria-label="개" aria-pressed="true"/)
 })
 
 test('대기실: 방 정보를 받기 전에도 오류가 없다', () => expect(draw(<RoomScreen view={null} />)).toContain('방에 들어가는 중'))
