@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { getFreshToken } from './auth.js'
+import { myCharacter } from '../ui/characters.js'
 
 // 접속할 서버 주소: 빌드할 때 VITE_SERVER_URL로 정한다. 없으면 내 컴퓨터의 서버.
 export const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:3001'
@@ -40,7 +41,8 @@ export function useServer(identity, session = null) {
       // (창을 오래 숨겼다 돌아오면 가지고 있던 표가 만료됐을 수 있고, 그대로 보내면 손님으로 들어가 버린다)
       const token = userId ? (await getFreshToken()) ?? tokenRef.current : null
       if (!socket.connected) return
-      socket.emit('hello', { playerId: identity.playerId, name: identity.name, resume: inGameRef.current, token })
+      // character: 처음 캐릭터는 맵에서 쓰던 캐릭터 (방에서 바꾸면 서버가 기억한다)
+      socket.emit('hello', { playerId: identity.playerId, name: identity.name, resume: inGameRef.current, token, character: myCharacter() })
     })
     socket.on('disconnect', () => {
       if (!replaced) setStatus('connecting')

@@ -344,3 +344,15 @@ describe('낙', () => {
     expect(s.lastSticks).toEqual({ faces: [true, true, false, false], out: [false, false, true, false] })
   })
 })
+
+test('createGame에 자리마다 색과 캐릭터를 주면 그대로 쓰고, 안 주면 차례 순서의 색을 쓴다', () => {
+  const g = createGame(['가', '나'], [{ color: '#43a047', character: 'pig' }, { color: '#e53935', character: 'pig' }])
+  expect(g.players).toEqual([
+    { name: '가', color: '#43a047', character: 'pig' },
+    { name: '나', color: '#e53935', character: 'pig' },
+  ])
+  expect(createGame(['가', '나']).players).toEqual([
+    { name: '가', color: '#e53935' },
+    { name: '나', color: '#1e88e5' },
+  ])
+})

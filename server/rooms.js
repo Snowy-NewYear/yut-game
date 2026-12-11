@@ -4,6 +4,9 @@
 // 방장은 빈자리에 컴퓨터를 넣거나 뺄 수 있다 (사람 + 컴퓨터 합쳐 4자리까지).
 // 사람과 컴퓨터를 합쳐 2명 이상이면 방장이 시작한다. 넣은 컴퓨터만큼만 자리가 생긴다.
 
+import { PLAYER_COLORS } from '../src/rules/game.js'
+import { CHARACTERS, DEFAULT_CHARACTER, validCharacter } from '../src/rules/characters.js'
+
 export const MAX_PLAYERS = 4
 
 // 초대코드에 쓰는 글자 (헷갈리는 O, 0, I, 1은 뺐다)
@@ -11,7 +14,7 @@ export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CODE_LENGTH = 4
 
 export function createRooms({ startMatch, random = Math.random }) {
-  // code → { code, players: [{ playerId, name }], bots: 컴퓨터 수, started, isPublic: 공개방인지 }  (players[0]이 방장)
+  // code → { code, players: [{ playerId, name, character }], bots: 컴퓨터 캐릭터들(개수 = 컴퓨터 수), started, isPublic: 공개방인지 }  (players[0]이 방장)
   const rooms = new Map()
 
   // 아직 없는 새 코드를 만든다
@@ -24,6 +27,9 @@ export function createRooms({ startMatch, random = Math.random }) {
   }
 
   // 화면에서 온 코드는 글자일 때만 찾는다 (이상한 값이 와도 서버가 멈추지 않게)
+  // 사람 한 명의 자리 정보 (캐릭터가 이상한 값이면 기본 캐릭터)
+  const seatOf = ({ playerId, name, character }) => ({ playerId, name, character: validCharacter(character) ?? DEFAULT_CHARACTER })
+
   const find = (code) => (typeof code === 'string' ? rooms.get(code.trim().toUpperCase()) : undefined)
 
   // 이 사람이 들어가 있는 "시작 전" 방의 코드.
@@ -43,9 +49,9 @@ export function createRooms({ startMatch, random = Math.random }) {
 
   return {
     // isPublic이 정확히 true일 때만 공개방 (이상한 값이 와서 비공개방이 열리지 않게)
-    create({ playerId, name }, { isPublic } = {}) {
+    create(person, { isPublic } = {}) {
       const code = newCode()
-      rooms.set(code, { code, players: [{ playerId, name }], bots: 0, started: false, isPublic: isPublic === true })
+      rooms.set(code, { code, players: [seatOf(person)], bots: [], started: false, isPublic: isPublic === true })
       return code
     },
 
@@ -60,15 +66,16 @@ export function createRooms({ startMatch, random = Math.random }) {
       return this.create(person, { isPublic: true })
     },
 
-    join(code, { playerId, name }) {
+    join(code, person) {
+      const { playerId } = person
       const room = find(code)
       if (!room) return { ok: false, error: 'NOT_FOUND' }
       if (room.started) return { ok: false, error: 'STARTED' }
       if (room.players.some((p) => p.playerId === playerId)) return { ok: true }
       if (room.players.length >= MAX_PLAYERS) return { ok: false, error: 'FULL' }
       // 컴퓨터가 자리를 다 채웠으면 컴퓨터 하나를 빼고 사람이 앉는다 (사람이 우선)
-      if (room.players.length + room.bots >= MAX_PLAYERS) room.bots--
-      room.players.push({ playerId, name })
+      if (room.players.length + room.bots.length >= MAX_PLAYERS) room.bots.pop()
+      room.players.push(seatOf(person))
       return { ok: true }
     },
 
@@ -85,28 +92,39 @@ export function createRooms({ startMatch, random = Math.random }) {
     // 방장이 빈자리에 컴퓨터를 넣는다 (자리가 남아 있을 때만)
     addBot(playerId) {
       const room = hostRoom(playerId)
-      if (!room || room.players.length + room.bots >= MAX_PLAYERS) return false
-      room.bots++
+      if (!room || room.players.length + room.bots.length >= MAX_PLAYERS) return false
+      room.bots.push(CHARACTERS[Math.floor(random() * CHARACTERS.length)])
       return true
     },
 
     // 방장이 컴퓨터 하나를 뺀다
     removeBot(playerId) {
       const room = hostRoom(playerId)
-      if (!room || room.bots === 0) return false
-      room.bots--
+      if (!room || room.bots.length === 0) return false
+      room.bots.pop()
       return true
     },
 
     // 방장이고, 사람과 컴퓨터를 합쳐 2명 이상이고, 아직 시작 전일 때만 시작
     start(playerId) {
       const room = hostRoom(playerId)
-      if (!room || room.players.length + room.bots < 2) return false
+      if (!room || room.players.length + room.bots.length < 2) return false
       room.started = true
-      const seats = room.players.map((p) => ({ playerId: p.playerId, name: p.name, kind: 'human' }))
-      for (let n = 1; n <= room.bots; n++) seats.push({ playerId: null, name: `컴퓨터${n}`, kind: 'bot' })
+      const seats = room.players.map((p) => ({ playerId: p.playerId, name: p.name, kind: 'human', character: p.character }))
+      room.bots.forEach((character, i) => seats.push({ playerId: null, name: `컴퓨터${i + 1}`, kind: 'bot', character }))
+      // 받침대 색: 대기실 자리 순서 그대로 (게임에서 차례 순서가 섞여도 색은 따라간다)
+      seats.forEach((seat, i) => (seat.color = PLAYER_COLORS[i]))
       startMatch(room.code, seats)
       return true
+    },
+
+    // 시작 전 방에서 내 캐릭터를 바꾼다. 바뀌면 방 코드, 아니면 null
+    setCharacter(playerId, character) {
+      const room = rooms.get(codeOf(playerId))
+      const valid = validCharacter(character)
+      if (!room || !valid) return null
+      room.players.find((p) => p.playerId === playerId).character = valid
+      return room.code
     },
 
     // 게임이 끝나면 방을 지운다
@@ -120,7 +138,15 @@ export function createRooms({ startMatch, random = Math.random }) {
     view(code) {
       const room = rooms.get(code)
       if (!room) return null
-      return { code: room.code, players: room.players.map((p) => p.name), hostIndex: 0, started: room.started, bots: room.bots, isPublic: room.isPublic }
+      return {
+        code: room.code,
+        players: room.players.map((p) => p.name),
+        characters: [...room.players.map((p) => p.character), ...room.bots], // 자리 순서대로 (사람 → 컴퓨터)
+        hostIndex: 0,
+        started: room.started,
+        bots: room.bots.length,
+        isPublic: room.isPublic,
+      }
     },
   }
 }

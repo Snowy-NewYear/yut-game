@@ -2,7 +2,7 @@
 import { test, expect } from 'vitest'
 import { createRooms, CODE_LETTERS } from '../rooms.js'
 
-const p = (id) => ({ playerId: id, name: id })
+const p = (id, character) => ({ playerId: id, name: id, character })
 
 function setup(random) {
   const started = []
@@ -33,7 +33,7 @@ test('코드로 들어가면 들어온 순서대로 목록에 보인다, 소문�
   const { rooms } = setup()
   const code = rooms.create(p('a'))
   expect(rooms.join(code.toLowerCase(), p('b'))).toEqual({ ok: true })
-  expect(rooms.view(code)).toEqual({ code, players: ['a', 'b'], hostIndex: 0, started: false, bots: 0, isPublic: false })
+  expect(rooms.view(code)).toEqual({ code, players: ['a', 'b'], characters: ['rabbit', 'rabbit'], hostIndex: 0, started: false, bots: 0, isPublic: false })
   expect(rooms.codeOf('b')).toBe(code)
   expect(rooms.members(code)).toEqual(['a', 'b'])
 })
@@ -62,8 +62,8 @@ test('방장만, 2명 이상일 때만 시작할 수 있다', () => {
     {
       code,
       seats: [
-        { playerId: 'a', name: 'a', kind: 'human' },
-        { playerId: 'b', name: 'b', kind: 'human' },
+        { playerId: 'a', name: 'a', kind: 'human', character: 'rabbit', color: '#e53935' },
+        { playerId: 'b', name: 'b', kind: 'human', character: 'rabbit', color: '#1e88e5' },
       ],
     },
   ])
@@ -79,7 +79,7 @@ test('시작 전에 방장이 나가면 다음 사람이 방장이 되고, 모�
   rooms.join(code, p('b'))
   rooms.join(code, p('c'))
   expect(rooms.leave('a')).toBe(code)
-  expect(rooms.view(code)).toEqual({ code, players: ['b', 'c'], hostIndex: 0, started: false, bots: 0, isPublic: false })
+  expect(rooms.view(code)).toEqual({ code, players: ['b', 'c'], characters: ['rabbit', 'rabbit'], hostIndex: 0, started: false, bots: 0, isPublic: false })
   rooms.leave('b')
   rooms.leave('c')
   expect(rooms.view(code)).toBe(null)
@@ -228,4 +228,48 @@ test('공개방의 방장이 나가면 다음 사람이 방장이고, 여전히 
   rooms.leave('a')
   expect(rooms.quick(p('c'))).toBe(code)
   expect(rooms.addBot('b')).toBe(true)
+})
+
+// ---------- 캐릭터와 받침대 색 ----------
+test('들어올 때 가져온 캐릭터가 자리에 보이고, 이상한 값이면 토끼다. 같은 캐릭터도 여러 명 쓸 수 있다', () => {
+  const { rooms } = setup()
+  const code = rooms.create(p('a', 'tiger'))
+  rooms.join(code, p('b', 'tiger'))
+  rooms.join(code, p('c', 'unicorn'))
+  expect(rooms.view(code).characters).toEqual(['tiger', 'tiger', 'rabbit'])
+})
+
+test('시작 전 방에서 내 캐릭터를 바꿀 수 있다 (목록에 있는 것만, 시작한 뒤에는 안 됨)', () => {
+  const { rooms } = setup()
+  const code = rooms.create(p('a', 'tiger'))
+  rooms.join(code, p('b'))
+  expect(rooms.setCharacter('b', 'pig')).toBe(code)
+  expect(rooms.setCharacter('b', 'unicorn')).toBe(null)
+  expect(rooms.setCharacter('zz', 'pig')).toBe(null) // 방에 없는 사람
+  expect(rooms.view(code).characters).toEqual(['tiger', 'pig'])
+  rooms.start('a')
+  expect(rooms.setCharacter('b', 'dog')).toBe(null)
+})
+
+test('컴퓨터는 12종 중 하나를 무작위로 받고, 자리 순서대로 캐릭터가 보인다', () => {
+  const { rooms } = setup(sequence([0, 0, 0, 0, 11 / 12, 2 / 12]))
+  const code = rooms.create(p('a', 'dog')) // 코드 4글자에 랜덤 4번
+  rooms.addBot('a')
+  rooms.addBot('a')
+  expect(rooms.view(code).characters).toEqual(['dog', 'pig', 'tiger'])
+  rooms.removeBot('a') // 마지막 컴퓨터가 빠진다
+  expect(rooms.view(code).characters).toEqual(['dog', 'pig'])
+})
+
+test('시작하면 대기실 자리 순서의 색(빨강·파랑·초록·노랑)과 캐릭터를 그대로 가져간다', () => {
+  const { rooms, started } = setup(sequence([0, 0, 0, 0, 4 / 12]))
+  const code = rooms.create(p('a', 'cow'))
+  rooms.join(code, p('b', 'cow'))
+  rooms.addBot('a')
+  rooms.start('a')
+  expect(started[0].seats.map((s) => [s.name, s.character, s.color])).toEqual([
+    ['a', 'cow', '#e53935'],
+    ['b', 'cow', '#1e88e5'],
+    ['컴퓨터1', 'dragon', '#43a047'],
+  ])
 })

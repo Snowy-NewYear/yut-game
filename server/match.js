@@ -17,7 +17,7 @@ export function shuffle(items, random = Math.random) {
   return list
 }
 
-// seats: [{ playerId, name, kind: 'human' | 'bot' }] (순서 = 플레이어 번호)
+// seats: [{ playerId, name, kind: 'human' | 'bot', color, character }] (순서 = 플레이어 번호, 색·캐릭터는 대기실에서 정한 것)
 export function createMatch({
   seats,
   random = Math.random,
@@ -32,7 +32,7 @@ export function createMatch({
   onEnd = () => {},
   initialState, // 테스트에서 상태를 꾸밀 때만 쓴다
 }) {
-  let state = initialState ?? createGame(seats.map((s) => s.name))
+  let state = initialState ?? createGame(seats.map((s) => s.name), seats.map(({ color, character }) => ({ color, character })))
   // 자리 상태: 'playing'(사람이 두는 중) | 'away'(끊김) | 'left'(완전히 나감) | 'bot'(컴퓨터 자리)
   const seatInfo = seats.map((s) => ({ ...s, status: s.kind === 'bot' ? 'bot' : 'playing' }))
   let autoThisTurn = false // 이번 차례를 컴퓨터가 대신 두는 중 (차례가 바뀔 때만 꺼진다)

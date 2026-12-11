@@ -11,8 +11,14 @@ export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835']
 export const PIECES_PER_PLAYER = 4
 
 // 새 게임 상태를 만든다. names: 플레이어 이름 목록 (2~4명)
-export function createGame(names) {
-  const players = names.map((name, i) => ({ name, color: PLAYER_COLORS[i] }))
+// looks: 자리마다 { color, character } (온라인 게임은 대기실에서 받은 받침대 색과 캐릭터). 없으면 차례 순서의 색
+export function createGame(names, looks = []) {
+  const players = names.map((name, i) => {
+    const look = looks[i] ?? {}
+    const player = { name, color: look.color ?? PLAYER_COLORS[i] }
+    if (look.character) player.character = look.character
+    return player
+  })
   const pieces = []
   players.forEach((_, owner) => {
     for (let k = 0; k < PIECES_PER_PLAYER; k++) {

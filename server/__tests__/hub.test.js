@@ -18,7 +18,7 @@ afterEach(async () => {
 })
 
 // 소켓을 열고 hello를 보낸다. 받은 메시지는 모두 기록해 두고 waitFor로 꺼내 본다.
-function connectAs(playerId, name = playerId, resume = false, token) {
+function connectAs(playerId, name = playerId, resume = false, token, character) {
   const socket = connect(`http://localhost:${server.port}`, { forceNew: true, transports: ['websocket'] })
   socket.log = []
   socket.waiters = []
@@ -33,7 +33,7 @@ function connectAs(playerId, name = playerId, resume = false, token) {
       }
     }
   })
-  socket.on('connect', () => socket.emit('hello', { playerId, name, resume, token }))
+  socket.on('connect', () => socket.emit('hello', { playerId, name, resume, token, character }))
   sockets.push(socket)
   return socket
 }
@@ -434,4 +434,32 @@ test('시작 전에 끊기면 방에서 빠지고, 남은 사람이 방장이 �
   await waitFor(b, 'room')
   a.disconnect()
   expect(await waitFor(b, 'room', (v) => v.players.length === 1)).toMatchObject({ players: ['b'], myIndex: 0 })
+})
+
+// ---------- 캐릭터 ----------
+test('hello로 가져온 캐릭터가 대기실 자리에 보이고, 방에서 바꾸면 모두에게 다시 보낸다', async () => {
+  const a = connectAs('a', 'a', false, undefined, 'tiger')
+  await waitFor(a, 'where', place('entrance'))
+  a.emit('room:create')
+  const { code } = await waitFor(a, 'room')
+  const b = connectAs('b', 'b', false, undefined, 'unicorn') // 이상한 값은 토끼
+  await waitFor(b, 'where', place('entrance'))
+  b.emit('room:join', { code })
+  expect((await waitFor(a, 'room', (v) => v.players.length === 2)).characters).toEqual(['tiger', 'rabbit'])
+  b.emit('room:character', { character: 'tiger' }) // 같은 캐릭터도 된다
+  expect((await waitFor(a, 'room', (v) => v.characters[1] === 'tiger')).characters).toEqual(['tiger', 'tiger'])
+})
+
+test('게임에는 대기실 자리 색과 캐릭터가 그대로 들어간다', async () => {
+  const a = connectAs('a', 'a', false, undefined, 'pig')
+  await waitFor(a, 'where', place('entrance'))
+  a.emit('room:create')
+  await waitFor(a, 'room')
+  a.emit('room:bot', { add: true })
+  await waitFor(a, 'room', (v) => v.bots === 1)
+  a.emit('room:start')
+  const game = await waitFor(a, 'game')
+  const me = game.state.players[game.mySeat]
+  expect(me).toMatchObject({ name: 'a', character: 'pig', color: '#e53935' }) // 방장 자리 = 빨강
+  expect(game.state.players[1 - game.mySeat].color).toBe('#1e88e5')
 })

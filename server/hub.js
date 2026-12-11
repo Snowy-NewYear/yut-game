@@ -6,6 +6,7 @@ import { createMatch, shuffle } from './match.js'
 import { matchResults } from './results.js'
 import { createNullStore } from './store.js'
 import { validNickname } from '../src/rules/nickname.js'
+import { validCharacter, DEFAULT_CHARACTER } from '../src/rules/characters.js'
 
 // 손님 닉네임: 규칙(1~8글자)에 맞으면 그대로, 아니면 기본 이름 (긴 이름을 잘라 쓰지 않는다.
 // 화면이 미리 막으므로 여기는 마지막 방어다)
@@ -93,7 +94,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     const entry = matches.get(id)
     if (!entry) return
     const { state } = entry.match.view()
-    const result = { winner: winner === null ? null : { name: state.players[winner].name, color: state.players[winner].color } }
+    const result = { winner: winner === null ? null : { name: state.players[winner].name, color: state.players[winner].color, character: state.players[winner].character } }
     for (const playerId of entry.players) {
       const person = people.get(playerId)
       if (person?.matchId !== id) continue
@@ -144,6 +145,9 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       nameTooLong: Boolean(person.nameTooLong), // 계정 닉네임이 규칙보다 길어서 다시 정해야 하는지
     })
 
+  // 방에 앉을 때 쓰는 정보
+  const seatInfo = (person) => ({ playerId: person.playerId, name: person.name, character: person.character })
+
   // 아무 데도 들어가 있지 않은 사람인지 (방을 만들거나 들어갈 수 있는지)
   const isFree = (person) => person.place === 'entrance' && !person.matchId && !person.offer
 
@@ -164,7 +168,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     }
 
     socket.on('hello', safe(async (data) => {
-      const { name, resume, token } = data ?? {}
+      const { name, resume, token, character } = data ?? {}
       let { playerId } = data ?? {}
       if (person || greeting || typeof playerId !== 'string' || playerId.length === 0 || playerId.length > 100) return
       // 'user:'로 시작하는 이름표는 로그인한 사람만 쓴다 (손님이 남의 계정인 척하지 못하게)
@@ -187,11 +191,13 @@ export function createHub(io, timing = {}, store = createNullStore()) {
         old.disconnect(true)
       }
       if (!person) {
-        person = { playerId, name: '', socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false }
+        person = { playerId, name: '', character: DEFAULT_CHARACTER, socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false }
         people.set(playerId, person)
       }
       person.socket = socket
       person.userId = auth?.userId ?? null
+      // 캐릭터: 화면이 알려 준 것(맵에서 고른 동물). 이상한 값이면 지금 것을 그대로 둔다
+      person.character = validCharacter(character) ?? person.character
       // 로그인한 사람은 계정에 저장된 닉네임 (아직 없으면 빈 이름, 화면이 정하게 한다)
       // 계정 닉네임이 규칙(8글자)보다 길면 없는 것처럼 다루고 다시 정하게 한다
       person.name = auth ? validNickname(nickname) ?? '' : cleanName(name)
@@ -246,7 +252,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     // 빠른 대전: 들어갈 공개방이 없으면 새 공개방의 방장이 된다
     on('quick:join', () => {
       if (!isFree(person)) return
-      const code = rooms.quick({ playerId: person.playerId, name: person.name })
+      const code = rooms.quick(seatInfo(person))
       moveTo(person, 'room')
       sendRoom(code)
     })
@@ -254,13 +260,13 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     // isPublic: 공개방(true)인지 비공개방인지
     on('room:create', ({ isPublic }) => {
       if (!isFree(person)) return
-      const code = rooms.create({ playerId: person.playerId, name: person.name }, { isPublic })
+      const code = rooms.create(seatInfo(person), { isPublic })
       moveTo(person, 'room')
       sendRoom(code)
     })
     on('room:join', ({ code }) => {
       if (!isFree(person)) return
-      const result = rooms.join(code, { playerId: person.playerId, name: person.name })
+      const result = rooms.join(code, seatInfo(person))
       if (!result.ok) return socket.emit('room:error', { error: result.error })
       moveTo(person, 'room')
       sendRoom(rooms.codeOf(person.playerId))
@@ -276,6 +282,14 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       if (person.place !== 'room') return
       const changed = add ? rooms.addBot(person.playerId) : rooms.removeBot(person.playerId)
       if (changed) sendRoom(rooms.codeOf(person.playerId))
+    })
+    // 시작 전 방에서 내 캐릭터를 바꾼다 (같은 캐릭터를 다른 사람이 써도 된다)
+    on('room:character', ({ character }) => {
+      if (person.place !== 'room') return
+      const code = rooms.setCharacter(person.playerId, character)
+      if (!code) return
+      person.character = validCharacter(character)
+      sendRoom(code)
     })
     on('room:start', () => {
       if (person.place === 'room') rooms.start(person.playerId)
