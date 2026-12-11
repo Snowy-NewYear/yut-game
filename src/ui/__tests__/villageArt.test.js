@@ -42,3 +42,11 @@ test('그림에 쓰인 색 이름은 모두 실제 색이 정해져 있다', asy
   const { VILLAGE_COLORS } = await import('../villageArt.js')
   for (const p of villagePixels()) expect(VILLAGE_COLORS[p.c]).toMatch(/^#[0-9a-f]{6}$/)
 })
+
+test('배경 하늘과 마을은 맵(눈꽃마을) 그림처럼 보랏빛 밤, 분홍빛 눈 색이다', async () => {
+  const { VILLAGE_COLORS } = await import('../villageArt.js')
+  expect(VILLAGE_COLORS['v-sky-0']).toBe('#3a3277')
+  expect(VILLAGE_COLORS['v-sky-3']).toBe('#7a76c0')
+  expect(VILLAGE_COLORS['v-roof']).toBe('#4c4f78') // 눈꽃당 기와색
+  expect(VILLAGE_COLORS['v-snow']).toBe('#fdf5f7')
+})
