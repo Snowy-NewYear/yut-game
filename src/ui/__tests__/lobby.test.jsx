@@ -24,6 +24,7 @@ const VIEWS = [
   [1366, 768, undefined],
   [1920, 1080, undefined],
   [800, 900, undefined],
+  [2560, 1080, undefined],
 ]
 const hits = (a, b) => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height
 test.each(VIEWS)('%i×%i: 로비와 대기실이 화면 안에 들어가고 겹치지 않는다', (width, height, safe) => {
@@ -51,6 +52,47 @@ test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 누르는 것은 실제 화�
   }
 })
 
+// ---------- 크기 (PC는 1.25배까지, 휴대폰은 0.85배) ----------
+const right = (b) => b.left + b.width
+const bottom = (b) => b.top + b.height
+
+test('844×390 휴대폰에서는 0.85배로 줄인다', () => {
+  expect(fitScreen({ width: 844, height: 390 }).scale).toBeCloseTo(0.85)
+})
+
+test('1920×1080 PC에서는 1.25배까지만 키운다', () => {
+  expect(fitScreen({ width: 1920, height: 1080 }).scale).toBe(1.25)
+})
+
+test.each(VIEWS)('%i×%i: 가운데 내용은 폭 993 안에 모이고, 구석 버튼은 구석에 붙는다', (width, height, safe) => {
+  const f = fitScreen({ width, height, safe })
+  expect(f.CR - f.CL).toBeLessThanOrEqual(993)
+  const lobby = lobbyLayout(f)
+  const room = roomLayout(f)
+  for (const b of [lobby.logo, lobby.art, ...lobby.buttons, room.title, room.code, ...room.seats, room.hint]) {
+    expect(b.left).toBeGreaterThanOrEqual(f.CL)
+    expect(right(b)).toBeLessThanOrEqual(f.CR)
+  }
+  expect(lobby.name.left).toBe(f.L)
+  expect(right(lobby.login)).toBe(f.R)
+  expect(room.leave.left).toBe(f.L)
+  expect(right(room.start)).toBe(f.R)
+  expect(bottom(room.start)).toBe(f.B)
+})
+
+test('휴대폰 대기실의 자리 카드는 쓸 수 있는 높이의 80%', () => {
+  const f = fitScreen({ width: 844, height: 390 })
+  const room = roomLayout(f)
+  const usable = f.B - (f.T + 58) - 76
+  expect(room.seats[0].height).toBeLessThanOrEqual(usable * 0.8 + 1)
+})
+
+test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 마을로 버튼도 실제 화면에서 44px 이상', (width, height, safe) => {
+  const f = fitScreen({ width, height, safe })
+  const b = lobbyLayout(f, { village: true }).village
+  expect(Math.min(b.width, b.height) * f.scale).toBeGreaterThanOrEqual(43.5)
+})
+
 // ---------- 로비 ----------
 test('로비에는 버튼이 세 개다', () => {
   expect(labels(draw(<EntranceScreen name="연진" />))).toEqual(['빠른 대전', '방 만들기', '초대코드로 입장'])
@@ -67,7 +109,8 @@ test.each(VIEWS)('%i×%i: 마을로 버튼 자리도 화면 안이고 아무것�
     expect(b.top + b.height).toBeLessThanOrEqual(f.B)
   }
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(hits(a, b)).toBe(false)))
-  expect(layout.village).toMatchObject({ left: f.L, top: f.T, width: 92, height: 44 }) // 왼쪽 위 구석, 대기실 나가기와 같은 크기
+  const leave = roomLayout(f).leave
+  expect(layout.village).toMatchObject({ left: f.L, top: f.T, width: leave.width, height: leave.height }) // 왼쪽 위 구석, 대기실 나가기와 같은 크기
 })
 
 test('마을로 돌아가는 함수가 있으면 "← 마을로" 버튼이 맨 앞에 보인다', () => {
