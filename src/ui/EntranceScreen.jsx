@@ -1,16 +1,17 @@
 // 로비: 빠른 대전 · 방 만들기(공개/비공개) · 초대코드로 입장
 import { useState } from 'react'
-import { PLAYER_COLORS } from '../rules/game.js'
-import { Fit, Plank, PlankButton } from './Plank.jsx'
+import { Fit, PlankButton } from './Plank.jsx'
 import { lobbyLayout } from './lobbyLayout.js'
 import CodeScreen from './CodeScreen.jsx'
 import LoginButtons from './LoginButtons.jsx'
-import PieceIcon from './PieceIcon.jsx'
 import YutSticks from './YutSticks.jsx'
+import { PixelFrame, PixelImage } from './LobbyArt.jsx'
+import { asset } from './assets.js'
+import { myCharacter, characterImage } from './characters.js'
 
-// 현판 아래에 놓인 윷가락과 말 (장식). 말 자리는 윷판 크기에 대한 비율
+// 현판 아래에 놓인 윷가락과 양옆 받침대 위의 캐릭터 (장식). 순서: 왼쪽 위·아래, 오른쪽 위·아래
 const DECO_STICKS = { faces: [true, false, true, true], out: [false, false, false, false] }
-const DECO_PIECES = [[-0.38, 0.66], [-0.22, 0.38], [0.96, 0.38], [1.12, 0.66]]
+const DECO_STANDS = [['chicken', 'blue'], ['tiger', 'red'], ['snake', 'green'], ['pig', 'yellow']]
 
 // onCreate(isPublic): 방 만들기, onQuick(): 빠른 대전, onJoin(code): 초대코드로 입장
 // loggedIn: 로그인했는지, onSignIn: 로그인 버튼(로그인을 쓸 수 있을 때만), onSignOut: 로그아웃 (없으면 버튼을 숨긴다: 맵 안)
@@ -26,14 +27,14 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
   // 방 만들기를 누르면 같은 자리의 팻말이 공개방/비공개방으로 바뀐다. 인원은 대기실에서 방장이 컴퓨터로 조절한다
   const items = creating
     ? [
-        { label: '공개방', sub: '누구나 들어와요', icon: 'sun', tone: 'red', onClick: () => onCreate(true) },
-        { label: '비공개방', sub: '초대코드로만 들어와요', icon: 'lock', tone: 'wood', onClick: () => onCreate(false) },
-        { label: '뒤로', tone: 'night', onClick: () => setMenu(null) },
+        { label: '공개방', sub: '누구나 들어와요', icon: 'sun', onClick: () => onCreate(true) },
+        { label: '비공개방', sub: '초대코드로만 들어와요', icon: 'lock', onClick: () => onCreate(false) },
+        { label: '뒤로', onClick: () => setMenu(null) },
       ]
     : [
-        { label: '빠른 대전', sub: '공개방으로 바로 입장', icon: 'bolt', tone: 'red', onClick: () => onQuick() },
-        { label: '방 만들기', sub: '공개방 · 비공개방', icon: 'home', tone: 'wood', onClick: () => setMenu('create') },
-        { label: '초대코드로 입장', sub: '친구가 알려준 코드', icon: 'key', tone: 'wood', onClick: () => setMenu('code') },
+        { label: '빠른 대전', sub: '공개방으로 바로 입장', icon: 'bolt', onClick: () => onQuick() },
+        { label: '방 만들기', sub: '공개방 · 비공개방', icon: 'home', onClick: () => setMenu('create') },
+        { label: '초대코드로 입장', sub: '친구가 알려준 코드', icon: 'key', onClick: () => setMenu('code') },
       ]
   return (
     <Fit>
@@ -42,13 +43,12 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
         return (
           <>
             {onVillage && <PlankButton box={at.village} tone="night" label="← 마을로" onClick={onVillage} />}
-            <Plank box={at.name} tone="night" snow={false} className="name-plate">
-              <PieceIcon color={PLAYER_COLORS[0]} owner={0} size={26} />
+            <NamePlate box={at.name}>
               <span className="name-text">
                 <span className="name-main">{name}</span>
                 <span className="name-sub">{loggedIn ? '로그인됨 · 승률 기록 중' : onSignIn ? '손님 · 로그인하면 승률 기록' : '손님'}</span>
               </span>
-            </Plank>
+            </NamePlate>
             <div className="login-corner" style={at.login}>
               {loggedIn ? (
                 onSignOut && <button type="button" className="login plain" aria-label="로그아웃" onClick={onSignOut}>
@@ -58,23 +58,66 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
                 onSignIn && <LoginButtons onSignIn={onSignIn} />
               )}
             </div>
-            <Plank box={at.logo} tone="red" seed={5} className="logo" style={{ fontSize: Math.round(at.logo.height * 0.6) }}>
+            <div className="sign" style={{ ...at.logo, fontSize: Math.round(at.logo.height * 0.52) }}>
+              <PixelFrame name="sign" />
               <h1>윷놀이</h1>
-            </Plank>
-            <div className="lobby-art" style={at.art} aria-hidden="true">
-              <YutSticks sticks={DECO_STICKS} rolling={false} rollKey={0} size={at.art.width} />
-              {DECO_PIECES.map(([x, y], owner) => (
-                <span key={owner} className="art-piece" style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>
-                  <PieceIcon color={PLAYER_COLORS[owner]} owner={owner} size={Math.round(at.art.width * 0.26)} />
-                </span>
-              ))}
             </div>
+            {at.lanterns.map((box, i) => (
+              <span key={i} className="lantern" style={{ left: box.left, top: box.top }} aria-hidden="true">
+                <PixelImage name="lantern" drawn={[50, 80]} width={box.width} />
+              </span>
+            ))}
+            <div className="lobby-art" style={at.tray} aria-hidden="true">
+              <YutSticks sticks={DECO_STICKS} rolling={false} rollKey={0} size={at.tray.width} />
+            </div>
+            {at.stands.map((box, i) => (
+              <Stand key={DECO_STANDS[i][0]} box={box} animal={DECO_STANDS[i][0]} color={DECO_STANDS[i][1]} />
+            ))}
             {items.map((item, i) => (
-              <PlankButton key={item.label} box={at.buttons[i]} seed={i + 2} {...item} />
+              <LobbyButton key={item.label} box={at.buttons[i]} tassel={i === 0} {...item} />
             ))}
           </>
         )
       }}
     </Fit>
+  )
+}
+
+// 왼쪽 위 이름표: 내 캐릭터 + 이름. 가운데만 가로로 늘어나는 픽셀 이름표 (높이 44 고정, 칸 가운데에 둔다)
+function NamePlate({ box, children }) {
+  return (
+    <div
+      className="name-plate"
+      style={{ left: box.left, top: box.top + Math.floor((box.height - 44) / 2), width: box.width, borderImageSource: `url(${asset('lobby/nameplate.png')})` }}
+    >
+      <img className="name-plate-char" src={characterImage(myCharacter())} width="30" height="30" alt="" />
+      <img className="name-plate-tassel" src={asset('lobby/nameplate-tassel.png')} width="24" height="30" alt="" />
+      {children}
+    </div>
+  )
+}
+
+// 받침대 위에 선 캐릭터 (장식)
+function Stand({ box, animal, color }) {
+  return (
+    <span className="stand" style={box} aria-hidden="true">
+      <img src={characterImage(animal)} width={Math.round(box.width * 0.81)} height={Math.round(box.width * 0.81)} alt="" />
+      <PixelImage name={`ped-${color}`} drawn={[80, 34]} width={Math.round(box.width * 0.86)} />
+    </span>
+  )
+}
+
+// 로비 버튼: 금테 두른 크림색 픽셀 판. icon: 작은 그림 이름, tassel: 오른쪽 위 매듭 술
+function LobbyButton({ box, label, sub, icon, tassel = false, onClick }) {
+  return (
+    <button type="button" aria-label={label} className="lobby-button" style={box} onClick={onClick}>
+      <PixelFrame name="button" />
+      {icon && <PixelImage name={`icon-${icon}`} drawn={[34, 34]} width={Math.round(box.height * 0.5)} />}
+      <span className="lobby-button-text">
+        <span className="lobby-button-label">{label}</span>
+        {sub && <span className="lobby-button-sub">{sub}</span>}
+      </span>
+      {tassel && <PixelImage name="tassel" drawn={[16, 42]} width={16} className="lobby-button-tassel" />}
+    </button>
   )
 }

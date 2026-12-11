@@ -32,30 +32,49 @@ const tapSize = (scale) => Math.max(44, Math.ceil(TAP / scale))
 
 const box = (left, top, width, height) => ({ left: Math.floor(left), top: Math.floor(top), width: Math.floor(width), height: Math.floor(height) })
 
-// 로비: 왼쪽 위 구석에 이름, 오른쪽 위 구석에 로그인 / 가운데 덩어리 왼쪽에 현판과 윷판, 오른쪽에 나무 팻말 세 개
+// 로비: 왼쪽 위 구석에 이름, 오른쪽 위 구석에 로그인 / 가운데 덩어리 왼쪽에 현판(양옆에 등불)과 윷가락(양옆에 캐릭터), 오른쪽에 버튼 세 개
 // village: 맵(눈꽃마을) 안에서 열렸으면 왼쪽 위 구석에 "마을로" 버튼 자리를 만들고 이름 팻말을 그만큼 오른쪽으로 민다
+const BUTTON_GAP = 28 // 버튼 사이: 위에 쌓인 눈과 아래 그림자가 닿지 않게
+const LANTERN = { w: 50, h: 80, gap: 12 } // 현판 옆 등불 (등불과 현판 사이 gap)
 export function lobbyLayout({ scale, L, T, R, B, CL, CR, CH }, { village = false } = {}) {
   const topH = tapSize(scale) // 맨 윗줄(이름·로그인·마을로) 높이
   const top = T + Math.max(54, topH + 2)
   // 가운데 덩어리: 너무 길어지지 않게 높이를 정하고 위아래 가운데에 둔다
   const area = Math.min(B - top, CH - 70)
   const y = top + Math.floor((B - top - area) / 2)
+  // 오른쪽 버튼 세 개 (맨 위 버튼 위에도 눈이 쌓일 자리 8을 둔다)
   const bw = Math.min(330, (CR - CL) * 0.4)
-  const bh = Math.min(92, (area - GAP * 2) / 3)
+  const bh = Math.min(80, (area - 8 - BUTTON_GAP * 2) / 3)
   const bx = CR - Math.floor(bw)
   const leftW = bx - CL - 24
-  const logoW = Math.min(400, leftW)
+  const leftMid = CL + leftW / 2
+  // 현판과 양옆 등불
+  const logoW = Math.min(400, leftW - 2 * (LANTERN.w + LANTERN.gap))
   const logoH = Math.min(150, area * 0.38)
-  const art = Math.min(220, area - logoH - 12)
+  const logoX = leftMid - logoW / 2
+  const lanternH = Math.min(LANTERN.h, Math.round(logoH * 0.55))
+  const lanternW = Math.round((lanternH * LANTERN.w) / LANTERN.h)
+  const lanternY = y + Math.round(logoH * 0.3)
+  // 윷가락 판과 양옆 캐릭터 (왼쪽 위·아래, 오른쪽 위·아래)
+  const tray = Math.floor(Math.min(220, area - logoH - 12, leftW / 1.92))
+  const trayX = leftMid - tray / 2
+  const trayY = y + logoH + 10
+  const standW = Math.round(tray * 0.42)
+  const standH = Math.round(tray * 0.46)
+  const standGap = Math.round(tray * 0.04)
+  const stand = (side, row) =>
+    box(side ? trayX + tray + standGap : trayX - standGap - standW, trayY + Math.round(tray * (row ? 0.52 : 0.06)), standW, standH)
   const villageW = 92 // 대기실의 "나가기" 버튼과 같은 크기
   const nameX = village ? L + villageW + GAP : L
   return {
     ...(village && { village: box(L, T, villageW, topH) }),
     name: box(nameX, T, 200, topH),
     login: box(R - 268, T, 268, topH),
-    logo: box(CL + (leftW - logoW) / 2, y, logoW, logoH),
-    art: box(CL + (leftW - art) / 2, y + logoH + 10, art, art),
-    buttons: [0, 1, 2].map((i) => box(bx, y + i * (Math.floor(bh) + GAP), bw, bh)),
+    logo: box(logoX, y, logoW, logoH),
+    lanterns: [box(logoX - LANTERN.gap - lanternW, lanternY, lanternW, lanternH), box(logoX + logoW + LANTERN.gap + 1, lanternY, lanternW, lanternH)],
+    tray: box(trayX, trayY, tray, tray),
+    stands: [stand(0, 0), stand(0, 1), stand(1, 0), stand(1, 1)],
+    buttons: [0, 1, 2].map((i) => box(bx, y + 8 + i * (Math.floor(bh) + BUTTON_GAP), bw, bh)),
   }
 }
 

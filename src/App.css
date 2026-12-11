@@ -1142,11 +1142,35 @@ body {
   shape-rendering: crispEdges;
 }
 
+/* 왼쪽 위 이름표: 픽셀 이름표 그림(lobby/nameplate.png)의 왼쪽(동그란 자리)·오른쪽 끝은 그대로, 가운데만 가로로 늘린다 */
 .name-plate {
+  position: absolute;
+  box-sizing: border-box;
+  height: 44px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  padding: 0 0 2px 4px;
+  border-style: solid;
+  border-width: 0 16px 0 44px;
+  border-image-slice: 0 8 0 22 fill;
+  border-image-width: 0 16px 0 44px;
+  image-rendering: pixelated;
+  color: #fff3db;
+}
+
+/* 동그란 자리 안의 내 캐릭터, 이름표 아래로 늘어진 매듭 술 */
+.name-plate-char {
+  position: absolute;
+  left: -35px;
+  top: 5px;
+  image-rendering: pixelated;
+}
+
+.name-plate-tassel {
+  position: absolute;
+  left: -44px;
+  top: 44px;
+  image-rendering: pixelated;
 }
 
 .name-text {
@@ -1165,7 +1189,7 @@ body {
 
 .name-sub {
   font-size: 12px;
-  color: #b6bed2;
+  color: #cfc8ee;
   white-space: nowrap;
 }
 
@@ -1208,15 +1232,31 @@ body {
   color: #f6ecd4;
 }
 
-.logo {
+/* 현판: 금테 두른 나무 픽셀 판(lobby/sign.png). 글씨는 크림색에 굵은 갈색 테두리 */
+.sign {
+  position: absolute;
   display: grid;
   place-items: center;
-  padding-top: 6px;
-  color: #ffd978;
+}
+
+.sign h1 {
+  position: relative;
+  margin: 8px 0 0;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.12em;
-  text-indent: 0.12em;
-  text-shadow: 0 4px 0 #2a0f0c;
+  letter-spacing: 0.06em;
+  text-indent: 0.06em;
+  color: #fff3db;
+  -webkit-text-stroke: 0.14em #5a3216;
+  paint-order: stroke fill;
+  text-shadow: 0 0.09em 0 #3a1e0c;
+}
+
+/* 현판 양옆의 등불: 은은하게 빛난다 */
+.lantern {
+  position: absolute;
+  pointer-events: none;
 }
 
 .lobby-art {
@@ -1237,9 +1277,88 @@ body {
   display: none;
 }
 
-.art-piece {
+/* 윷가락 양옆 받침대 위의 캐릭터 (장식) */
+.stand {
   position: absolute;
-  line-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.stand > img {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -16%;
+  image-rendering: pixelated;
+}
+
+/* 로비 버튼: 금테 두른 크림색 픽셀 판(lobby/button.png) 위에 아이콘과 진한 갈색 글씨 */
+.lobby-button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 18px 0;
+  border: 0;
+  background: none;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  color: #5a3418;
+  cursor: pointer;
+}
+
+.lobby-button:hover {
+  filter: brightness(1.04);
+}
+
+.lobby-button:active {
+  transform: translateY(3px);
+}
+
+.lobby-button-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+
+.lobby-button-label {
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.lobby-button-sub {
+  margin-top: 2px;
+  font-size: 14px;
+  color: #9a7650;
+}
+
+.lobby-button .lobby-button-tassel {
+  position: absolute;
+  right: 20px;
+  top: 2px;
+}
+
+/* 로비 픽셀 그림 부품 (LobbyArt.jsx) */
+.pixel-frame {
+  position: absolute;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.pixel-image {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.pixel-image > img {
+  position: absolute;
+  max-width: none;
+  image-rendering: pixelated;
 }
 
 .tiles {

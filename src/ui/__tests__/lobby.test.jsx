@@ -69,7 +69,7 @@ test.each(VIEWS)('%i×%i: 가운데 내용은 폭 993 안에 모이고, 구석 �
   expect(f.CR - f.CL).toBeLessThanOrEqual(993)
   const lobby = lobbyLayout(f)
   const room = roomLayout(f)
-  for (const b of [lobby.logo, lobby.art, ...lobby.buttons, room.title, room.code, ...room.seats, room.hint]) {
+  for (const b of [lobby.logo, ...lobby.lanterns, lobby.tray, ...lobby.stands, ...lobby.buttons, room.title, room.code, ...room.seats, room.hint]) {
     expect(b.left).toBeGreaterThanOrEqual(f.CL)
     expect(right(b)).toBeLessThanOrEqual(f.CR)
   }
@@ -93,7 +93,32 @@ test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 마을로 버튼도 실제 �
   expect(Math.min(b.width, b.height) * f.scale).toBeGreaterThanOrEqual(43.5)
 })
 
+test.each(VIEWS)('%i×%i: 로비 버튼 사이는 눈 덮개와 그림자가 닿지 않게 20 이상 띄운다', (width, height, safe) => {
+  const { buttons } = lobbyLayout(fitScreen({ width, height, safe }))
+  for (let i = 1; i < buttons.length; i++) expect(buttons[i].top - bottom(buttons[i - 1])).toBeGreaterThanOrEqual(20)
+})
+
+test.each(VIEWS)('%i×%i: 등불은 현판 양옆에, 캐릭터는 윷가락 양옆에 두 마리씩', (width, height, safe) => {
+  const { logo, lanterns, tray, stands } = lobbyLayout(fitScreen({ width, height, safe }))
+  expect(right(lanterns[0])).toBeLessThanOrEqual(logo.left)
+  expect(lanterns[1].left).toBeGreaterThanOrEqual(right(logo))
+  for (const l of lanterns) expect(l.top).toBeGreaterThan(logo.top)
+  expect(stands).toHaveLength(4)
+  expect(right(stands[0])).toBeLessThanOrEqual(tray.left)
+  expect(right(stands[1])).toBeLessThanOrEqual(tray.left)
+  expect(stands[2].left).toBeGreaterThanOrEqual(right(tray))
+  expect(stands[3].left).toBeGreaterThanOrEqual(right(tray))
+})
+
 // ---------- 로비 ----------
+test('로비는 픽셀 그림(배경과 같은 그림체)으로 그린다: 버튼, 현판, 등불, 이름표, 받침대 위 캐릭터', () => {
+  const html = draw(<EntranceScreen name="연진" />)
+  for (const name of ['lobby/button.png', 'lobby/sign.png', 'lobby/lantern.png', 'lobby/nameplate.png', 'lobby/icon-bolt.png', 'lobby/ped-blue.png', 'chars/chicken.png', 'chars/pig.png']) {
+    expect(html).toContain(name)
+  }
+  expect(draw(<EntranceScreen name="연진" startMenu="create" />)).toContain('lobby/icon-lock.png')
+})
+
 test('로비에는 버튼이 세 개다', () => {
   expect(labels(draw(<EntranceScreen name="연진" />))).toEqual(['빠른 대전', '방 만들기', '초대코드로 입장'])
 })
