@@ -10,6 +10,8 @@ export default function VillageBackdrop() {
   return (
     <div className="village" aria-hidden="true">
       <div className="village-scene" style={{ backgroundImage: `url(${asset('lobby/village.png')})` }} />
+      {/* 게임 중에만 보이는 배경 (App.css에서 게임 화면이 있을 때 켠다) */}
+      <div className="village-scene game-scene" style={{ backgroundImage: `url(${asset('game/bg.png')})` }} />
       <div className="snowfall">
         {FLAKES.map((f, i) => (
           <span

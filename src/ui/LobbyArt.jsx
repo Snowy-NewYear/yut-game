@@ -23,10 +23,11 @@ export function PixelImage({ name, drawn: [w, h], width, className = '' }) {
 
 // 대기실 판 (public/room/*.png, 보내 주신 대기실 그림에서 잘라 만든 픽셀 그림): 상자에 꽉 차게 깐다. 그림 한 칸 = 화면 2px
 // slice [위, 오른쪽, 아래, 왼쪽](그림 칸): 그만큼의 가장자리(장식·글자 없는 곳)는 늘리지 않고 가운데만 늘린다. 없으면 통째로 늘린다
-export function RoomFrame({ name, slice }) {
-  const url = `url(${asset(`room/${name}.png`)})`
+// folder: 그림 폴더 (대기실 room, 게임 화면 game). thin: 가장자리 두께 배율 (작은 화면에서 테두리를 얇게)
+export function RoomFrame({ name, slice, folder = 'room', thin = 1 }) {
+  const url = `url(${asset(`${folder}/${name}.png`)})`
   if (!slice) return <span className="room-frame" aria-hidden="true" style={{ backgroundImage: url, backgroundSize: '100% 100%' }} />
-  const widths = slice.map((n) => `${n * 2}px`).join(' ')
+  const widths = slice.map((n) => `${n * 2 * thin}px`).join(' ')
   return (
     <span
       className="room-frame"

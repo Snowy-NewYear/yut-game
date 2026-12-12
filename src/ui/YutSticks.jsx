@@ -8,6 +8,7 @@
 // - wobbleMs: 오뚜기 장면이 있을 때 전체 시간을 이만큼 늘린다.
 //   네 가락은 서로 다른 때에 떨어지고, 오뚜기 가락은 가장 먼저 떨어져 흔들리다가 마지막 가락이 멈출 즈음 결정된다
 //
+// - look: 'game'이면 게임 화면 그림(public/game/mat.png)의 눈 덮인 멍석과 주황빛 윷가락으로 그린다 (로비·연습 화면은 원래 모습)
 // - size: 나무판 크기(px). 없으면 있는 자리의 너비에 맞춘다 (연습 화면)
 // 던지면 네 가락이 가운데 한 묶음에서 출발해 좌우로 펼쳐지듯 날아가고,
 // 가락마다 구르기 / 재주넘기 / 미끄러지기를 하다가 서버가 정한 결과 면으로 멈춘다 (움직임 계산은 stickMotion.js)
@@ -16,6 +17,7 @@ import { sound, knockTimes } from './sound.js'
 import { planThrow, stickPose, landingTime } from './stickMotion.js'
 import { stickPixels } from './stickSprite.js'
 import { woodPlatePixels } from './matPixels.js'
+import { asset } from './assets.js'
 
 const STICK_W = 30
 const STICK_H = 120
@@ -30,7 +32,7 @@ const PX = 3 // 픽셀 한 칸 = 3px (가락 10칸 × 40칸 = 30 × 120)
 // 나무판 픽셀 그림 (한 번만 만들어 두고 계속 쓴다). 66칸 × 3px = 198px
 const MAT_PIXELS = woodPlatePixels(66)
 
-export default function YutSticks({ sticks, rolling, rollKey, resultLabel, rollMs = 1400, wobbleIndex = null, wobbleMs = 0, size }) {
+export default function YutSticks({ sticks, rolling, rollKey, resultLabel, rollMs = 1400, wobbleIndex = null, wobbleMs = 0, size, look }) {
   const faces = sticks?.faces ?? [false, false, false, false]
   const out = sticks?.out ?? [false, false, false, false]
   const totalW = STICK_W * 4 + GAP * 3
@@ -84,14 +86,18 @@ export default function YutSticks({ sticks, rolling, rollKey, resultLabel, rollM
   const drawOrder = [...items].sort((a, b) => a.pose.lift - b.pose.lift)
 
   return (
-    <div className="yut-area" style={size ? { width: size, height: size } : undefined}>
+    <div className={look === 'game' ? 'yut-area game-look' : 'yut-area'} style={size ? { width: size, height: size } : undefined}>
       <svg className="yut-svg" viewBox="0 0 200 200" role="img" aria-label={rolling ? '윷을 던지는 중' : `윷 결과 ${resultLabel ?? '없음'}`}>
-        {/* 나무판 (픽셀 그림, matPixels.js) */}
-        <g className="mat" transform={`translate(${MAT.x + 1} ${MAT.y + 1})`}>
-          {MAT_PIXELS.map((p, n) => (
-            <rect key={n} x={p.x * PX} y={p.y * PX} width={p.w * PX} height={p.h * PX} className={p.c} />
-          ))}
-        </g>
+        {look === 'game' ? (
+          <image href={asset('game/mat.png')} x="0" y="-8" width="200" height="213.5" className="pixel-image-svg" />
+        ) : (
+          /* 나무판 (픽셀 그림, matPixels.js) */
+          <g className="mat" transform={`translate(${MAT.x + 1} ${MAT.y + 1})`}>
+            {MAT_PIXELS.map((p, n) => (
+              <rect key={n} x={p.x * PX} y={p.y * PX} width={p.w * PX} height={p.h * PX} className={p.c} />
+            ))}
+          </g>
+        )}
 
         {/* 그림자: 바닥에 붙어 있고, 가락이 높이 뜰수록 옅어진다. 크기는 지금 보이는 가락 모양을 따른다 */}
         {sticks &&

@@ -33,7 +33,7 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
       </div>
 
       <div className="plate" style={{ width: matSize, height: matSize }}>
-        <YutSticks {...sticksProps} size={matSize} />
+        <YutSticks {...sticksProps} size={matSize} look="game" />
         <div className="plate-notes">
           {auto && <span className="auto-note">자동 진행 중</span>}
           {message && <Flash key={`${messageKey}-${message}`} text={message} />}

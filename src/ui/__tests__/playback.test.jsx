@@ -48,7 +48,7 @@ test('움직이는 말은 판과 출발 대기에서 빼고, 원래 상태와 �
 test('움직이는 말을 지금 칸에 그리고, 업힌 말은 개수를 적는다', () => {
   const draw = (moving) => renderToStaticMarkup(<Board state={createGame(['가', '나'])} moving={moving} />)
   const html = draw({ owner: 1, count: 2, at: 22 })
-  expect(html).toMatch(/class="moving-piece" style="transform:translate\(300px, ?300px\)"/)
+  expect(html).toMatch(/class="moving-piece" style="transform:translate\(440px, ?184px\) scale/)
   expect(html).toMatch(/<text[^>]*>2<\/text>/)
   expect(draw({ owner: 1, count: 1, at: 'exit' })).toContain('moving-piece')
   expect(draw(null)).not.toContain('moving-piece')

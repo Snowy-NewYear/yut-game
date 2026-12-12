@@ -4,6 +4,8 @@
 // 내 차례일 때 고른 행동(던지기, 이동)을 onAction으로 서버에 보낼 뿐이다.
 import { useEffect, useRef, useState } from 'react'
 import Board from './Board.jsx'
+import { BOARD_W } from './boardLayout.js'
+import { RoomFrame } from './LobbyArt.jsx'
 import { getLegalMoves } from '../rules/game.js'
 import { RESULT_LABELS } from '../rules/yut.js'
 import { stacksOnOwnPiece, pieceChoices, isCancelTap, routeText } from './selection.js'
@@ -178,7 +180,8 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
           clickablePieceIds={clickableIds}
           selectedPieceId={choosing ? pickedPiece : null}
           targets={targets}
-          hitRadius={Math.ceil((22 * 700) / Math.max(1, layout.board.width))}
+          hitRadius={Math.ceil((22 * BOARD_W) / Math.max(1, layout.board.width))}
+          exit={layout.exit}
           onPieceClick={setPickedPiece}
           onTargetClick={chooseTarget}
         />
@@ -188,10 +191,12 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
       <button
         type="button"
         className="leave"
-        style={layout.leave}
+        style={{ ...layout.leave, paddingLeft: Math.round(layout.leave.width * 0.3) }}
+        aria-label="나가기"
         onClick={() => setLeaving(true)}
       >
-        나가기
+        <RoomFrame name="exit" slice={[0, 8, 0, 24]} thin={layout.leave.width / 142} />
+        <span className="room-text">나가기</span>
       </button>
 
       <div className="game-finish" style={layout.finish}>
@@ -209,6 +214,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
       </div>
 
       <aside className="game-panel" style={layout.panel}>
+        <RoomFrame folder="game" name="panel" slice={[12, 12, 12, 12]} thin={layout.buttonHeight / 82} />
         {/* 윷가락 그림: 굴러가는 중이면 새 결과의 모양을, 아니면 마지막 결과를 보여 준다 */}
         <ThrowPanel
           title={isMe ? '내 차례' : `${player.name} 차례`}
@@ -235,7 +241,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
       </aside>
 
       <div className="game-bar" style={layout.bar}>
-        <PlayerBar state={state} seats={seats} mySeat={mySeat} />
+        <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} />
       </div>
 
       {leaving && (

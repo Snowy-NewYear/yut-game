@@ -1,6 +1,7 @@
 // 윷 던지기 버튼: 누르고 있는 동안 게이지가 움직이고(onHold), 손을 떼면 던진다. 짧게 눌러도 던진다.
 import { useEffect, useMemo, useRef } from 'react'
 import { createHold } from './hold.js'
+import { RoomFrame } from './LobbyArt.jsx'
 
 const isKey = (e) => e.key === ' ' || e.key === 'Enter'
 
@@ -34,7 +35,7 @@ export default function ThrowButton({ onHold, onThrow }) {
   return (
     <button
       type="button"
-      className="primary throw"
+      className="throw"
       onPointerDown={(e) => {
         if (e.button !== 0) return
         // 손가락이 버튼 밖으로 미끄러져도 떼는 것을 알 수 있게 붙잡아 둔다
@@ -65,7 +66,8 @@ export default function ThrowButton({ onHold, onThrow }) {
       }}
       onContextMenu={(e) => e.preventDefault()} // 길게 눌렀을 때 메뉴가 뜨지 않게
     >
-      윷 던지기
+      <RoomFrame folder="game" name="throw" />
+      <span className="room-text">윷 던지기</span>
     </button>
   )
 }

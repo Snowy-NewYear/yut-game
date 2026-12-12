@@ -1,24 +1,26 @@
 // 윷판 화면 부품(Board.jsx) 자동 검사
 import { test, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import Board from '../Board.jsx'
+import Board, { BODY_CY, BODY_RY } from '../Board.jsx'
+import { BOARD_H, BOARD_W, POINTS, depthAt } from '../boardLayout.js'
 import { createGame } from '../../rules/game.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
 
 const draw = (props) => renderToStaticMarkup(<Board hitRadius={56} {...props} />)
 const count = (html, re) => (html.match(re) ?? []).length
 
-test('윷판은 나무 테두리까지만 그린다', () => {
+test('윷판은 보내 준 나무 윷판 그림이다', () => {
   const html = draw({ state: createGame(['가', '나']) })
-  expect(html).toContain('viewBox="-50 -50 700 700"')
+  expect(html).toContain('viewBox="0 0 862 452"')
+  expect(html).toContain('game/board.png')
   expect(html).not.toContain('>출발점<')
 })
 
 test('고를 수 있는 말에는 누르는 영역이 있다', () => {
   const state = setPiece(createGame(['가', '나']), 0, 'board', 5, [0, 5])
   const html = draw({ state, clickablePieceIds: [0] })
-  expect(count(html, /<circle[^>]*class="hit"/g)).toBe(1)
-  expect(html).toMatch(/<circle[^>]*r="56"[^>]*class="hit"/)
+  expect(count(html, /<ellipse[^>]*class="hit"/g)).toBe(1)
+  expect(html).toMatch(/<ellipse rx="56"[^>]*class="hit"/)
 })
 
 test('고를 수 없는 말에는 누르는 영역이 없다', () => {
@@ -39,8 +41,8 @@ test('완주 후보는 판에 그리지 않는다', () => {
 test('완주 대기 글자는 판 안에 있다', () => {
   const state = setPiece(createGame(['가', '나']), 0, 'waiting', 0, [0, 19, 0])
   const text = draw({ state }).match(/<text[^>]*>완주 대기 중<\/text>/)[0]
-  expect(Number(text.match(/ x="(\d+)"/)[1])).toBeLessThanOrEqual(640)
-  expect(Number(text.match(/ y="(\d+)"/)[1])).toBeLessThanOrEqual(650)
+  expect(Number(text.match(/ x="(\d+)"/)[1])).toBeLessThanOrEqual(862)
+  expect(Number(text.match(/ y="(\d+)"/)[1])).toBeLessThanOrEqual(452)
   expect(text).toContain('text-anchor="end"')
 })
 
@@ -78,5 +80,34 @@ test('판 위의 말은 그 사람의 캐릭터가 자기 색 받침대 위에 �
   s = setPiece(s, 4, 'board', 7, [0, 5, 6, 7])
   const html = renderToStaticMarkup(<Board state={s} />)
   expect(html.match(/chars\/pig\.png/g)).toHaveLength(2)
-  expect(html.indexOf('ped-green')).toBeLessThan(html.indexOf('ped-red'))
+  const pedOf = (name) => html.slice(html.indexOf(`aria-label="${name}의 말`)).match(/ped-(\w+)/)[1]
+  expect([pedOf('가'), pedOf('나')]).toEqual(['green', 'red'])
+})
+
+test('앞쪽 칸의 말이 뒤쪽 칸의 말을 가리도록 나중에, 더 크게 그린다', () => {
+  let s = setPiece(createGame(['가', '나']), 0, 'board', 2, [0, 1, 2])
+  s = setPiece(s, 4, 'board', 3, [0, 1, 2, 3])
+  const html = draw({ state: s })
+  expect(html.indexOf('3번 칸')).toBeLessThan(html.indexOf('2번 칸'))
+  expect(depthAt(POINTS[2].y)).toBeGreaterThan(depthAt(POINTS[3].y))
+})
+
+test('29칸이 모두 윷판 그림 안에 있고 서로 겹치지 않는다', () => {
+  const all = Object.values(POINTS)
+  expect(all).toHaveLength(29)
+  for (const p of all) {
+    expect(p.x).toBeGreaterThan(90)
+    expect(p.x).toBeLessThan(BOARD_W - 90)
+    expect(p.y).toBeGreaterThan(40)
+    expect(p.y).toBeLessThan(BOARD_H - 80)
+  }
+  all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(48)))
+})
+
+test('세로로 붙어 있는 말: 앞 말의 누르는 영역이 뒤 말의 몸통 가운데를 덮지 않는다', () => {
+  for (const [front, back] of [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [15, 14], [14, 13], [13, 12], [12, 11], [11, 10]]) {
+    const frontTop = POINTS[front].y + (BODY_CY - BODY_RY) * depthAt(POINTS[front].y)
+    const backMiddle = POINTS[back].y + BODY_CY * depthAt(POINTS[back].y)
+    expect(backMiddle).toBeLessThan(frontTop)
+  }
 })

@@ -3,7 +3,7 @@ import { test, expect } from 'vitest'
 import { renderToStaticMarkup as draw } from 'react-dom/server'
 import HomeDock from '../HomeDock.jsx'
 import FinishSpot from '../FinishSpot.jsx'
-import { EXIT_POINT } from '../boardLayout.js'
+import { gameLayout } from '../gameLayout.js'
 import PlayerBar from '../PlayerBar.jsx'
 import { createGame } from '../../rules/game.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
@@ -15,7 +15,7 @@ test('출발 대기는 차례인 사람의 출발 전 말만 보여 준다', () 
   const s = { ...setPiece(createGame(['가', '나']), 4, 'board', 3, [0, 3]), current: 1 }
   const html = draw(<HomeDock state={s} size={92} />)
   expect(count(html, /piece-icon/g)).toBe(3)
-  expect(html).toContain('>출발 대기<')
+  expect(html).toContain('나의 출발 전 말 3개')
 })
 
 test('꺼낼 수 있으면 상자 전체가 버튼 하나, 아니면 눌리지 않는다', () => {
@@ -119,9 +119,9 @@ test('완주 팻말을 누르면 그 이동의 key를 알려 준다', () => {
 })
 
 test('완주한 말은 윷판 밖, 완주 팻말 쪽으로 나간다', () => {
-  expect(EXIT_POINT.x).toBeGreaterThan(650)
-  expect(EXIT_POINT.y).toBeGreaterThan(480)
-  expect(EXIT_POINT.y).toBeLessThan(600)
+  const { exit, finish, board } = gameLayout({ width: 1600, height: 900 })
+  expect(exit.x).toBeGreaterThan(862)
+  expect(Math.abs(board.top + (exit.y * board.height) / 452 - (finish.top + finish.height / 2))).toBeLessThan(2)
 })
 
 test('플레이어 바와 출발 대기도 받침대 위 캐릭터로 보여 준다', () => {

@@ -41,64 +41,6 @@ button {
   stroke: none;
 }
 
-/* 픽셀 그림: 네모가 흐려지지 않게 또렷하게 그린다 */
-.pixel rect {
-  shape-rendering: crispEdges;
-}
-
-/* 윷판 나무 테두리 */
-.px-frame-outline {
-  fill: #2b1a0e;
-}
-
-.px-frame {
-  fill: #6b4424;
-}
-
-.px-frame-light {
-  fill: #8a5c33;
-}
-
-.px-frame-dark {
-  fill: #4e2f17;
-}
-
-/* 한지 바탕과 섬유 무늬 */
-.px-paper {
-  fill: #efe3c8;
-}
-
-.px-paper-dark {
-  fill: #e1d0ad;
-}
-
-.px-paper-light {
-  fill: #f8f0dc;
-}
-
-/* 선과 칸 */
-.px-board-line,
-.px-cell-ring {
-  fill: #3a2a1e;
-}
-
-.px-cell-fill {
-  fill: #f6ecd4;
-}
-
-/* 큰 칸의 꽃 문양 (단청 색) */
-.px-cell-petal {
-  fill: #b8433a;
-}
-
-.px-cell-leaf {
-  fill: #4f7d4f;
-}
-
-.px-cell-heart {
-  fill: #d9a23a;
-}
-
 .piece-icon {
   vertical-align: middle;
 }
@@ -134,6 +76,16 @@ button {
 
 .piece.clickable {
   cursor: pointer;
+}
+
+/* 말 그림은 누름을 받지 않고, 몸통의 투명한 영역(.hit)만 받는다: 앞 말이 뒤 말을 가로채지 않게 */
+.board-piece {
+  pointer-events: none;
+}
+
+/* 누를 수 없는 말은 뒤에 있는 말·갈 곳을 누르는 것을 막지 않는다 */
+.piece:not(.clickable) {
+  pointer-events: none;
 }
 
 /* 아우라: 말은 또렷한 채 뒤의 빛만 은은하게 밝아졌다 옅어진다 */
@@ -207,7 +159,7 @@ button {
 .target-ring {
   fill: rgba(226, 178, 74, 0.35);
   stroke: var(--gold);
-  stroke-width: 7;
+  stroke-width: 6;
   stroke-dasharray: 14 10;
 }
 
@@ -323,35 +275,42 @@ button {
 }
 
 .leave {
-  background: rgba(24, 34, 58, 0.9);
-  color: var(--text);
-  border: 1px solid var(--muted);
-  border-radius: 6px;
-  padding: 0;
-  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: clamp(15px, 2.4vh, 24px);
+  color: #fff3db;
 }
 
-/* 오른쪽 조작부 */
+/* 오른쪽 조작부: 눈 덮인 남색 판 (public/game/panel.png) */
 .game-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 4px;
-  border-radius: 8px;
-  background: rgba(24, 34, 58, 0.85);
+  padding: 10px 10px 8px;
+  color: #fff3db;
+}
+
+.game-panel > *:not(.room-frame) {
+  position: relative;
 }
 
 .panel-head {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 6px;
   width: 100%;
   height: 22px;
-  line-height: 22px;
-  padding: 0 4px;
+  padding: 0 6px;
   box-sizing: border-box;
-  font-size: 14px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: 15px;
   white-space: nowrap;
 }
 
@@ -359,7 +318,6 @@ button {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: 700;
 }
 
 .pool-line {
@@ -499,11 +457,12 @@ button {
 
 .turn-toast {
   padding: 8px 22px;
-  background: rgba(24, 34, 58, 0.95);
-  border: 3px solid var(--gold);
+  background: #432b6b;
+  border: 3px solid #f0a848;
   border-radius: 8px;
-  font-size: 26px;
-  font-weight: 700;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: 28px;
+  color: #fff3db;
   white-space: nowrap;
 }
 
@@ -513,22 +472,32 @@ button {
   display: grid;
 }
 
+/* 던지기 버튼 (public/game/throw.png) */
 .action .throw {
+  position: relative;
   touch-action: none; /* 누르고 있는 동안 화면이 밀리거나 확대되지 않게 */
   -webkit-touch-callout: none;
-  background: #8a5c33;
-  border: 3px solid var(--gold);
-  color: #fff;
-  text-shadow: 0 2px 0 var(--ink);
   width: 100%;
   height: 100%;
-  padding: 0;
-  border-radius: 8px;
-  font-size: 19px;
-  font-weight: 700;
+  padding: 0 0 4px;
+  border: 0;
+  background: none;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: 21px;
+  color: #fff3db;
+  text-shadow: 0 2px 0 #5a1a10;
+}
+
+.action .throw:hover {
+  filter: brightness(1.08);
+}
+
+.action .throw:active {
+  transform: translateY(2px);
 }
 
 .action .say {
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
   margin: 0;
   place-self: center;
   font-size: 14px;
@@ -536,19 +505,18 @@ button {
   word-break: keep-all;
 }
 
-/* 출발 대기 */
+/* 출발 대기 (public/game/dock.png) */
 .home-dock {
+  position: relative;
   width: 100%;
   height: 100%;
   box-sizing: border-box;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: rgba(24, 34, 58, 0.9);
-  border: 2px solid #6b4424;
-  border-radius: 6px;
-  color: var(--text);
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: #fff3db;
 }
 
 .home-dock:disabled {
@@ -557,16 +525,11 @@ button {
 }
 
 .home-dock.clickable {
-  border-color: var(--gold);
-}
-
-.dock-label {
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
+  filter: drop-shadow(0 0 5px var(--gold));
 }
 
 .dock-grid {
+  position: relative;
   display: grid;
   grid-template-columns: auto auto;
 }
@@ -649,6 +612,30 @@ button {
   }
 }
 
+/* 큰 화면: 조작부 글자와 자리를 크게 (gameLayout.js의 계산과 같은 높이) */
+@media (min-height: 500px) {
+  .game-panel {
+    padding: 16px 20px 18px;
+  }
+
+  .panel-head {
+    height: 34px;
+    font-size: clamp(18px, 3vh, 30px);
+  }
+
+  .pool-line {
+    height: 44px;
+  }
+
+  .action .throw {
+    font-size: clamp(22px, 3.6vh, 36px);
+  }
+
+  .action .say {
+    font-size: 18px;
+  }
+}
+
 /* 맨 아래 플레이어 바: 항상 한 줄 */
 .player-bar {
   display: flex;
@@ -656,25 +643,33 @@ button {
   height: 100%;
 }
 
+/* 한 사람 칸 (public/game/bar.png) */
 .pl {
   flex: 1 1 0;
   min-width: 0;
   box-sizing: border-box;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 0 6px;
-  background: rgba(24, 34, 58, 0.95);
-  border: 3px solid transparent;
-  border-bottom-color: var(--c);
-  border-radius: 6px;
-  font-size: 14px;
+  gap: 10px;
+  padding: 0 22px 0 16px;
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: clamp(16px, 2.6vh, 28px);
+  color: #fff3db;
   white-space: nowrap;
-  overflow: hidden;
 }
 
-.pl.cur {
-  border-color: var(--gold);
+.pl > *:not(.room-frame) {
+  position: relative;
+}
+
+/* 지금 차례인 칸은 금빛으로 환하게, 나머지는 조금 어둡게 */
+.pl:not(.cur) > .room-frame {
+  filter: brightness(0.72);
+}
+
+.pl.cur > .room-frame {
+  filter: brightness(1.12) drop-shadow(0 0 4px #ffd35a);
 }
 
 .pl-who,
@@ -702,7 +697,7 @@ button {
 .pl .me,
 .pl-note {
   flex: none;
-  font-size: 11px;
+  font-size: 0.8em;
 }
 
 .pl-note {
@@ -720,7 +715,7 @@ button {
 .pl .dn {
   flex: none;
   margin-left: auto;
-  font-size: 12px;
+  font-size: 0.9em;
 }
 
 /* 휴대폰과 좁은 창: 칸 안을 두 줄로 쌓는다 (위: 이름, 아래: 상태와 완주 수). 이름과 완주 수가 잘리지 않게 */
@@ -728,10 +723,10 @@ button {
   .pl {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 5px;
+    gap: 0 6px;
     align-content: center;
-    padding: 0 5px;
-    font-size: 12px;
+    padding: 0 10px 0 7px;
+    font-size: 13px;
     line-height: 16px;
   }
 
@@ -887,6 +882,25 @@ button {
   opacity: 0.45;
 }
 
+/* 게임 화면의 윷가락: 보내 주신 그림처럼 주황빛 나무. 배는 밝은 크림빛이라 등과 잘 구분된다 */
+.game-look .stick.idle {
+  opacity: 1;
+}
+
+.game-look .px-outline { fill: #4a1c12; }
+.game-look .px-outline-soft { fill: #a04a1c; }
+.game-look .px-cap { fill: #ffc069; }
+.game-look .px-mark { fill: #7a2f14; }
+.game-look .px-flat-0 { fill: #d9a06a; }
+.game-look .px-flat-1 { fill: #ecbd86; }
+.game-look .px-flat-2 { fill: #f6d09a; }
+.game-look .px-flat-3 { fill: #fcdfae; }
+.game-look .px-round-0 { fill: #93421a; }
+.game-look .px-round-1 { fill: #b9571d; }
+.game-look .px-round-2 { fill: #d56c22; }
+.game-look .px-round-3 { fill: #ea852e; }
+.game-look .px-round-4 { fill: #f9a042; }
+
 .yut-result {
   font-size: 2.4rem;
   font-weight: 700;
@@ -927,13 +941,12 @@ button {
 }
 
 .time-left {
-  color: var(--muted);
+  color: #ffc24a;
   font-variant-numeric: tabular-nums;
 }
 
 .time-left.urgent {
-  color: var(--gold);
-  font-weight: 700;
+  color: #ff8f70;
 }
 
 /* ---------- 윷 던지기 연습 화면 (?yut-test) ---------- */
@@ -972,6 +985,19 @@ button {
   position: absolute;
   inset: 0;
   background: linear-gradient(rgba(10, 14, 30, 0.35), rgba(10, 14, 30, 0.1) 55%, rgba(10, 14, 30, 0));
+}
+
+/* 게임 배경: 게임 화면이 떠 있을 때만 (보내 주신 마당 그림, 원래 밝기 그대로) */
+.game-scene {
+  display: none;
+}
+
+.game-scene::after {
+  content: none;
+}
+
+.stage:has(> .game) .game-scene {
+  display: block;
 }
 
 .snowfall {

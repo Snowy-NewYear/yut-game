@@ -1,24 +1,21 @@
 // 윷판과 말을 그리는 화면 부품 (SVG 그림)
 // 규칙 판단은 하지 않는다. 어떤 말을 누를 수 있고 어디로 갈 수 있는지는 GameScreen이 알려 준다.
-import { POINTS, EXIT_POINT } from './boardLayout.js'
+import { POINTS, BOARD_W, BOARD_H, depthAt } from './boardLayout.js'
 import { getGroupAt } from '../rules/game.js'
 import { AURA_COLORS } from './aura.js'
-import { boardPixels, BOARD_UNIT, BOARD_ORIGIN } from './pixelArt.js'
 import { asset } from './assets.js'
 import { characterImage, CHARACTERS } from './characters.js'
 import { pedestalOf } from './CharacterStand.jsx'
 
-const RING_R = 46 // 도착 칸의 동그라미 크기
-const AURA_R = 68 // 아우라 크기 (말보다 넓게 번진다)
+// 칸 번호들을 뒤쪽(위)부터: 앞에 있는 말이 뒤의 말을 가리도록 이 순서로 그린다
+const BACK_TO_FRONT = Object.keys(POINTS).map(Number).sort((a, b) => POINTS[a].y - POINTS[b].y)
 
-// 윷판 그림 (나무 테두리, 한지, 선, 칸). 늘 같으므로 한 번만 만들어 두고 계속 쓴다
-const BOARD_LAYER = (
-  <g className="pixel" transform={`translate(${BOARD_ORIGIN} ${BOARD_ORIGIN}) scale(${BOARD_UNIT})`}>
-    {boardPixels().map((p, n) => (
-      <rect key={n} x={p.x} y={p.y} width={p.w} height={p.h} className={p.c} />
-    ))}
-  </g>
-)
+// 자리와 크기: 그 칸에 놓고, 뒤쪽일수록 작게 (안쪽은 칸 가운데가 0,0인 좌표로 그린다)
+const placeAt = (p) => `translate(${p.x} ${p.y}) scale(${depthAt(p.y).toFixed(3)})`
+
+// 말의 몸통 가운데 높이와, 누르는 영역의 세로 반지름 (칸 가운데가 0)
+export const BODY_CY = -24
+export const BODY_RY = 34
 
 // 키보드(Enter, 스페이스)로도 누를 수 있게 해 주는 도우미
 const onEnter = (fn) => (e) => {
@@ -36,16 +33,17 @@ const onEnter = (fn) => (e) => {
 //   finishes(완주)는 판 밖의 완주 자리(FinishSpot.jsx)에 그리므로 여기서는 그리지 않는다
 // - moving: 한 칸씩 움직이는 중인 말 { owner, count(업힌 개수), at(지금 칸 또는 'exit') } (없으면 null)
 // - hitRadius: 손가락으로 누르기 쉽게 만든 투명한 누르는 영역의 반지름 (윷판 좌표 단위)
+// - exit: 완주한 말이 나가는 곳 { x, y } (완주 팻말 자리, gameLayout.js)
 // - onPieceClick(pieceId), onTargetClick(key)
-export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = RING_R, onPieceClick, onTargetClick }) {
+export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 937, y: 250 }, onPieceClick, onTargetClick }) {
   const waitingHere = getGroupAt(state, 0).some((p) => p.status === 'waiting')
 
   return (
     // role="group": 화면 읽기 프로그램이 윷판을 "그림 한 장"이 아니라 "누를 수 있는 것들이 든 묶음"으로 읽게 한다.
     // (role="img"이면 안쪽의 말, 갈 곳 버튼을 읽지 못한다)
-    <svg className="board" viewBox="-50 -50 700 700" role="group" aria-label="윷판">
-      {/* 판: 나무 테두리, 한지 바탕, 선, 칸 (픽셀 그림, pixelArt.js) */}
-      {BOARD_LAYER}
+    <svg className="board" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} role="group" aria-label="윷판">
+      {/* 판: 보내 주신 그림에서 자른 나무 윷판 (선과 칸까지 그려져 있다) */}
+      <image href={asset('game/board.png')} width={BOARD_W} height={BOARD_H} className="pixel-image-svg" />
 
       {/* 아우라: 고를 수 있는 말은 은은하게 깜빡이고, 고른 말은 켜진 채로 있다. 다른 말을 가리지 않게 말보다 먼저 그린다 */}
       <defs>
@@ -57,55 +55,50 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
           </radialGradient>
         ))}
       </defs>
-      {Object.keys(POINTS).map((key) => {
-        const leader = getGroupAt(state, Number(key))[0]
+      {BACK_TO_FRONT.map((pos) => {
+        const leader = getGroupAt(state, pos)[0]
         if (!leader) return null
         const selected = selectedPieceId === leader.id
         if (!selected && !clickablePieceIds.includes(leader.id)) return null
-        const p = POINTS[key]
-        return <circle key={`aura-${key}`} className={selected ? 'aura on' : 'aura'} cx={p.x} cy={p.y} r={AURA_R} fill={`url(#aura-${leader.owner})`} />
+        return (
+          <g key={`aura-${pos}`} transform={placeAt(POINTS[pos])}>
+            <ellipse className={selected ? 'aura on' : 'aura'} cy={-16} rx={64} ry={66} fill={`url(#aura-${leader.owner})`} />
+          </g>
+        )
       })}
 
       {/* 말 (같은 칸의 내 말들은 하나로 그리고 개수를 적는다) */}
-      {Object.keys(POINTS).map((key) => {
-        const pos = Number(key)
+      {BACK_TO_FRONT.map((pos) => {
         const group = getGroupAt(state, pos)
         if (group.length === 0) return null
         const leader = group[0]
         const owner = state.players[leader.owner]
         const clickable = clickablePieceIds.includes(leader.id)
-        const p = POINTS[pos]
         return (
           <g
             key={`piece-${pos}`}
             className={`piece${clickable ? ' clickable' : ''}`}
+            transform={placeAt(POINTS[pos])}
             role={clickable ? 'button' : undefined}
             tabIndex={clickable ? 0 : undefined}
             aria-label={`${owner.name}의 말 ${group.length}개, ${pos === 0 ? '출발점' : `${pos}번 칸`}${clickable ? ', 누르면 고르기' : ''}`}
             onClick={() => clickable && onPieceClick?.(leader.id)}
             onKeyDown={clickable ? onEnter(() => onPieceClick?.(leader.id)) : undefined}
           >
-            {/* 받침대 위 캐릭터: 받침대 색으로 누구 말인지 구분한다 */}
-            <BoardPiece player={owner} x={p.x} y={p.y} />
-            {/* 업은 말 개수: 말 오른쪽 위의 작은 배지 */}
-            {group.length > 1 && (
-              <g className="piece-count">
-                <rect x={p.x + 16} y={p.y - 50} width="38" height="38" />
-                <text x={p.x + 35} y={p.y - 20}>{group.length}</text>
-              </g>
-            )}
-            {clickable && <circle cx={p.x} cy={p.y} r={hitRadius} className="hit" />}
+            <BoardPiece player={owner} count={group.length} />
+            {/* 누르는 영역은 캐릭터 몸통에. 바로 뒤 칸의 말 몸통은 덮지 않을 만큼만 (그림 자체는 누름을 받지 않는다) */}
+            {clickable && <ellipse rx={hitRadius} ry={BODY_RY} cy={BODY_CY} className="hit" />}
           </g>
         )
       })}
 
-      {/* 완주 대기 표시 (출발점 왼쪽 위, 판 안쪽. 말에 가려지지 않게 말 다음에 그린다) */}
+      {/* 완주 대기 표시 (출발점 아래, 판의 앞쪽 테두리 위. 말에 가려지지 않게 말 다음에 그린다) */}
       {waitingHere && (
-        <text x={640} y={545} textAnchor="end" className="waiting-label">완주 대기 중</text>
+        <text x={820} y={428} textAnchor="end" className="waiting-label">완주 대기 중</text>
       )}
 
       {/* 움직이는 중인 말: 자리가 바뀌면 다음 칸으로 미끄러진다 (App.css) */}
-      {moving && <MovingPiece moving={moving} player={state.players[moving.owner]} />}
+      {moving && <MovingPiece p={moving.at === 'exit' ? exit : POINTS[moving.at]} count={moving.count} player={state.players[moving.owner]} />}
 
       {/* 갈 수 있는 곳 (말 위에 그려서, 상대 말을 잡는 자리도 보이게 한다) */}
       {targets.filter((t) => !t.finishes).map((t) => {
@@ -114,17 +107,18 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
           <g
             key={t.key}
             className="target"
+            transform={placeAt(p)}
             role="button"
             tabIndex={0}
             aria-label={t.label}
             onClick={() => onTargetClick?.(t.key)}
             onKeyDown={onEnter(() => onTargetClick?.(t.key))}
           >
-            <circle cx={p.x} cy={p.y} r={RING_R} className="target-ring" />
+            <ellipse rx={42} ry={27} className="target-ring" />
             {/* 쓸 결과 이름 (예: "걸") */}
-            {t.resultLabel && <text x={p.x} y={p.y + 13} className="target-text">{t.resultLabel}</text>}
-            {t.stacks && <text x={p.x} y={p.y < 60 ? p.y + 74 : p.y - 52} className="target-text stack-text">업기</text>}
-            <circle cx={p.x} cy={p.y} r={hitRadius} className="hit" />
+            {t.resultLabel && <text y={13} className="target-text">{t.resultLabel}</text>}
+            {t.stacks && <text y={p.y < 100 ? 60 : -38} className="target-text stack-text">업기</text>}
+            <Hit radius={hitRadius} />
           </g>
         )
       })}
@@ -132,31 +126,36 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
   )
 }
 
-// 한 칸씩 움직이는 말
-function MovingPiece({ moving, player }) {
-  const p = moving.at === 'exit' ? EXIT_POINT : POINTS[moving.at]
+// 손가락으로 누르기 쉽게 넓힌 투명한 영역. 위아래 칸이 촘촘하므로 납작하게 해서 옆 칸을 덮지 않는다
+function Hit({ radius }) {
+  return <ellipse rx={radius} ry={Math.round(radius * 0.7)} className="hit" />
+}
+
+// 한 칸씩 움직이는 말: 자리와 크기가 함께 부드럽게 바뀐다 (App.css)
+function MovingPiece({ p, count, player }) {
   return (
-    <g className="moving-piece" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-      <BoardPiece player={player} x={0} y={0} />
-      {moving.count > 1 && (
-        <g className="piece-count">
-          <rect x="16" y="-50" width="38" height="38" />
-          <text x="35" y="-20">{moving.count}</text>
-        </g>
-      )}
+    <g className="moving-piece" style={{ transform: `translate(${p.x}px, ${p.y}px) scale(${depthAt(p.y).toFixed(3)})` }}>
+      <BoardPiece player={player} count={count} />
     </g>
   )
 }
 
-// 윷판 위의 말 하나: 색 받침대(public/lobby/ped-*.png, 둘레 여백 12칸 빼고 40×17칸) 위에 선 캐릭터. x, y: 칸 가운데
-function BoardPiece({ player, x, y }) {
+// 윷판 위의 말 하나: 색 받침대(public/lobby/ped-*.png, 둘레 여백 12칸 빼고 40×17칸) 위에 선 캐릭터. 칸 가운데가 (0, 0)
+// 받침대 색으로 누구 말인지 구분한다. count: 업은 말 개수 (2개부터 오른쪽 위에 작은 배지)
+function BoardPiece({ player, count }) {
   const character = CHARACTERS.includes(player.character) ? player.character : 'rabbit'
   return (
     <g className="board-piece">
-      <svg x={x - 38} y={y + 6} width="76" height="32" viewBox="12 12 40 17">
+      <svg x={-38} y={-10} width="76" height="32" viewBox="12 12 40 17">
         <image href={asset(`lobby/ped-${pedestalOf(player.color)}.png`)} width="64" height="41" className="pixel-image-svg" />
       </svg>
-      <image href={characterImage(character)} x={x - 40} y={y - 58} width="80" height="80" className="pixel-image-svg" />
+      <image href={characterImage(character)} x={-38} y={-70} width="76" height="76" className="pixel-image-svg" />
+      {count > 1 && (
+        <g className="piece-count">
+          <rect x="18" y="-70" width="32" height="32" />
+          <text x="34" y="-45">{count}</text>
+        </g>
+      )}
     </g>
   )
 }
