@@ -123,3 +123,13 @@ test('완주한 말은 윷판 밖, 완주 팻말 쪽으로 나간다', () => {
   expect(EXIT_POINT.y).toBeGreaterThan(480)
   expect(EXIT_POINT.y).toBeLessThan(600)
 })
+
+test('플레이어 바와 출발 대기도 받침대 위 캐릭터로 보여 준다', () => {
+  const s = createGame(['가', '나'], [{ color: '#1e88e5', character: 'dog' }, { color: '#fdd835', character: 'cow' }])
+  const bar = draw(<PlayerBar state={s} seats={seatsOf(2)} mySeat={0} />)
+  expect(bar).toContain('chars/dog.png')
+  expect(bar).toContain('ped-blue')
+  expect(bar).toContain('chars/cow.png')
+  expect(bar).toContain('ped-yellow')
+  expect(draw(<HomeDock state={s} size={92} />)).toContain('chars/dog.png')
+})

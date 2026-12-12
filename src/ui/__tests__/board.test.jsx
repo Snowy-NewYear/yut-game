@@ -71,3 +71,12 @@ test('아우라는 모든 말보다 먼저(뒤에) 그린다', () => {
   const html = draw({ state: s, clickablePieceIds: [0] })
   expect(html.indexOf('class="aura"')).toBeLessThan(html.indexOf('class="piece'))
 })
+
+test('판 위의 말은 그 사람의 캐릭터가 자기 색 받침대 위에 선 모습이다 (같은 캐릭터도 받침대로 구분)', () => {
+  let s = createGame(['가', '나'], [{ color: '#43a047', character: 'pig' }, { color: '#e53935', character: 'pig' }])
+  s = setPiece(s, 0, 'board', 3, [0, 1, 2, 3])
+  s = setPiece(s, 4, 'board', 7, [0, 5, 6, 7])
+  const html = renderToStaticMarkup(<Board state={s} />)
+  expect(html.match(/chars\/pig\.png/g)).toHaveLength(2)
+  expect(html.indexOf('ped-green')).toBeLessThan(html.indexOf('ped-red'))
+})

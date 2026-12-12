@@ -1,6 +1,6 @@
-// 윷판과 말의 픽셀 그림 만들기 (2D 픽셀 그림체, 눈 내리는 한옥 마을 분위기)
+// 윷판의 픽셀 그림 만들기 (2D 픽셀 그림체, 눈 내리는 한옥 마을 분위기)
 // 그림은 "칸(픽셀)" 단위의 네모 목록으로 만든다: { x, y, w, h, c(CSS 이름) 또는 fill(색) }
-// 화면 부품(Board.jsx, PieceIcon.jsx)은 이 목록을 받아 네모를 그리기만 한다.
+// 화면 부품(Board.jsx)은 이 목록을 받아 네모를 그리기만 한다.
 import { POINTS, BIG_POINTS } from './boardLayout.js'
 
 // ---------- 공통 도우미 ----------
@@ -34,64 +34,6 @@ export function makeCanvas(w, h) {
 
 // 픽셀 동그라미 안쪽인지 (가운데에서 dx, dy만큼 떨어진 칸)
 export const inCircle = (dx, dy, r) => dx * dx + dy * dy <= r * r + r * 0.8
-
-// 색을 밝게(amount > 0) 또는 어둡게(amount < 0) 섞는다
-export function shade(hex, amount) {
-  const n = parseInt(hex.slice(1), 16)
-  const mix = (c) => Math.round(amount > 0 ? c + (255 - c) * amount : c * (1 + amount))
-  const r = mix((n >> 16) & 255)
-  const g = mix((n >> 8) & 255)
-  const b = mix(n & 255)
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`
-}
-
-// ---------- 말 ----------
-
-// 플레이어 번호(0~3)마다 말 가운데에 넣는 무늬. 색이 잘 구분되지 않아도 누구 말인지 알 수 있게 한다.
-export const MARKS = ['dot', 'triangle', 'square', 'diamond']
-const MARK_SHAPES = {
-  dot: ['.###.', '#####', '#####', '#####', '.###.'],
-  triangle: ['..#..', '.###.', '.###.', '#####', '#####'],
-  square: ['#####', '#####', '#####', '#####', '#####'],
-  diamond: ['..#..', '.###.', '#####', '.###.', '..#..'],
-}
-
-const PIECE_SIZE = 13 // 말은 13 × 13칸
-const spriteCache = new Map()
-
-// 말 픽셀 그림: { size, pixels }
-// 진한 테두리 → 플레이어 색 (왼쪽 위는 밝게, 오른쪽 아래는 어둡게) → 가운데 무늬
-export function pieceSprite(color, mark) {
-  const key = `${color}-${mark}`
-  if (spriteCache.has(key)) return spriteCache.get(key)
-  const c = makeCanvas(PIECE_SIZE, PIECE_SIZE)
-  const mid = (PIECE_SIZE - 1) / 2
-  for (let y = 0; y < PIECE_SIZE; y++) {
-    for (let x = 0; x < PIECE_SIZE; x++) {
-      const dx = x - mid
-      const dy = y - mid
-      if (!inCircle(dx, dy, mid)) continue
-      if (!inCircle(dx, dy, mid - 1)) c.set(x, y, 'px-piece-outline')
-      else if (dx + dy <= -6) c.set(x, y, shade(color, 0.45)) // 빛을 받는 곳
-      else if (dx + dy <= -3) c.set(x, y, shade(color, 0.2))
-      else if (dx + dy >= 5) c.set(x, y, shade(color, -0.3)) // 그늘
-      else c.set(x, y, color)
-    }
-  }
-  // 반짝이는 점
-  c.set(3, 3, shade(color, 0.7))
-  c.set(4, 3, shade(color, 0.7))
-  c.set(3, 4, shade(color, 0.7))
-  // 가운데 무늬 (5 × 5칸)
-  MARK_SHAPES[mark].forEach((row, j) => {
-    ;[...row].forEach((ch, i) => {
-      if (ch === '#') c.set(4 + i, 4 + j, 'px-piece-mark')
-    })
-  })
-  const sprite = { size: PIECE_SIZE, pixels: c.toPixels() }
-  spriteCache.set(key, sprite)
-  return sprite
-}
 
 // ---------- 윷판 ----------
 

@@ -99,16 +99,13 @@ button {
   fill: #d9a23a;
 }
 
-/* 말 테두리와 가운데 무늬 */
-.px-piece-outline,
-.px-piece-mark {
-  fill: #26221d;
+.piece-icon {
+  vertical-align: middle;
 }
 
-.piece-icon {
-  display: inline-block;
-  vertical-align: middle;
-  flex: none;
+/* 윷판 위 받침대·캐릭터 그림은 점이 번지지 않게 */
+.pixel-image-svg {
+  image-rendering: pixelated;
 }
 
 .waiting-label {
@@ -1359,32 +1356,6 @@ body {
   position: absolute;
   max-width: none;
   image-rendering: pixelated;
-}
-
-.tiles {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
-
-.tile {
-  box-sizing: border-box;
-  width: 22%;
-  min-width: 34px;
-  max-width: 52px;
-  height: 62px;
-  display: grid;
-  place-items: center;
-  background: #f6ecd4;
-  border: 3px solid #4e2f17;
-  color: #8a2a20;
-  font-size: 38px;
-}
-
-.tiles.small .tile {
-  width: 36px;
-  height: 46px;
-  font-size: 27px;
 }
 
 /* ---------- 대기실 (보내 주신 대기실 그림에서 잘라 만든 픽셀 판 public/room/*.png) ---------- */

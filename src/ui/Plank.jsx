@@ -52,16 +52,3 @@ function Icon({ name, size }) {
     </svg>
   )
 }
-
-// 초대코드 글자 한 칸씩
-export function Tiles({ text }) {
-  return (
-    <span className="tiles small">
-      {[0, 1, 2, 3].map((i) => (
-        <span key={i} className="tile">
-          {text[i] ?? ''}
-        </span>
-      ))}
-    </span>
-  )
-}

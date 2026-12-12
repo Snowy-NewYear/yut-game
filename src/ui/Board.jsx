@@ -3,9 +3,11 @@
 import { POINTS, EXIT_POINT } from './boardLayout.js'
 import { getGroupAt } from '../rules/game.js'
 import { AURA_COLORS } from './aura.js'
-import { boardPixels, pieceSprite, MARKS, BOARD_UNIT, BOARD_ORIGIN } from './pixelArt.js'
+import { boardPixels, BOARD_UNIT, BOARD_ORIGIN } from './pixelArt.js'
+import { asset } from './assets.js'
+import { characterImage, CHARACTERS } from './characters.js'
+import { pedestalOf } from './CharacterStand.jsx'
 
-const PIECE_PX = 6 // 말 픽셀 한 칸 = 6 (13칸 = 78, 휴대폰 화면에서 약 37px)
 const RING_R = 46 // 도착 칸의 동그라미 크기
 const AURA_R = 68 // 아우라 크기 (말보다 넓게 번진다)
 
@@ -73,9 +75,6 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
         const owner = state.players[leader.owner]
         const clickable = clickablePieceIds.includes(leader.id)
         const p = POINTS[pos]
-        // 픽셀 그림 말: 플레이어 색과 플레이어마다 다른 가운데 무늬
-        const sprite = pieceSprite(owner.color, MARKS[leader.owner])
-        const half = (sprite.size * PIECE_PX) / 2
         return (
           <g
             key={`piece-${pos}`}
@@ -86,11 +85,8 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
             onClick={() => clickable && onPieceClick?.(leader.id)}
             onKeyDown={clickable ? onEnter(() => onPieceClick?.(leader.id)) : undefined}
           >
-            <g className="pixel" transform={`translate(${p.x - half} ${p.y - half}) scale(${PIECE_PX})`}>
-              {sprite.pixels.map((px, n) => (
-                <rect key={n} x={px.x} y={px.y} width={px.w} height={px.h} className={px.c} fill={px.fill} />
-              ))}
-            </g>
+            {/* 받침대 위 캐릭터: 받침대 색으로 누구 말인지 구분한다 */}
+            <BoardPiece player={owner} x={p.x} y={p.y} />
             {/* 업은 말 개수: 말 오른쪽 위의 작은 배지 */}
             {group.length > 1 && (
               <g className="piece-count">
@@ -109,7 +105,7 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
       )}
 
       {/* 움직이는 중인 말: 자리가 바뀌면 다음 칸으로 미끄러진다 (App.css) */}
-      {moving && <MovingPiece moving={moving} color={state.players[moving.owner].color} />}
+      {moving && <MovingPiece moving={moving} player={state.players[moving.owner]} />}
 
       {/* 갈 수 있는 곳 (말 위에 그려서, 상대 말을 잡는 자리도 보이게 한다) */}
       {targets.filter((t) => !t.finishes).map((t) => {
@@ -137,23 +133,30 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
 }
 
 // 한 칸씩 움직이는 말
-function MovingPiece({ moving, color }) {
+function MovingPiece({ moving, player }) {
   const p = moving.at === 'exit' ? EXIT_POINT : POINTS[moving.at]
-  const sprite = pieceSprite(color, MARKS[moving.owner])
-  const half = (sprite.size * PIECE_PX) / 2
   return (
     <g className="moving-piece" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-      <g className="pixel" transform={`translate(${-half} ${-half}) scale(${PIECE_PX})`}>
-        {sprite.pixels.map((px, n) => (
-          <rect key={n} x={px.x} y={px.y} width={px.w} height={px.h} className={px.c} fill={px.fill} />
-        ))}
-      </g>
+      <BoardPiece player={player} x={0} y={0} />
       {moving.count > 1 && (
         <g className="piece-count">
           <rect x="16" y="-50" width="38" height="38" />
           <text x="35" y="-20">{moving.count}</text>
         </g>
       )}
+    </g>
+  )
+}
+
+// 윷판 위의 말 하나: 색 받침대(public/lobby/ped-*.png, 둘레 여백 12칸 빼고 40×17칸) 위에 선 캐릭터. x, y: 칸 가운데
+function BoardPiece({ player, x, y }) {
+  const character = CHARACTERS.includes(player.character) ? player.character : 'rabbit'
+  return (
+    <g className="board-piece">
+      <svg x={x - 38} y={y + 6} width="76" height="32" viewBox="12 12 40 17">
+        <image href={asset(`lobby/ped-${pedestalOf(player.color)}.png`)} width="64" height="41" className="pixel-image-svg" />
+      </svg>
+      <image href={characterImage(character)} x={x - 40} y={y - 58} width="80" height="80" className="pixel-image-svg" />
     </g>
   )
 }
