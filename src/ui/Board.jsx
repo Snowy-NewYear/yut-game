@@ -2,7 +2,7 @@
 // 규칙 판단은 하지 않는다. 어떤 말을 누를 수 있고 어디로 갈 수 있는지는 GameScreen이 알려 준다.
 import { POINTS, BOARD_W, BOARD_H, depthAt } from './boardLayout.js'
 import { getGroupAt } from '../rules/game.js'
-import { AURA_COLORS } from './aura.js'
+import { auraOf } from './aura.js'
 import { asset } from './assets.js'
 import { characterImage, CHARACTERS } from './characters.js'
 import { pedestalOf } from './CharacterStand.jsx'
@@ -47,11 +47,12 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
 
       {/* 아우라: 고를 수 있는 말은 은은하게 깜빡이고, 고른 말은 켜진 채로 있다. 다른 말을 가리지 않게 말보다 먼저 그린다 */}
       <defs>
-        {AURA_COLORS.map((color, owner) => (
+        {/* 아우라 색은 받침대 색(대기실 자리 색)을 따른다 */}
+        {state.players.map((player, owner) => (
           <radialGradient key={owner} id={`aura-${owner}`}>
-            <stop offset="0.62" stopColor={color} stopOpacity="1" />
-            <stop offset="0.78" stopColor={color} stopOpacity="0.45" />
-            <stop offset="0.98" stopColor={color} stopOpacity="0" />
+            <stop offset="0.62" stopColor={auraOf(player.color)} stopOpacity="1" />
+            <stop offset="0.78" stopColor={auraOf(player.color)} stopOpacity="0.45" />
+            <stop offset="0.98" stopColor={auraOf(player.color)} stopOpacity="0" />
           </radialGradient>
         ))}
       </defs>

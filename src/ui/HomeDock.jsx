@@ -1,7 +1,7 @@
 // 출발 대기: 윷판의 출발 칸 바깥에, 지금 차례인 사람의 출발 전 말을 모아 보여 준다
 // 어느 대기 말을 꺼내도 결과가 같으므로 상자 전체가 버튼 하나다 (손가락으로 누르기 쉽게)
 // props: state, clickablePieceIds, selectedPieceId, onPieceClick(대표 말 id), size(상자 너비 px)
-import { AURA_COLORS } from './aura.js'
+import { auraOf } from './aura.js'
 import PieceIcon from './PieceIcon.jsx'
 import { RoomFrame } from './LobbyArt.jsx'
 import { PIECES_PER_PLAYER } from '../rules/game.js'
@@ -27,7 +27,7 @@ export default function HomeDock({ state, clickablePieceIds = [], selectedPieceI
       <span className="dock-grid">
         {Array.from({ length: PIECES_PER_PLAYER }, (_, i) => (
           <span key={i} className={i < home.length ? 'dock-cell' : 'dock-cell empty'} style={{ width: cell, height: cell }}>
-            {i === 0 && aura && <span className={aura} style={{ '--g': AURA_COLORS[owner] }} />}
+            {i === 0 && aura && <span className={aura} style={{ '--g': auraOf(player.color) }} />}
             {i < home.length && <PieceIcon color={player.color} character={player.character} size={Math.round(cell * 0.86)} />}
           </span>
         ))}

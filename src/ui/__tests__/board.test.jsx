@@ -3,7 +3,8 @@ import { test, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Board, { BODY_CY, BODY_RY } from '../Board.jsx'
 import { BOARD_H, BOARD_W, POINTS, depthAt } from '../boardLayout.js'
-import { createGame } from '../../rules/game.js'
+import { createGame, PLAYER_COLORS } from '../../rules/game.js'
+import { AURA_COLORS, auraOf } from '../aura.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
 
 const draw = (props) => renderToStaticMarkup(<Board hitRadius={56} {...props} />)
@@ -110,4 +111,15 @@ test('세로로 붙어 있는 말: 앞 말의 누르는 영역이 뒤 말의 몸
     const backMiddle = POINTS[back].y + BODY_CY * depthAt(POINTS[back].y)
     expect(backMiddle).toBeLessThan(frontTop)
   }
+})
+
+test('아우라 색은 받침대 색(대기실 자리 색)을 따른다: 차례 순서와 상관없이', () => {
+  // 0번 플레이어가 대기실에서 파란 자리였던 경우
+  const blue = PLAYER_COLORS[1]
+  const s = setPiece(createGame(['가', '나'], [{ color: blue }, { color: PLAYER_COLORS[0] }]), 0, 'board', 5, [0, 5])
+  const html = draw({ state: s, clickablePieceIds: [0] })
+  const id = html.match(/class="aura"[^>]*fill="url\(#([^)]+)\)"/)[1]
+  const grad = html.match(new RegExp(`<radialGradient id="${id}">.*?</radialGradient>`))[0]
+  expect(grad).toContain(`stop-color="${auraOf(blue)}"`)
+  expect(auraOf(blue)).toBe(AURA_COLORS[1])
 })
