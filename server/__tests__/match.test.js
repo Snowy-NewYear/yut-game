@@ -1,7 +1,7 @@
 // 서버의 게임 한 판(match.js) 검사. 가짜 시계로 시간을 돌려서 실제로 기다리지 않는다.
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { createMatch, shuffle } from '../match.js'
-import { createGame, getLegalMoves } from '../../src/rules/game.js'
+import { createGame, getLegalMoves, pieceCount } from '../../src/rules/game.js'
 import { repeatRandom, setPiece } from '../../src/rules/__tests__/helpers.js'
 
 beforeEach(() => vi.useFakeTimers())
@@ -219,4 +219,10 @@ test('shuffle을 여러 번 하면 누구나 첫 번째가 될 수 있다', () =
   const firsts = new Set()
   for (let i = 0; i < 200; i++) firsts.add(shuffle(['a', 'b', 'c', 'd'])[0])
   expect([...firsts].sort()).toEqual(['a', 'b', 'c', 'd'])
+})
+
+test('말 개수를 받아 게임을 만든다', () => {
+  const { match } = setup({ pieces: 3 })
+  expect(pieceCount(match.view().state)).toBe(3)
+  expect(match.view().state.pieces.length).toBe(6)
 })

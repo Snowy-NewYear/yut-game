@@ -7,6 +7,7 @@ import { matchResults } from './results.js'
 import { createNullStore } from './store.js'
 import { validNickname } from '../src/rules/nickname.js'
 import { validCharacter, DEFAULT_CHARACTER } from '../src/rules/characters.js'
+import { pieceCount } from '../src/rules/game.js'
 
 // 손님 닉네임: 규칙(1~8글자)에 맞으면 그대로, 아니면 기본 이름 (긴 이름을 잘라 쓰지 않는다.
 // 화면이 미리 막으므로 여기는 마지막 방어다)
@@ -37,7 +38,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
 
   // 대기실 모습에 사람마다 승률 정보(records, 사람 순서와 같음)를 붙인다
   const recordsOf = (playerIds) => playerIds.map((id) => people.get(id)?.record ?? null)
-  const rooms = createRooms({ startMatch: (code, seats) => beginMatch(seats, code) })
+  const rooms = createRooms({ startMatch: (code, seats, options) => beginMatch(seats, code, options) })
 
   // 방 안의 모두에게 방 모습을 보낸다 (myIndex: 받는 사람이 목록의 몇 번째인지, 0이면 방장)
   function sendRoom(code) {
@@ -61,7 +62,8 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     }
   }
 
-  function beginMatch(joinOrder, code) {
+  // options.pieces: 방장이 고른 말 개수
+  function beginMatch(joinOrder, code, { pieces } = {}) {
     const seats = shuffle(joinOrder) // 차례 순서는 들어온 순서가 아니라 무작위
     const id = nextMatchId++
     const players = seats.filter((s) => s.kind === 'human').map((s) => s.playerId)
@@ -71,6 +73,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     matches.set(id, entry)
     entry.match = createMatch({
       seats,
+      pieces,
       turnMs,
       botDelayMs,
       rollMs,
@@ -94,7 +97,10 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     const entry = matches.get(id)
     if (!entry) return
     const { state } = entry.match.view()
-    const result = { winner: winner === null ? null : { name: state.players[winner].name, color: state.players[winner].color, character: state.players[winner].character } }
+    const result = {
+      winner: winner === null ? null : { name: state.players[winner].name, color: state.players[winner].color, character: state.players[winner].character },
+      pieces: pieceCount(state), // 결과 화면 문구("말 3개를 가장 먼저…")에 쓴다
+    }
     for (const playerId of entry.players) {
       const person = people.get(playerId)
       if (person?.matchId !== id) continue
@@ -290,6 +296,11 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       if (!code) return
       person.character = validCharacter(character)
       sendRoom(code)
+    })
+    // 방장이 시작 전에 말 개수(3 또는 4)를 바꾼다
+    on('room:pieces', ({ pieces } = {}) => {
+      if (person.place !== 'room') return
+      if (rooms.setPieces(person.playerId, pieces)) sendRoom(rooms.codeOf(person.playerId))
     })
     on('room:start', () => {
       if (person.place === 'room') rooms.start(person.playerId)

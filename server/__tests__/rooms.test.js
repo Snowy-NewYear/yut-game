@@ -6,7 +6,7 @@ const p = (id, character) => ({ playerId: id, name: id, character })
 
 function setup(random) {
   const started = []
-  const rooms = createRooms({ startMatch: (code, seats) => started.push({ code, seats }), random })
+  const rooms = createRooms({ startMatch: (code, seats, options) => started.push({ code, seats, options }), random })
   return { rooms, started }
 }
 
@@ -33,7 +33,7 @@ test('코드로 들어가면 들어온 순서대로 목록에 보인다, 소문�
   const { rooms } = setup()
   const code = rooms.create(p('a'))
   expect(rooms.join(code.toLowerCase(), p('b'))).toEqual({ ok: true })
-  expect(rooms.view(code)).toEqual({ code, players: ['a', 'b'], characters: ['rabbit', 'rabbit'], hostIndex: 0, started: false, bots: 0, isPublic: false })
+  expect(rooms.view(code)).toEqual({ code, players: ['a', 'b'], characters: ['rabbit', 'rabbit'], hostIndex: 0, started: false, bots: 0, isPublic: false, pieces: 3 })
   expect(rooms.codeOf('b')).toBe(code)
   expect(rooms.members(code)).toEqual(['a', 'b'])
 })
@@ -65,6 +65,7 @@ test('방장만, 2명 이상일 때만 시작할 수 있다', () => {
         { playerId: 'a', name: 'a', kind: 'human', character: 'rabbit', color: '#e53935' },
         { playerId: 'b', name: 'b', kind: 'human', character: 'rabbit', color: '#1e88e5' },
       ],
+      options: { pieces: 3 },
     },
   ])
   expect(rooms.view(code).started).toBe(true)
@@ -79,7 +80,7 @@ test('시작 전에 방장이 나가면 다음 사람이 방장이 되고, 모�
   rooms.join(code, p('b'))
   rooms.join(code, p('c'))
   expect(rooms.leave('a')).toBe(code)
-  expect(rooms.view(code)).toEqual({ code, players: ['b', 'c'], characters: ['rabbit', 'rabbit'], hostIndex: 0, started: false, bots: 0, isPublic: false })
+  expect(rooms.view(code)).toEqual({ code, players: ['b', 'c'], characters: ['rabbit', 'rabbit'], hostIndex: 0, started: false, bots: 0, isPublic: false, pieces: 3 })
   rooms.leave('b')
   rooms.leave('c')
   expect(rooms.view(code)).toBe(null)
@@ -272,4 +273,50 @@ test('시작하면 대기실 자리 순서의 색(빨강·파랑·초록·노랑
     ['b', 'cow', '#1e88e5'],
     ['컴퓨터1', 'dragon', '#43a047'],
   ])
+})
+
+test('새 방은 말 3개, 빠른 대전으로 만든 방도 3개', () => {
+  const { rooms } = setup()
+  expect(rooms.view(rooms.create(p('a'))).pieces).toBe(3)
+  expect(rooms.view(rooms.quick(p('b'))).pieces).toBe(3)
+})
+
+test('방장은 말 개수를 4개로 바꿀 수 있다', () => {
+  const { rooms } = setup()
+  const code = rooms.create(p('a'))
+  expect(rooms.setPieces('a', 4)).toBe(true)
+  expect(rooms.view(code).pieces).toBe(4)
+})
+
+test('방장이 아니면 말 개수를 못 바꾼다', () => {
+  const { rooms } = setup()
+  const code = rooms.create(p('a'))
+  rooms.join(code, p('b'))
+  expect(rooms.setPieces('b', 4)).toBe(false)
+  expect(rooms.view(code).pieces).toBe(3)
+})
+
+test('시작한 뒤에는 말 개수를 못 바꾼다', () => {
+  const { rooms } = setup()
+  const code = rooms.create(p('a'))
+  rooms.addBot('a')
+  rooms.start('a')
+  expect(rooms.setPieces('a', 4)).toBe(false)
+  expect(rooms.view(code).pieces).toBe(3)
+})
+
+test('3·4가 아닌 말 개수는 무시', () => {
+  const { rooms } = setup()
+  const code = rooms.create(p('a'))
+  for (const bad of ['3', 5, null, undefined]) expect(rooms.setPieces('a', bad)).toBe(false)
+  expect(rooms.view(code).pieces).toBe(3)
+})
+
+test('시작하면 고른 말 개수를 게임에 넘긴다', () => {
+  const { rooms, started } = setup()
+  rooms.create(p('a'))
+  rooms.addBot('a')
+  rooms.setPieces('a', 4)
+  rooms.start('a')
+  expect(started[0].options).toEqual({ pieces: 4 })
 })

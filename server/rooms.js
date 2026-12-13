@@ -4,7 +4,10 @@
 // 방장은 빈자리에 컴퓨터를 넣거나 뺄 수 있다 (사람 + 컴퓨터 합쳐 4자리까지).
 // 사람과 컴퓨터를 합쳐 2명 이상이면 방장이 시작한다. 넣은 컴퓨터만큼만 자리가 생긴다.
 
-import { PLAYER_COLORS } from '../src/rules/game.js'
+import { PLAYER_COLORS, PIECE_CHOICES } from '../src/rules/game.js'
+
+// 방을 만들면 처음 골라져 있는 말 개수 (짧은 판이 되게 3개)
+export const DEFAULT_PIECES = 3
 import { CHARACTERS, DEFAULT_CHARACTER, validCharacter } from '../src/rules/characters.js'
 
 export const MAX_PLAYERS = 4
@@ -14,7 +17,7 @@ export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CODE_LENGTH = 4
 
 export function createRooms({ startMatch, random = Math.random }) {
-  // code → { code, players: [{ playerId, name, character }], bots: 컴퓨터 캐릭터들(개수 = 컴퓨터 수), started, isPublic: 공개방인지 }  (players[0]이 방장)
+  // code → { code, players: [{ playerId, name, character }], bots: 컴퓨터 캐릭터들(개수 = 컴퓨터 수), started, isPublic: 공개방인지, pieces: 말 개수 }  (players[0]이 방장)
   const rooms = new Map()
 
   // 아직 없는 새 코드를 만든다
@@ -51,7 +54,7 @@ export function createRooms({ startMatch, random = Math.random }) {
     // isPublic이 정확히 true일 때만 공개방 (이상한 값이 와서 비공개방이 열리지 않게)
     create(person, { isPublic } = {}) {
       const code = newCode()
-      rooms.set(code, { code, players: [seatOf(person)], bots: [], started: false, isPublic: isPublic === true })
+      rooms.set(code, { code, players: [seatOf(person)], bots: [], started: false, isPublic: isPublic === true, pieces: DEFAULT_PIECES })
       return code
     },
 
@@ -114,7 +117,15 @@ export function createRooms({ startMatch, random = Math.random }) {
       room.bots.forEach((character, i) => seats.push({ playerId: null, name: `컴퓨터${i + 1}`, kind: 'bot', character }))
       // 받침대 색: 대기실 자리 순서 그대로 (게임에서 차례 순서가 섞여도 색은 따라간다)
       seats.forEach((seat, i) => (seat.color = PLAYER_COLORS[i]))
-      startMatch(room.code, seats)
+      startMatch(room.code, seats, { pieces: room.pieces })
+      return true
+    },
+
+    // 방장이 시작 전에 말 개수를 바꾼다 (3 또는 4만). 바뀌면 true
+    setPieces(playerId, pieces) {
+      const room = hostRoom(playerId)
+      if (!room || !PIECE_CHOICES.includes(pieces)) return false
+      room.pieces = pieces
       return true
     },
 
@@ -146,6 +157,7 @@ export function createRooms({ startMatch, random = Math.random }) {
         started: room.started,
         bots: room.bots.length,
         isPublic: room.isPublic,
+        pieces: room.pieces, // 플레이어 한 명당 말 개수 (방장이 고름)
       }
     },
   }
