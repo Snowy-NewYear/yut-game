@@ -5,6 +5,7 @@ import HomeDock from '../HomeDock.jsx'
 import FinishSpot from '../FinishSpot.jsx'
 import { gameLayout } from '../gameLayout.js'
 import PlayerBar from '../PlayerBar.jsx'
+import ResultScreen from '../ResultScreen.jsx'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
 import { AURA_COLORS } from '../aura.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
@@ -140,4 +141,22 @@ test('출발 대기: 아우라 색은 받침대 색(대기실 자리 색)을 따
   const s = createGame(['가', '나'], [{ color: PLAYER_COLORS[2] }, { color: PLAYER_COLORS[0] }])
   const html = draw(<HomeDock state={s} clickablePieceIds={[0]} size={92} />)
   expect(html).toContain(`--g:${AURA_COLORS[2]}`)
+})
+
+test('출발 대기: 말 3개 게임은 칸 3개 (위 2, 아래 가운데 1)', () => {
+  const html = draw(<HomeDock state={createGame(['가', '나'], [], { pieces: 3 })} size={92} />)
+  expect(count(html, /class="dock-cell"/g)).toBe(3)
+  expect(html).toContain('class="dock-grid three"')
+})
+
+test('플레이어 바: 말 3개 게임은 완주 0/3', () => {
+  const html = draw(<PlayerBar state={createGame(['가', '나'], [], { pieces: 3 })} seats={seatsOf(2)} mySeat={0} />)
+  expect(html).toContain('완주 0/3')
+  expect(html).not.toContain('완주 0/4')
+})
+
+test('우승 화면: 고른 말 개수로 문구', () => {
+  const winner = { name: '가', color: '#e53935', character: 'rabbit' }
+  expect(draw(<ResultScreen winner={winner} pieces={3} onBack={() => {}} />)).toContain('말 3개를 가장 먼저 모두 완주시켰습니다')
+  expect(draw(<ResultScreen winner={winner} onBack={() => {}} />)).toContain('말 4개를 가장 먼저 모두 완주시켰습니다')
 })

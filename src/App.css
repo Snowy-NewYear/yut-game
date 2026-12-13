@@ -534,6 +534,12 @@ button {
   grid-template-columns: auto auto;
 }
 
+.dock-grid.three .dock-cell:nth-child(3) {
+  /* 말 3개: 셋째 칸은 아래 줄 가운데 */
+  grid-column: 1 / span 2;
+  justify-self: center;
+}
+
 .dock-cell {
   display: grid;
   place-items: center;

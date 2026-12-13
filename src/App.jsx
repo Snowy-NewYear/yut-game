@@ -67,7 +67,7 @@ function Online({ identity, auth }) {
     )
   }
 
-  if (server.gameOver) return <ResultScreen winner={server.gameOver.winner} onBack={server.clearGameOver} />
+  if (server.gameOver) return <ResultScreen winner={server.gameOver.winner} pieces={server.gameOver.pieces} onBack={server.clearGameOver} />
 
   if (server.resumeOffer) {
     return (

@@ -3,7 +3,7 @@
 // 자리가 좁으면 이름만 …으로 줄이고 완주 수는 줄이지 않는다
 import PieceIcon from './PieceIcon.jsx'
 import { RoomFrame } from './LobbyArt.jsx'
-import { PIECES_PER_PLAYER } from '../rules/game.js'
+import { pieceCount } from '../rules/game.js'
 
 const SEAT_NOTES = { away: '자동', left: '나감' }
 
@@ -34,7 +34,7 @@ export default function PlayerBar({ state, seats = [], mySeat = null, height = 4
             <span className="pl-meta">
               {note && <span className="pl-note">{note}</span>}
               {waiting > 0 && <span className="pl-note wait">대기 {waiting}</span>}
-              <span className="dn">{`완주 ${done}/${PIECES_PER_PLAYER}`}</span>
+              <span className="dn">{`완주 ${done}/${pieceCount(state)}`}</span>
             </span>
           </div>
         )

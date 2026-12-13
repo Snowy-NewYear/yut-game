@@ -4,7 +4,7 @@
 import { auraOf } from './aura.js'
 import PieceIcon from './PieceIcon.jsx'
 import { RoomFrame } from './LobbyArt.jsx'
-import { PIECES_PER_PLAYER } from '../rules/game.js'
+import { pieceCount } from '../rules/game.js'
 
 export default function HomeDock({ state, clickablePieceIds = [], selectedPieceId = null, onPieceClick, size }) {
   const owner = state.current
@@ -15,6 +15,7 @@ export default function HomeDock({ state, clickablePieceIds = [], selectedPieceI
   // 아우라는 말 하나에만: 꺼낼 수 있으면 깜빡이고, 골랐으면 켜진 채로 있다
   const aura = selected ? 'dock-aura on' : leader ? 'dock-aura' : null
   const cell = Math.floor(size * 0.38)
+  const total = pieceCount(state) // 이 게임의 말 개수 (3 또는 4)
   return (
     <button
       type="button"
@@ -24,8 +25,9 @@ export default function HomeDock({ state, clickablePieceIds = [], selectedPieceI
       onClick={() => leader && onPieceClick?.(leader.id)}
     >
       <RoomFrame folder="game" name="dock" />
-      <span className="dock-grid">
-        {Array.from({ length: PIECES_PER_PLAYER }, (_, i) => (
+      {/* 말 4개는 2×2, 3개는 위 2개 + 아래 가운데 1개 */}
+      <span className={total === 3 ? 'dock-grid three' : 'dock-grid'}>
+        {Array.from({ length: total }, (_, i) => (
           <span key={i} className={i < home.length ? 'dock-cell' : 'dock-cell empty'} style={{ width: cell, height: cell }}>
             {i === 0 && aura && <span className={aura} style={{ '--g': auraOf(player.color) }} />}
             {i < home.length && <PieceIcon color={player.color} character={player.character} size={Math.round(cell * 0.86)} />}
