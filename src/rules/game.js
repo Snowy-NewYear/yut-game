@@ -7,12 +7,19 @@ import { START, walk, routeOptions } from './board.js'
 // 플레이어 색 (순서대로 빨강, 파랑, 초록, 노랑)
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835']
 
-// 플레이어 한 명당 말 개수
+// 플레이어 한 명당 말 개수의 기본값 (온라인 게임은 방장이 대기실에서 3개 또는 4개를 고른다)
 export const PIECES_PER_PLAYER = 4
+// 고를 수 있는 말 개수
+export const PIECE_CHOICES = [3, 4]
+
+// 이 게임의 말 개수. 개수를 담지 않은 옛 게임 상태는 기본값(4개)으로 본다
+export const pieceCount = (state) => state.piecesPerPlayer ?? PIECES_PER_PLAYER
 
 // 새 게임 상태를 만든다. names: 플레이어 이름 목록 (2~4명)
 // looks: 자리마다 { color, character } (온라인 게임은 대기실에서 받은 받침대 색과 캐릭터). 없으면 차례 순서의 색
-export function createGame(names, looks = []) {
+// pieces: 플레이어 한 명당 말 개수 (3 또는 4). 그 밖의 값이면 4개
+export function createGame(names, looks = [], { pieces: wanted = PIECES_PER_PLAYER } = {}) {
+  const perPlayer = PIECE_CHOICES.includes(wanted) ? wanted : PIECES_PER_PLAYER
   const players = names.map((name, i) => {
     const look = looks[i] ?? {}
     const player = { name, color: look.color ?? PLAYER_COLORS[i] }
@@ -21,7 +28,7 @@ export function createGame(names, looks = []) {
   })
   const pieces = []
   players.forEach((_, owner) => {
-    for (let k = 0; k < PIECES_PER_PLAYER; k++) {
+    for (let k = 0; k < perPlayer; k++) {
       // status: 'home'(출발 전) | 'board'(판 위) | 'waiting'(완주 대기) | 'done'(완주)
       // history: 지나온 칸 기록 (빽도 때 온 길로 되돌아가기 위해 저장)
       pieces.push({ id: pieces.length, owner, status: 'home', pos: null, history: [] })
@@ -30,6 +37,7 @@ export function createGame(names, looks = []) {
   return {
     players,
     pieces,
+    piecesPerPlayer: perPlayer, // 플레이어 한 명당 말 개수 (3 또는 4)
     current: 0, // 지금 차례인 플레이어 번호
     phase: 'throw', // 'throw'(던지기) | 'move'(말 옮기기) | 'over'(게임 끝)
     throwsLeft: 1, // 던지기 단계에서 더 던질 수 있는 횟수
@@ -222,7 +230,7 @@ export function applyMove(state, move) {
   next.pool.splice(legal.resultIndex, 1)
   next.message = next.throwsLeft > 0 ? '상대 말을 잡았습니다! 한 번 더 던지세요' : ''
 
-  // 승리: 내 말 4개가 모두 완주했으면 게임 끝
+  // 승리: 내 말(3개 또는 4개)이 모두 완주했으면 게임 끝
   const mine = next.pieces.filter((p) => p.owner === next.current)
   if (mine.every((p) => p.status === 'done')) {
     next.phase = 'over'

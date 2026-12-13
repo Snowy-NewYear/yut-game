@@ -1,6 +1,6 @@
 // 게임 진행 규칙(game.js) 자동 검사
 import { test, expect, describe } from 'vitest'
-import { createGame, throwYut } from '../game.js'
+import { createGame, throwYut, pieceCount } from '../game.js'
 import { fixedRandom } from './helpers.js'
 
 describe('게임 만들기', () => {
@@ -355,4 +355,33 @@ test('createGame에 자리마다 색과 캐릭터를 주면 그대로 쓰고, �
     { name: '가', color: '#e53935' },
     { name: '나', color: '#1e88e5' },
   ])
+})
+
+describe('말 개수 고르기 (3개 / 4개)', () => {
+  test('말 3개 게임은 플레이어마다 말 3개', () => {
+    const s = createGame(['가', '나'], [], { pieces: 3 })
+    expect(s.pieces.length).toBe(6)
+    expect(s.pieces[3].owner).toBe(1)
+    expect(pieceCount(s)).toBe(3)
+  })
+
+  test('이상한 개수는 4개로', () => {
+    const s = createGame(['가', '나'], [], { pieces: 5 })
+    expect(pieceCount(s)).toBe(4)
+    expect(s.pieces.length).toBe(8)
+  })
+
+  test('개수가 없는 옛 상태는 4개로 본다', () => {
+    expect(pieceCount({ ...createGame(['가', '나']), piecesPerPlayer: undefined })).toBe(4)
+  })
+
+  test('말 3개 게임: 3개를 모두 완주하면 우승', () => {
+    let s = createGame(['가', '나'], [], { pieces: 3 })
+    s = setPiece(setPiece(s, 0, 'done'), 1, 'done')
+    s = setPiece(s, 2, 'waiting', 0, [0, 19, 0])
+    const move = getLegalMoves(withPool(s, ['do'])).find((m) => m.pieceId === 2 && m.finishes)
+    const after = applyMove(withPool(s, ['do']), move)
+    expect(after.phase).toBe('over')
+    expect(after.winner).toBe(0)
+  })
 })
