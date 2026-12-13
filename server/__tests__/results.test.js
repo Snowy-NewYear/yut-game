@@ -12,12 +12,24 @@ test('사람 2명: 우승자는 승, 다른 사람은 패', () => {
   ])
 })
 
-test('사람 1명 + 컴퓨터만인 판은 기록하지 않는다', () => {
-  expect(matchResults({ seats: [human('a'), bot(), bot(), bot()], winner: 0 })).toEqual([])
+test('사람 1명 + 컴퓨터 판: 사람이 이기면 승', () => {
+  expect(matchResults({ seats: [human('a'), bot(), bot(), bot()], winner: 0 })).toEqual([{ userId: 'a', won: true }])
 })
 
-test('우승자가 없으면 기록하지 않는다', () => {
-  expect(matchResults({ seats: [human('a'), human('b')], winner: null })).toEqual([])
+test('사람 1명 + 컴퓨터 판: 컴퓨터가 이기면 패', () => {
+  expect(matchResults({ seats: [bot(), human('a')], winner: 0 })).toEqual([{ userId: 'a', won: false }])
+})
+
+test('우승자 없이 끝났고 게임 나가기 한 사람이 없으면 기록하지 않는다 (끊겨서 끝남)', () => {
+  expect(matchResults({ seats: [human('a', 'away'), human('b', 'away')], winner: null })).toEqual([])
+})
+
+test('컴퓨터랑 혼자 하다가 게임 나가기 하면(우승자 없이 끝남) 패', () => {
+  expect(matchResults({ seats: [human('a', 'left'), bot()], winner: null })).toEqual([{ userId: 'a', won: false }])
+})
+
+test('우승자 없이 끝나면 게임 나가기 한 사람만 패, 끊긴 사람은 기록하지 않는다', () => {
+  expect(matchResults({ seats: [human('a', 'left'), human('b', 'away')], winner: null })).toEqual([{ userId: 'a', won: false }])
 })
 
 test('손님(userId 없음)은 기록하지 않지만 사람 수에는 들어간다', () => {

@@ -311,6 +311,24 @@ test('로그인한 두 사람이 한 판을 끝내면 결과가 저장되고, �
   expect(view.records).toEqual([expected('ua'), expected('ub')])
 }, 30000)
 
+test('로그인한 사람이 컴퓨터랑 혼자 하다가 게임 나가기 하면 패가 저장된다', async () => {
+  const store = await startWithLogin({ ...FAST, turnMs: 5000, botDelayMs: 5000 })
+  const a = connectAs('browser-a', '', false, 'ta')
+  await waitFor(a, 'me')
+  a.emit('profile:name', { name: '에이' })
+  await waitFor(a, 'me', (m) => m.nickname === '에이')
+  a.emit('room:create')
+  await waitFor(a, 'room')
+  a.emit('room:bot', { add: true })
+  await waitFor(a, 'room', (v) => v.bots === 1)
+  a.emit('room:start')
+  await waitFor(a, 'where', place('game'))
+  a.emit('game:leave')
+  await waitFor(a, 'where', place('entrance'))
+  await sleep(50)
+  expect(store.results.map(({ userId, won }) => ({ userId, won }))).toEqual([{ userId: 'ua', won: false }])
+})
+
 test('저장소가 결과 저장에 실패해도 두 사람 모두 game:over를 받는다', async () => {
   const store = await startWithLogin({ turnMs: 2, botDelayMs: 1, rollMs: 1, stepMs: 0, moveEndMs: 0, overPauseMs: 0 })
   store.addResults = async () => {
