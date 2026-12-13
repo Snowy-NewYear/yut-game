@@ -2,7 +2,7 @@
 // 사람과 컴퓨터를 합쳐 2명 이상이면 시작한다. 내 자리를 누르면 캐릭터를 바꿀 수 있다.
 // 판·버튼·현판은 보내 주신 대기실 그림에서 잘라 만든 픽셀 그림(public/room)이다.
 import { useState } from 'react'
-import { PLAYER_COLORS } from '../rules/game.js'
+import { PLAYER_COLORS, PIECE_CHOICES } from '../rules/game.js'
 import { Fit } from './Plank.jsx'
 import { roomLayout } from './lobbyLayout.js'
 import { recordLabel } from './record.js'
@@ -20,14 +20,46 @@ function hintText(view, isHost, total) {
   return view.isPublic ? '빠른 대전이나 초대코드로 친구가 들어올 수 있어요' : '초대코드를 아는 친구만 들어올 수 있어요'
 }
 
-// onBot(add): 방장이 컴퓨터를 넣거나(true) 뺀다(false), onCharacter(이름): 내 캐릭터 바꾸기
-export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter }) {
+// 말 개수 고르기: 방장은 3개·4개 버튼 중 하나를 누르고(고른 쪽이 눌린 모양), 다른 사람에게는 글자로만 보인다
+function PieceChoice({ box, pieces, isHost, onPieces }) {
+  if (!isHost) {
+    return (
+      <div className="room-pieces" style={box} role="status">
+        <span className="room-bubble">
+          <RoomFrame name="notice" slice={[0, 10, 0, 24]} />
+          <span className="room-text">{`말 ${pieces}개로 해요`}</span>
+        </span>
+      </div>
+    )
+  }
+  return (
+    <div className="room-pieces" style={box} role="group" aria-label="말 개수">
+      <span className="room-pieces-label">말 개수</span>
+      {PIECE_CHOICES.map((n) => (
+        <button
+          key={n}
+          type="button"
+          className={n === pieces ? 'room-pill room-piece on' : 'room-pill room-piece'}
+          aria-pressed={n === pieces}
+          onClick={() => n !== pieces && onPieces?.(n)}
+        >
+          <RoomFrame name="bot-button" slice={[0, 12, 0, 12]} />
+          <span className="room-text">{n}개</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// onBot(add): 방장이 컴퓨터를 넣거나(true) 뺀다(false), onCharacter(이름): 내 캐릭터 바꾸기, onPieces(개수): 방장이 말 개수 고르기
+export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter, onPieces }) {
   const [picking, setPicking] = useState(false)
   if (!view) return <NoticeScreen text="방에 들어가는 중…" />
   const isHost = view.myIndex === view.hostIndex
   const bots = view.bots ?? 0
   const total = view.players.length + bots // 사람 + 컴퓨터
   const characters = view.characters ?? []
+  const pieces = view.pieces ?? 3 // 이 방의 말 개수 (방장이 고름)
   return (
     <Fit>
       {(fit) => {
@@ -71,11 +103,12 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter 
                 <span className="room-text">{hintText(view, isHost, total)}</span>
               </span>
             </p>
+            <PieceChoice box={at.pieces} pieces={pieces} isHost={isHost} onPieces={onPieces} />
             {isHost && (
               <button type="button" className="room-start" style={at.start} aria-label="시작" disabled={total < 2} onClick={onStart}>
                 <RoomFrame name="start" slice={[0, 34, 0, 34]} />
                 <span className="room-start-label">시작</span>
-                {total >= 2 && <span className="room-start-sub">{total}명이서</span>}
+                {total >= 2 && <span className="room-start-sub">{`${total}명이서 · 말 ${pieces}개`}</span>}
               </button>
             )}
             {picking && (

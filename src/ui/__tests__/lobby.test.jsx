@@ -274,3 +274,28 @@ test('나무 팻말 그림: 정한 크기 안에 들어가고, 눈이 있으면 
     expect(pixels.some((p) => p.fill === '#eef4ff')).toBe(snow)
   }
 })
+
+// ---------- 말 개수 고르기 ----------
+test('대기실: 방장에게는 말 개수 버튼 두 개, 고른 쪽이 눌린 모양', () => {
+  const html = draw(<RoomScreen view={view({ pieces: 3 })} />)
+  expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>(?:(?!<\/button>).)*3개/)
+  expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>(?:(?!<\/button>).)*4개/)
+  expect(html).toContain('말 개수')
+})
+
+test('대기실: 방장이 아니면 말 개수는 글자로만 보인다', () => {
+  const html = draw(<RoomScreen view={view({ pieces: 4, myIndex: 1 })} />)
+  expect(html).toContain('말 4개로 해요')
+  expect(html).not.toContain('aria-pressed')
+})
+
+test('대기실: 시작 버튼 아래에 인원과 말 개수', () => {
+  expect(draw(<RoomScreen view={view({ pieces: 3 })} />)).toContain('2명이서 · 말 3개')
+})
+
+test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 말 개수 버튼은 실제 화면에서 44px 이상', (width, height, safe) => {
+  const f = fitScreen({ width, height, safe })
+  const at = roomLayout(f)
+  expect(at.pieces.height * f.scale).toBeGreaterThanOrEqual(43.5)
+  expect((at.pieces.width / 3) * f.scale).toBeGreaterThanOrEqual(43.5)
+})

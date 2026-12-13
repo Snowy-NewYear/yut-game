@@ -1429,6 +1429,7 @@ body {
 .room-code,
 .seat,
 .room-hint,
+.room-pieces,
 .room-start,
 .picker,
 .picker-dim {
@@ -1586,6 +1587,40 @@ body {
   font-size: 17px;
   font-weight: 700;
   color: #fff3db;
+}
+
+/* 말 개수 고르기: [말 개수] [3개] [4개] */
+.room-pieces {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+}
+
+.room-pieces-label {
+  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-size: 18px;
+  color: #fff3db;
+  text-shadow: 0 2px 0 #3a1d14;
+  white-space: nowrap;
+}
+
+.room-pill.room-piece {
+  width: 80px;
+  height: 54px;
+  margin-top: 0;
+  padding: 0;
+  font-size: 20px;
+  opacity: 0.6;
+}
+
+/* 고른 쪽: 밝고 금빛 테두리로 눌린 모양 */
+.room-pill.room-piece.on {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--gold));
+  transform: translateY(2px);
+  cursor: default;
 }
 
 .room-start {

@@ -82,7 +82,7 @@ export function lobbyLayout({ scale, L, T, R, B, CL, CR, CH }, { village = false
 }
 
 // 대기실: 왼쪽 위 구석에 나가기, 오른쪽 아래 구석에 시작
-// 가운데 덩어리: 위에 방 이름·초대코드, 가운데 자리 네 장, 아래에 안내 글
+// 가운데 덩어리: 위에 방 이름·초대코드, 가운데 자리 네 장, 아래에 안내 글과 말 개수 고르기
 export function roomLayout({ scale, L, T, R, B, CL, CR, CH }) {
   const codeW = 228
   const titleW = Math.min(300, CR - CL - 2 * (codeW + 12))
@@ -95,12 +95,18 @@ export function roomLayout({ scale, L, T, R, B, CL, CR, CH }) {
   const room = B - y - startH - 10
   const seatH = Math.min(Math.round(room * 0.8), CH - 170)
   const seatY = y + Math.floor((room - seatH) / 2)
+  // 아래 줄: [안내 말풍선] [말 개수 고르기] [시작]. 말 개수는 시작 버튼 바로 왼쪽
+  const rowY = seatY + seatH + 10
+  const rowRight = Math.min(CR, R - startW - 12)
+  const piecesW = 250
+  const piecesH = 56
   return {
     leave: box(L, T, LEAVE_W, tapSize(scale)),
     title: box((CL + CR - titleW) / 2, seatY - 84, titleW, 74),
     code: box(CR - codeW, seatY - 70, codeW, 54),
     seats: [0, 1, 2, 3].map((i) => box(CL + i * (w + gap), seatY, w, seatH)),
-    hint: box(CL, seatY + seatH + 10, Math.min(CR - CL, R - startW - 12 - CL), startH - 10),
+    hint: box(CL, rowY, rowRight - piecesW - 12 - CL, startH - 10),
+    pieces: box(rowRight - piecesW, rowY, piecesW, piecesH),
     start: box(R - startW, B - startH, startW, startH),
   }
 }
