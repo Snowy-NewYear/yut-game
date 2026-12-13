@@ -35,10 +35,10 @@ test('사람이 옮긴 뒤 컴퓨터는 이동이 끝나고 1초 뒤에 던진�
   expect(match.view().throwSeq).toBe(1)
 })
 
-test('다음 사람의 30초는 이동이 끝난 뒤부터 센다', () => {
+test('다음 사람의 15초는 이동이 끝난 뒤부터 센다', () => {
   const { match } = setup([human('a'), human('b')], geol())
   match.act('a', DO)
-  vi.advanceTimersByTime(31199)
+  vi.advanceTimersByTime(16199)
   expect(match.view().auto).toBe(false)
   vi.advanceTimersByTime(1)
   expect(match.view().auto).toBe(true)

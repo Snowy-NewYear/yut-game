@@ -79,10 +79,10 @@ test('컴퓨터 차례는 1초 뒤 자동으로 둔다', () => {
   expect(match.view().throwSeq).toBe(2)
 })
 
-test('30초 동안 아무것도 안 하면 그 차례를 컴퓨터가 마저 두고, 그동안 본인 행동은 무시한다', () => {
+test('15초 동안 아무것도 안 하면 그 차례를 컴퓨터가 마저 두고, 그동안 본인 행동은 무시한다', () => {
   const { match } = setup()
-  expect(match.view().turnMsLeft).toBe(30000)
-  vi.advanceTimersByTime(29999)
+  expect(match.view().turnMsLeft).toBe(15000)
+  vi.advanceTimersByTime(14999)
   expect(match.view().auto).toBe(false)
   vi.advanceTimersByTime(1)
   expect(match.view().auto).toBe(true)
@@ -94,21 +94,21 @@ test('30초 동안 아무것도 안 하면 그 차례를 컴퓨터가 마저 두
 
 test('시간 초과로 컴퓨터가 둔 다음 차례에는 다시 본인이 둔다', () => {
   const { match } = setup()
-  vi.advanceTimersByTime(30000 + 1000 + 1400 + 1000) // 시간 초과 → 컴퓨터 던지기 → 굴림 + 생각 → 이동
+  vi.advanceTimersByTime(15000 + 1000 + 1400 + 1000) // 시간 초과 → 컴퓨터 던지기 → 굴림 + 생각 → 이동
   expect(match.view().state.current).toBe(1)
   expect(match.view().auto).toBe(false)
   playTurn(match, 'b')
   const v = match.view()
   expect(v.state.current).toBe(0)
   expect(v.auto).toBe(false)
-  expect(v.turnMsLeft).toBe(30000)
+  expect(v.turnMsLeft).toBe(15000)
   expect(match.act('a', { type: 'throw' })).toBe(true)
 })
 
 test('던진 직후의 시간 제한은 굴림 시간만큼 늦게 끝난다', () => {
   const { match } = setup()
   match.act('a', { type: 'throw' })
-  vi.advanceTimersByTime(30000)
+  vi.advanceTimersByTime(15000)
   expect(match.view().auto).toBe(false)
   vi.advanceTimersByTime(1400)
   expect(match.view().auto).toBe(true)

@@ -40,9 +40,9 @@ test('안내 문구와 자동 진행 표시는 나무판 위에 겹친다', () =
   expect(plate).toContain('자동 진행 중')
 })
 
-test('남은 시간이 10초 이하면 강조한다', () => {
-  expect(draw({ seconds: 10 })).toContain('time-left urgent')
-  expect(draw({ seconds: 11 })).not.toContain('urgent')
+test('남은 시간이 5초 이하면 강조한다', () => {
+  expect(draw({ seconds: 5 })).toContain('time-left urgent')
+  expect(draw({ seconds: 6 })).not.toContain('urgent')
 })
 
 test('낙으로 나간 가락은 나무판 밖에 놓인다', () => {

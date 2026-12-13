@@ -17,7 +17,7 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
       <div className="panel-head">
         <span className="panel-title">{title}</span>
         {seconds !== null && seconds !== undefined && !auto && (
-          <span className={seconds <= 10 ? 'time-left urgent' : 'time-left'} role="timer">
+          <span className={seconds <= 5 ? 'time-left urgent' : 'time-left'} role="timer">
             {seconds}초
           </span>
         )}

@@ -1,6 +1,6 @@
 // 서버의 게임 한 판
 // 소켓(인터넷 연결)은 모른다. 행동을 받아 규칙 함수로 판정하고, 바뀐 모습을 onUpdate로 알린다.
-// 컴퓨터 차례, 30초 시간 제한, 접속 끊김과 나가기도 여기서 처리한다.
+// 컴퓨터 차례, 한 동작 15초 시간 제한, 접속 끊김과 나가기도 여기서 처리한다.
 import { createGame, throwYut, applyMove } from '../src/rules/game.js'
 import { botStep } from '../src/rules/bot.js'
 import { moveMs, STEP_MS, MOVE_END_MS } from '../src/rules/motion.js'
@@ -22,7 +22,7 @@ export function createMatch({
   seats,
   pieces = 4, // 플레이어 한 명당 말 개수 (방장이 대기실에서 고른 값, 3 또는 4)
   random = Math.random,
-  turnMs = 30000, // 사람의 한 동작 제한 시간
+  turnMs = 15000, // 사람의 한 동작(던지기·말 고르기) 제한 시간. 동작할 때마다 다시 15초
   botDelayMs = 1000, // 컴퓨터가 "생각하는" 시간
   rollMs = 1400, // 윷가락이 굴러가는 시간 (화면의 ROLL_MS와 같게)
   stepMs = STEP_MS, // 말이 한 칸 움직이는 시간 (화면과 같게)
