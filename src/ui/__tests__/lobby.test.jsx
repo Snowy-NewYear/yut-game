@@ -7,7 +7,7 @@ import CharacterPicker from '../CharacterPicker.jsx'
 import NameScreen from '../NameScreen.jsx'
 import ResultScreen from '../ResultScreen.jsx'
 import NoticeScreen from '../NoticeScreen.jsx'
-import { fitScreen, lobbyLayout, roomLayout } from '../lobbyLayout.js'
+import { fitScreen, lobbyLayout, pickerBox, roomLayout } from '../lobbyLayout.js'
 import { cleanCode, CODE_CHARS } from '../code.js'
 import { plankPixels } from '../plankArt.js'
 import { CODE_LETTERS } from '../../../server/rooms.js'
@@ -310,4 +310,15 @@ test('대기실: 빼기는 글자 대신 × 그림, 방장 표시는 짧게', ()
 test('대기실: 판과 버튼은 작은 그림을 늘리지 않고 크기에 맞춰 그린다 (간판과 자리 카드만 그림)', () => {
   const html = draw(<RoomScreen view={view({ bots: 1 })} />)
   expect([...new Set([...html.matchAll(/room\/([a-z-]+)\.png/g)].map((m) => m[1]))].sort()).toEqual(['seat', 'seat-empty', 'title'])
+})
+
+test.each(VIEWS)('%i×%i: 캐릭터 고르기 창은 내용이 다 들어갈 만큼 크고 화면 안에 있다', (width, height, safe) => {
+  const f = fitScreen({ width, height, safe })
+  const b = pickerBox(f)
+  expect(b.height).toBeGreaterThanOrEqual(300) // 여백 54 + 제목 29 + 두 줄 166 + 닫기 36 + 사이 16
+  expect(b.width).toBeGreaterThanOrEqual(604) // 여섯 칸 504 + 사이 40 + 여백 60
+  expect(b.top).toBeGreaterThanOrEqual(f.T)
+  expect(b.top + b.height).toBeLessThanOrEqual(f.B)
+  expect(b.left).toBeGreaterThanOrEqual(f.L)
+  expect(right(b)).toBeLessThanOrEqual(f.R)
 })

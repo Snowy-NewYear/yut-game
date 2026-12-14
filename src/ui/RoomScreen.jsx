@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { PLAYER_COLORS, PIECE_CHOICES } from '../rules/game.js'
 import { Fit } from './Plank.jsx'
-import { roomLayout } from './lobbyLayout.js'
+import { pickerBox, roomLayout } from './lobbyLayout.js'
 import { recordLabel } from './record.js'
 import NoticeScreen from './NoticeScreen.jsx'
 import CharacterStand from './CharacterStand.jsx'
@@ -64,7 +64,6 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
     <Fit>
       {(fit) => {
         const at = roomLayout(fit)
-        const seatTop = at.seats[0].top
         return (
           <>
             <button type="button" className="room-exit" style={at.leave} aria-label="나가기" onClick={onLeave}>
@@ -115,7 +114,7 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
               <>
                 <div className="picker-dim" style={{ left: fit.L, top: fit.T, width: fit.R - fit.L, height: fit.B - fit.T }} onClick={() => setPicking(false)} />
                 <CharacterPicker
-                  box={{ left: fit.CL + 40, top: seatTop + 10, width: fit.CR - fit.CL - 80, height: at.seats[0].height - 20 }}
+                  box={pickerBox(fit)}
                   current={characters[view.myIndex]}
                   onPick={(name) => {
                     setPicking(false)

@@ -7,7 +7,7 @@
   --text: #eef0f5; /* 바탕 위 글자 */
   --muted: #a9b1c6; /* 흐린 글자 */
   --gold: #e2b24a; /* 강조 (고를 수 있는 것) */
-  font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  font-family: var(--font-body);
 }
 
 body {
@@ -281,7 +281,7 @@ button {
   border: 0;
   background: none;
   padding: 0 4px;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-size: clamp(15px, 2.4vh, 24px);
   color: #fff3db;
 }
@@ -309,7 +309,8 @@ button {
   height: 22px;
   padding: 0 6px;
   box-sizing: border-box;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 15px;
   white-space: nowrap;
 }
@@ -460,7 +461,7 @@ button {
   background: #432b6b;
   border: 3px solid #f0a848;
   border-radius: 8px;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-size: 28px;
   color: #fff3db;
   white-space: nowrap;
@@ -482,7 +483,7 @@ button {
   padding: 0 0 4px;
   border: 0;
   background: none;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-size: 21px;
   color: #fff3db;
   text-shadow: 0 2px 0 #5a1a10;
@@ -497,7 +498,8 @@ button {
 }
 
 .action .say {
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
   margin: 0;
   place-self: center;
   font-size: 14px;
@@ -571,7 +573,7 @@ button {
   gap: 7px;
   background: none;
   color: #fff3d6;
-  font-family: 'Do Hyeon', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  font-family: var(--font-title);
   line-height: 1;
   white-space: nowrap;
   text-shadow: 0 2px 0 #2a0f0c;
@@ -659,7 +661,8 @@ button {
   align-items: center;
   gap: 10px;
   padding: 0 22px 0 16px;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: clamp(16px, 2.6vh, 28px);
   color: #fff3db;
   white-space: nowrap;
@@ -908,8 +911,9 @@ button {
 .game-look .px-round-4 { fill: #f9a042; }
 
 .yut-result {
+  font-family: var(--font-title);
   font-size: 2.4rem;
-  font-weight: 700;
+  font-weight: 400;
   margin: 4px 0 0;
   min-height: 1.3em;
   line-height: 1.3;
@@ -1080,7 +1084,8 @@ body {
 .fit,
 .name-screen,
 .dialog {
-  font-family: 'Do Hyeon', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
 }
 
 .fit {
@@ -1096,6 +1101,7 @@ body {
 }
 
 .fit h1 {
+  font-family: var(--font-title);
   margin: 0;
   font-size: inherit;
   font-weight: 400;
@@ -1271,7 +1277,7 @@ body {
 .sign h1 {
   position: relative;
   margin: 8px 0 0;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -1332,7 +1338,7 @@ body {
   padding: 6px 18px 0;
   border: 0;
   background: none;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   color: #5a3418;
   cursor: pointer;
 }
@@ -1359,6 +1365,8 @@ body {
 }
 
 .lobby-button-sub {
+  font-family: var(--font-body);
+  font-weight: 700;
   margin-top: 2px;
   font-size: 14px;
   color: #9a7650;
@@ -1441,7 +1449,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-size: 20px;
   color: #fff3db;
 }
@@ -1454,7 +1462,7 @@ body {
 .room-title h1 {
   position: relative;
   margin: 9px 0 0; /* 간판 그림은 위에 눈이 있어서, 글자를 나무판의 가운데로 내린다 */
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-weight: 400;
   font-size: 34px;
   color: #fff3db;
@@ -1468,7 +1476,8 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
 }
 
 .room-code-label {
@@ -1514,7 +1523,8 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 25px;
   line-height: 1.15;
 }
@@ -1539,7 +1549,8 @@ body {
   align-items: center;
   height: 26px;
   padding: 0 10px;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 13px;
   color: #fff3db;
 }
@@ -1565,7 +1576,7 @@ body {
   height: 36px;
   margin-top: 4px;
   padding: 0 18px;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-size: 16px;
   color: #fff3db;
 }
@@ -1588,8 +1599,13 @@ body {
   box-sizing: border-box;
 }
 
+/* 쪽지처럼 손글씨로. 획이 가늘어서 조금 키우고 살짝 두껍게 */
 .room-hint .room-text {
+  font-family: var(--font-hand);
+  font-size: 21px;
+  -webkit-text-stroke: 0.4px currentColor;
   white-space: normal;
+  word-break: keep-all;
   line-height: 1.1;
 }
 
@@ -1597,8 +1613,9 @@ body {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  padding: 0 24px 0 56px;
+  min-height: 44px; /* 글이 두 줄이면 판도 따라 커진다 */
+  box-sizing: border-box;
+  padding: 8px 24px 8px 56px;
   font-size: 17px;
   font-weight: 700;
   color: #fff3db;
@@ -1614,7 +1631,8 @@ body {
 }
 
 .room-pieces-label {
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 18px;
   color: #fff3db;
   text-shadow: 0 2px 0 #3a1d14;
@@ -1644,7 +1662,7 @@ body {
   justify-content: center;
   padding-top: 8px;
   color: #fff3db;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
 }
 
 .room-start:disabled {
@@ -1664,6 +1682,8 @@ body {
 }
 
 .room-start-sub {
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 15px;
 }
 
@@ -1709,7 +1729,7 @@ body {
 
 .picker h2 {
   margin: 0;
-  font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-title);
   font-weight: 400;
   font-size: 24px;
 }
@@ -1765,7 +1785,9 @@ body {
 
 .notice p {
   margin: 0;
-  font-size: 17px;
+  font-family: var(--font-hand);
+  -webkit-text-stroke: 0.4px currentColor;
+  font-size: 21px;
   color: #6b4424;
 }
 
@@ -1793,6 +1815,7 @@ body {
 }
 
 .name-logo {
+  font-family: var(--font-title);
   margin: 0 -18px;
   padding: 10px 0 8px;
   background: #a2382f;
@@ -1841,6 +1864,7 @@ body {
   background: #a2382f;
   color: #fff3d6;
   font: inherit;
+  font-family: var(--font-title);
   font-size: 24px;
   box-shadow: inset 0 -4px #742019;
 }
@@ -1907,6 +1931,7 @@ body {
   background: #2a3a63;
   color: #f6ecd4;
   font: inherit;
+  font-family: var(--font-title);
   font-size: 20px;
   box-shadow: inset 0 -4px #16213f;
 }
@@ -1983,6 +2008,8 @@ body {
 
 .dialog-buttons button {
   min-height: 50px;
+  font: inherit;
+  font-family: var(--font-title);
   border: 0;
   background: #2a3a63;
   color: #f6ecd4;

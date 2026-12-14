@@ -7,6 +7,7 @@ import Stage from './ui/Stage.jsx'
 import { installFullscreen } from './ui/fullscreen.js'
 import { installSoundUnlock } from './ui/sound.js'
 import { isInVillage, askOrientation } from './net/village.js'
+import './fonts/fonts.css'
 import './App.css'
 
 if (isInVillage()) {

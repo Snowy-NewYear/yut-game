@@ -110,3 +110,10 @@ export function roomLayout({ scale, L, T, R, B, CL, CR, CH }) {
     start: box(R - startW, B - startH, startW, startH),
   }
 }
+
+// 캐릭터 고르기 창: 제목, 캐릭터 두 줄, 닫기 버튼이 들어가는 크기로 화면 가운데에 띄운다
+export function pickerBox({ T, B, CL, CR }) {
+  const width = Math.min(CR - CL, 680)
+  const height = Math.min(B - T, 320)
+  return box((CL + CR - width) / 2, T + (B - T - height) / 2, width, height)
+}
