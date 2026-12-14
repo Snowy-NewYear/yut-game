@@ -9,7 +9,7 @@ import { recordLabel } from './record.js'
 import NoticeScreen from './NoticeScreen.jsx'
 import CharacterStand from './CharacterStand.jsx'
 import CharacterPicker from './CharacterPicker.jsx'
-import { RoomFrame } from './LobbyArt.jsx'
+import { Glyph, RoomFrame } from './LobbyArt.jsx'
 
 const SEATS = 4
 
@@ -26,7 +26,7 @@ function PieceChoice({ box, pieces, isHost, onPieces }) {
     return (
       <div className="room-pieces" style={box} role="status">
         <span className="room-bubble">
-          <RoomFrame name="notice" slice={[0, 10, 0, 24]} />
+          <RoomFrame name="notice" />
           <span className="room-text">{`말 ${pieces}개로 해요`}</span>
         </span>
       </div>
@@ -43,7 +43,7 @@ function PieceChoice({ box, pieces, isHost, onPieces }) {
           aria-pressed={n === pieces}
           onClick={() => n !== pieces && onPieces?.(n)}
         >
-          <RoomFrame name="bot-button" slice={[0, 12, 0, 12]} />
+          <RoomFrame name={n === pieces ? 'bot-button' : 'bar'} />
           <span className="room-text">{n}개</span>
         </button>
       ))}
@@ -68,7 +68,7 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
         return (
           <>
             <button type="button" className="room-exit" style={at.leave} aria-label="나가기" onClick={onLeave}>
-              <RoomFrame name="exit" slice={[0, 8, 0, 24]} />
+              <RoomFrame name="exit" />
               <span className="room-text">나가기</span>
             </button>
             <div className="room-title" style={at.title}>
@@ -99,14 +99,14 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
             ))}
             <p className="room-hint" style={at.hint} role="status">
               <span className="room-bubble">
-                <RoomFrame name="notice" slice={[0, 10, 0, 24]} />
+                <RoomFrame name="notice" />
                 <span className="room-text">{hintText(view, isHost, total)}</span>
               </span>
             </p>
             <PieceChoice box={at.pieces} pieces={pieces} isHost={isHost} onPieces={onPieces} />
             {isHost && (
               <button type="button" className="room-start" style={at.start} aria-label="시작" disabled={total < 2} onClick={onStart}>
-                <RoomFrame name="start" slice={[0, 34, 0, 34]} />
+                <RoomFrame name="start" />
                 <span className="room-start-label">시작</span>
                 {total >= 2 && <span className="room-start-sub">{`${total}명이서 · 말 ${pieces}개`}</span>}
               </button>
@@ -132,8 +132,8 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
   )
 }
 
-// 자리 카드의 캐릭터 크기: 위쪽 배지 줄과 이름·승률·바꾸기 버튼을 빼고 남는 만큼 (40~96)
-const standSize = (height) => Math.max(40, Math.min(96, height - 172))
+// 자리 카드의 캐릭터 크기: 이름·승률·바꾸기 버튼을 빼고 남는 만큼 (40~130)
+const standSize = (height) => Math.max(40, Math.min(130, height - 118))
 
 // 자리 한 장: 사람 → 컴퓨터 → 빈자리 순서. 받침대 색은 자리 순서(빨강·파랑·초록·노랑)
 function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
@@ -147,7 +147,7 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
         <span className="seat-name">빈자리</span>
         {isHost && (
           <button type="button" className="room-pill big" aria-label="컴퓨터 넣기" onClick={() => onBot(true)}>
-            <RoomFrame name="bot-button" slice={[0, 12, 0, 12]} />
+            <RoomFrame name="bot-button" />
             <span className="room-text">컴퓨터 넣기</span>
           </button>
         )}
@@ -161,13 +161,13 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
       <RoomFrame name="seat" />
       {host && (
         <span className="seat-badge host">
-          <RoomFrame name="badge-host" slice={[0, 8, 0, 22]} />
-          <span className="room-text">방장{me ? ' · 나' : ''}</span>
+          <RoomFrame name="badge-host" />
+          <span className="room-text">방장</span>
         </span>
       )}
       {!host && me && (
         <span className="seat-badge">
-          <RoomFrame name="badge" slice={[0, 8, 0, 8]} />
+          <RoomFrame name="badge" />
           <span className="room-text">나</span>
         </span>
       )}
@@ -176,7 +176,7 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
       <span className="seat-record">{bot ? '컴퓨터' : recordLabel(view.records?.[index])}</span>
       {me && (
         <span className="room-pill">
-          <RoomFrame name="badge" slice={[0, 8, 0, 8]} />
+          <RoomFrame name="badge" />
           <span className="room-text">눌러서 캐릭터 바꾸기</span>
         </span>
       )}
@@ -195,8 +195,8 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
       {inside}
       {bot && isHost && botNumber === bots && (
         <button type="button" className="seat-badge right" aria-label={`컴퓨터${botNumber} 빼기`} onClick={() => onBot(false)}>
-          <RoomFrame name="badge" slice={[0, 8, 0, 8]} />
-          <span className="room-text">빼기</span>
+          <RoomFrame name="badge" />
+          <Glyph name="x" k={1.6} />
         </button>
       )}
     </div>

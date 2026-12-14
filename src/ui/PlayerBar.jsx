@@ -8,7 +8,7 @@ import { pieceCount } from '../rules/game.js'
 const SEAT_NOTES = { away: '자동', left: '나감' }
 
 // height: 바의 높이(px). 캐릭터와 테두리 크기를 여기에 맞춘다
-export default function PlayerBar({ state, seats = [], mySeat = null, height = 42 }) {
+export default function PlayerBar({ state, seats = [], mySeat = null, height = 42, unit = 2 }) {
   return (
     <div className="player-bar" aria-label="플레이어">
       {state.players.map((player, owner) => {
@@ -22,7 +22,7 @@ export default function PlayerBar({ state, seats = [], mySeat = null, height = 4
             className={owner === state.current ? 'pl cur' : 'pl'}
             aria-current={owner === state.current ? 'true' : undefined}
           >
-            <RoomFrame folder="game" name="bar" slice={[9, 9, 9, 9]} thin={height / 76} />
+            <RoomFrame name="bar" unit={unit} />
             <PieceIcon color={player.color} character={player.character} size={Math.round(height * 0.72)} />
             <span className="pl-who">
               <span className="nm">

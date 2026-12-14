@@ -67,7 +67,8 @@ export function gameLayout({ width, height, safe = {} }) {
   // 조작부 안: 둘레 여백 + 차례 + 결과 + 멍석 + 게이지 + 버튼 + 간격 20
   // 멍석은 조작부 너비의 80%까지만: 낙으로 나간 가락이 오른쪽에 놓일 자리를 남긴다
   const buttonHeight = phone ? 60 : Math.max(64, Math.round(82 * k))
+  const dot = Math.max(2, Math.round((buttonHeight * 3) / 82)) // 판 테두리의 도트 크기 (휴대폰 2, 큰 화면 3)
   const matSize = Math.max(0, Math.min(Math.floor(panelW * 0.8), panelH - (phone ? 18 + 22 + 34 : 34 + 34 + 44) - GAUGE_H - buttonHeight - 20))
 
-  return { bar, board, finish, home, leave, panel, exit, buttonHeight, matSize }
+  return { bar, board, finish, home, leave, panel, exit, buttonHeight, matSize, unit: dot }
 }

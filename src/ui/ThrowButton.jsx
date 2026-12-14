@@ -5,7 +5,7 @@ import { RoomFrame } from './LobbyArt.jsx'
 
 const isKey = (e) => e.key === ' ' || e.key === 'Enter'
 
-export default function ThrowButton({ onHold, onThrow }) {
+export default function ThrowButton({ onHold, onThrow, unit = 2 }) {
   // 늘 최신 함수를 부르도록 담아 둔다 (누르는 동안 화면이 다시 그려져도 이어지게)
   const latest = useRef({})
   latest.current = { onHold, onThrow }
@@ -66,7 +66,7 @@ export default function ThrowButton({ onHold, onThrow }) {
       }}
       onContextMenu={(e) => e.preventDefault()} // 길게 눌렀을 때 메뉴가 뜨지 않게
     >
-      <RoomFrame folder="game" name="throw" />
+      <RoomFrame name="throw" unit={unit} />
       <span className="room-text">윷 던지기</span>
     </button>
   )

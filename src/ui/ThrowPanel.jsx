@@ -10,7 +10,7 @@ import { GAUGE_H } from './gameLayout.js'
 
 const MESSAGE_MS = 2000
 
-export default function ThrowPanel({ title, seconds, auto, message, messageKey, pool, stage, sticksProps, matSize, buttonHeight, onThrow, waitingText }) {
+export default function ThrowPanel({ title, seconds, auto, message, messageKey, pool, stage, sticksProps, matSize, buttonHeight, unit = 2, onThrow, waitingText }) {
   const [holding, setHolding] = useState(false) // 던지기 버튼을 누르고 있는지
   return (
     <>
@@ -52,7 +52,7 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
 
       <div className="action" style={{ height: buttonHeight }}>
         {stage === 'throw' && (
-          <ThrowButton onHold={setHolding} onThrow={onThrow} />
+          <ThrowButton onHold={setHolding} onThrow={onThrow} unit={unit} />
         )}
         {stage === 'pick' && <p className="say">반짝이는 말을 누르세요</p>}
         {stage === 'target' && <p className="say">갈 곳을 누르세요. 판 밖을 누르면 취소돼요</p>}

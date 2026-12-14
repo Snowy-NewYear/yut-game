@@ -6,7 +6,7 @@ import PieceIcon from './PieceIcon.jsx'
 import { RoomFrame } from './LobbyArt.jsx'
 import { pieceCount } from '../rules/game.js'
 
-export default function HomeDock({ state, clickablePieceIds = [], selectedPieceId = null, onPieceClick, size }) {
+export default function HomeDock({ state, clickablePieceIds = [], selectedPieceId = null, onPieceClick, size, unit = 2 }) {
   const owner = state.current
   const player = state.players[owner]
   const home = state.pieces.filter((p) => p.owner === owner && p.status === 'home')
@@ -24,7 +24,7 @@ export default function HomeDock({ state, clickablePieceIds = [], selectedPieceI
       aria-label={leader ? `${player.name}의 새 말 꺼내기` : `${player.name}의 출발 전 말 ${home.length}개`}
       onClick={() => leader && onPieceClick?.(leader.id)}
     >
-      <RoomFrame folder="game" name="dock" />
+      <RoomFrame name="dock" unit={unit} />
       {/* 말 4개는 2×2, 3개는 위 2개 + 아래 가운데 1개 */}
       <span className={total === 3 ? 'dock-grid three' : 'dock-grid'}>
         {Array.from({ length: total }, (_, i) => (

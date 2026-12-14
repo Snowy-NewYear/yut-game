@@ -24,7 +24,7 @@ export default function CharacterPicker({ box, current, onPick, onClose }) {
         ))}
       </div>
       <button type="button" className="room-pill picker-close" aria-label="닫기" onClick={onClose}>
-        <RoomFrame name="bot-button" slice={[0, 12, 0, 12]} />
+        <RoomFrame name="bot-button" />
         <span className="room-text">닫기</span>
       </button>
     </div>

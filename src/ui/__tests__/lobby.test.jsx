@@ -299,3 +299,15 @@ test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 말 개수 버튼은 실제 
   expect(at.pieces.height * f.scale).toBeGreaterThanOrEqual(43.5)
   expect((at.pieces.width / 3) * f.scale).toBeGreaterThanOrEqual(43.5)
 })
+
+test('대기실: 빼기는 글자 대신 × 그림, 방장 표시는 짧게', () => {
+  const html = draw(<RoomScreen view={view({ bots: 1 })} />)
+  expect(html).toContain('aria-label="컴퓨터1 빼기"')
+  expect(html).not.toContain('>빼기<')
+  expect(html).toContain('>방장<')
+})
+
+test('대기실: 판과 버튼은 작은 그림을 늘리지 않고 크기에 맞춰 그린다 (간판과 자리 카드만 그림)', () => {
+  const html = draw(<RoomScreen view={view({ bots: 1 })} />)
+  expect([...new Set([...html.matchAll(/room\/([a-z-]+)\.png/g)].map((m) => m[1]))].sort()).toEqual(['seat', 'seat-empty', 'title'])
+})

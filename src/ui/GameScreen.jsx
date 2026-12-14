@@ -195,7 +195,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
         aria-label="나가기"
         onClick={() => setLeaving(true)}
       >
-        <RoomFrame name="exit" slice={[0, 8, 0, 24]} thin={layout.leave.width / 142} />
+        <RoomFrame name="exit" />
         <span className="room-text">나가기</span>
       </button>
 
@@ -210,11 +210,12 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
           selectedPieceId={choosing ? pickedPiece : null}
           onPieceClick={setPickedPiece}
           size={layout.home.width}
+          unit={layout.unit}
         />
       </div>
 
       <aside className="game-panel" style={layout.panel}>
-        <RoomFrame folder="game" name="panel" slice={[12, 12, 12, 12]} thin={layout.buttonHeight / 82} />
+        <RoomFrame name="panel" unit={layout.unit} />
         {/* 윷가락 그림: 굴러가는 중이면 새 결과의 모양을, 아니면 마지막 결과를 보여 준다 */}
         <ThrowPanel
           title={isMe ? '내 차례' : `${player.name} 차례`}
@@ -235,13 +236,14 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
           }}
           matSize={layout.matSize}
           buttonHeight={layout.buttonHeight}
+          unit={layout.unit}
           onThrow={() => act({ type: 'throw' })}
           waitingText={waitingText}
         />
       </aside>
 
       <div className="game-bar" style={layout.bar}>
-        <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} />
+        <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} unit={layout.unit} />
       </div>
 
       {leaving && (

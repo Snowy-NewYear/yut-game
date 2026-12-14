@@ -286,7 +286,7 @@ button {
   color: #fff3db;
 }
 
-/* 오른쪽 조작부: 눈 덮인 남색 판 (public/game/panel.png) */
+/* 오른쪽 조작부: 눈 덮인 남색 판 (frames.js의 panel) */
 .game-panel {
   display: flex;
   flex-direction: column;
@@ -472,7 +472,7 @@ button {
   display: grid;
 }
 
-/* 던지기 버튼 (public/game/throw.png) */
+/* 던지기 버튼 (frames.js의 throw) */
 .action .throw {
   position: relative;
   touch-action: none; /* 누르고 있는 동안 화면이 밀리거나 확대되지 않게 */
@@ -505,7 +505,7 @@ button {
   word-break: keep-all;
 }
 
-/* 출발 대기 (public/game/dock.png) */
+/* 출발 대기 (frames.js의 dock) */
 .home-dock {
   position: relative;
   width: 100%;
@@ -649,7 +649,7 @@ button {
   height: 100%;
 }
 
-/* 한 사람 칸 (public/game/bar.png) */
+/* 한 사람 칸 (frames.js의 bar) */
 .pl {
   flex: 1 1 0;
   min-width: 0;
@@ -1453,7 +1453,7 @@ body {
 
 .room-title h1 {
   position: relative;
-  margin: 0 0 4px;
+  margin: 9px 0 0; /* 간판 그림은 위에 눈이 있어서, 글자를 나무판의 가운데로 내린다 */
   font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
   font-weight: 400;
   font-size: 34px;
@@ -1496,7 +1496,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 62px 8px 12px; /* 위쪽은 방장·나·빼기 배지 줄 */
+  padding: 16px 8px 12px; /* 방장·나·빼기 배지는 위쪽 양 구석에 따로 놓인다 */
   color: #4a2412;
 }
 
@@ -1515,7 +1515,7 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
-  font-size: 28px;
+  font-size: 25px;
   line-height: 1.15;
 }
 
@@ -1533,24 +1533,28 @@ body {
 
 .seat-badge {
   position: absolute !important;
-  top: 18px;
-  left: 22px;
+  top: 13px;
+  left: 13px;
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  padding: 0 14px;
+  height: 26px;
+  padding: 0 10px;
   font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
-  font-size: 18px;
+  font-size: 13px;
   color: #fff3db;
 }
 
 .seat-badge.host {
-  padding-left: 46px;
+  padding-left: 29px;
 }
 
 .seat-badge.right {
   left: auto;
-  right: 22px;
+  right: 13px;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
 }
 
 .room-pill {
@@ -1623,13 +1627,12 @@ body {
   margin-top: 0;
   padding: 0;
   font-size: 20px;
-  opacity: 0.6;
+  color: #a89bd0;
 }
 
 /* 고른 쪽: 밝고 금빛 테두리로 눌린 모양 */
 .room-pill.room-piece.on {
-  opacity: 1;
-  filter: drop-shadow(0 0 4px var(--gold));
+  color: #fff3db;
   transform: translateY(2px);
   cursor: default;
 }
@@ -2106,4 +2109,32 @@ body {
 
 .phone .login-corner .login::after {
   inset: -5px -4px;
+}
+
+/* ---------- 크기에 맞춰 그리는 판(frames.js)과 자리 카드의 작은 버튼 ---------- */
+.room-frame > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.glyph {
+  position: relative;
+  display: flex;
+}
+
+/* x가 작아도 누르기 쉽게: 누르는 범위만 보이지 않게 넓힌다 */
+.seat-badge.right::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+/* "눌러서 캐릭터 바꾸기" */
+.seat .room-pill:not(.big) {
+  height: 28px;
+  margin-top: 2px;
+  padding: 0 14px;
+  font-size: 14px;
 }
