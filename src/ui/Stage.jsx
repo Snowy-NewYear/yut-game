@@ -1,6 +1,6 @@
 // 모든 화면을 감싸는 무대: 휴대폰을 세로로 들어도 무조건 가로로 보여 준다
 import { createContext, useContext, useLayoutEffect, useState } from 'react'
-import { orient, stageStyle, useViewport } from './useViewport.js'
+import { isPhone, orient, stageStyle, useViewport } from './useViewport.js'
 
 // 무대 밖(자동 검사)에서는 보통 휴대폰 가로 크기로 본다
 const StageContext = createContext({
@@ -16,7 +16,7 @@ export default function Stage({ children }) {
     <StageContext.Provider value={{ viewport, setUpright }}>
       {/* 무대가 화면보다 커지면 휴대폰 브라우저가 스스로 축소해서 크기를 잘못 알려 준다. 그래서 화면 크기의 상자에 가둔다 */}
       <div className="stage-root">
-        <div className="stage" style={stageStyle(viewport)}>
+        <div className={isPhone(viewport) ? 'stage phone' : 'stage'} style={stageStyle(viewport)}>
           {children}
         </div>
       </div>

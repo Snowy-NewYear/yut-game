@@ -11,7 +11,7 @@ test('무대는 화면에 가두는 상자 안에 있다 (화면보다 커도 �
   vi.stubGlobal('getComputedStyle', () => ({}))
   vi.stubGlobal('document', { body: { append() {} }, createElement: () => ({ style: {}, remove() {} }) })
   const html = renderToStaticMarkup(<Stage><p>안</p></Stage>)
-  expect(html.startsWith('<div class="stage-root"><div class="stage" style="width:844px;height:390px;transform:translateX(390px) rotate(90deg)')).toBe(true)
+  expect(html.startsWith('<div class="stage-root"><div class="stage phone" style="width:844px;height:390px;transform:translateX(390px) rotate(90deg)')).toBe(true)
 })
 
 test('화면을 자동으로 축소하지 않게 하고, 노치까지 쓴다', () => {
@@ -24,4 +24,11 @@ test('홈 화면에 추가했을 때 전체화면·가로로 열리고, 아이�
   const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
   expect(manifest).toMatchObject({ display: 'fullscreen', orientation: 'landscape', start_url: './' })
   for (const icon of manifest.icons) expect(readFileSync('public/' + icon.src).length).toBeGreaterThan(100)
+})
+
+test('PC에서는 휴대폰 표시가 없다 (버튼이 원래 크기)', () => {
+  vi.stubGlobal('window', { innerWidth: 1280, innerHeight: 720, matchMedia: () => ({ matches: false }) })
+  vi.stubGlobal('getComputedStyle', () => ({}))
+  vi.stubGlobal('document', { body: { append() {} }, createElement: () => ({ style: {}, remove() {} }) })
+  expect(renderToStaticMarkup(<Stage><p>안</p></Stage>)).toContain('<div class="stage" ')
 })

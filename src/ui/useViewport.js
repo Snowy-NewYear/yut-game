@@ -13,6 +13,9 @@ export function orient(raw, upright) {
   return { ...raw, width: raw.height, height: raw.width, safe: { left: s.top, top: s.right, right: s.bottom, bottom: s.left }, rotated }
 }
 
+// 휴대폰인지 (태블릿과 PC는 아니다). 휴대폰에서는 버튼을 조금 작게 보여 준다 (App.css의 .phone)
+export const isPhone = ({ width, height, touch }) => touch && Math.min(width, height) < 500
+
 // 화면 전체를 감싸는 상자의 크기와 돌림
 export function stageStyle({ width, height, rotated }) {
   return { width, height, transform: rotated ? `translateX(${height}px) rotate(90deg)` : undefined, '--stage-h': `${height}px` }

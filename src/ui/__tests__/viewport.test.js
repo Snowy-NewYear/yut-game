@@ -1,6 +1,6 @@
 // 무조건 가로로 보여 주기(orient)와 화면 크기 지켜보기 자동 검사
 import { test, expect, vi } from 'vitest'
-import { orient, stageStyle, watchViewport, recheck } from '../useViewport.js'
+import { isPhone, orient, stageStyle, watchViewport, recheck } from '../useViewport.js'
 
 const raw = (width, height, touch, safe = { top: 0, right: 0, bottom: 0, left: 0 }) => ({ width, height, touch, safe })
 
@@ -61,4 +61,12 @@ test('돌린 순간에는 옛 크기를 알려 주는 기기가 있어서, 조�
   vi.advanceTimersByTime(1000)
   expect(update).toHaveBeenCalledTimes(5)
   vi.useRealTimers()
+})
+
+test('휴대폰인지: 손가락으로 쓰고 짧은 쪽이 500보다 작은 화면만 (버튼을 작게 보여 준다)', () => {
+  expect(isPhone(raw(844, 390, true))).toBe(true)
+  expect(isPhone(raw(390, 844, true))).toBe(true)
+  expect(isPhone(raw(1366, 768, false))).toBe(false)
+  expect(isPhone(raw(844, 390, false))).toBe(false) // PC의 작은 창
+  expect(isPhone(raw(1024, 768, true))).toBe(false) // 태블릿
 })

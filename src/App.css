@@ -2003,3 +2003,107 @@ body {
     margin: 9vh auto auto;
   }
 }
+
+/* ---------- 휴대폰: 버튼이 너무 커 보여서 80%로 줄인다 (PC와 태블릿은 그대로) ---------- */
+.phone .lobby-button,
+.phone .plank-button,
+.phone .room-pill.big,
+.phone .room-pill.room-piece,
+.phone .room-start,
+.phone .room-exit,
+.phone .leave,
+.phone .throw {
+  scale: 0.8;
+}
+
+/* 구석 버튼은 그 구석에 붙인 채로 줄인다 */
+.phone .room-exit {
+  transform-origin: 0 0;
+}
+
+.phone .leave {
+  transform-origin: 100% 0;
+}
+
+.phone .room-start {
+  transform-origin: 100% 100%;
+}
+
+.phone .login-corner {
+  scale: 0.8;
+  transform-origin: 100% 0;
+}
+
+/* 작은 설명 글씨는 줄기 전 크기로 보이게 그만큼 키운다 */
+.phone .lobby-button-sub {
+  font-size: 17.5px;
+}
+
+.phone .room-start-sub {
+  font-size: 18px;
+}
+
+/* 닉네임·초대코드 카드와 확인 창의 버튼은 폭이 카드에 맞춰져 있어서 높이와 글씨만 줄인다 */
+.phone .name-enter,
+.phone .code-back,
+.phone .dialog-buttons button {
+  position: relative;
+  min-height: 42px;
+  font-size: 20px;
+}
+
+.phone .dialog-buttons button {
+  min-height: 40px;
+  font-size: 17px;
+}
+
+.phone .name-login .login {
+  height: 36px;
+  font-size: 15px;
+}
+
+/* 누르는 범위는 줄이기 전 크기로 남긴다: 보이지 않는 테두리를 버튼 바깥으로 넓힌다 (80%의 12.5%씩 = 원래 크기) */
+.phone .login {
+  position: relative;
+}
+
+.phone .lobby-button::after,
+.phone .plank-button::after,
+.phone .room-pill.big::after,
+.phone .room-pill.room-piece::after,
+.phone .throw::after {
+  content: '';
+  position: absolute;
+  inset: -12.5%;
+}
+
+.phone .room-exit::after {
+  content: '';
+  position: absolute;
+  inset: 0 -25% -25% 0;
+}
+
+.phone .leave::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -25% -25%;
+}
+
+.phone .room-start::after {
+  content: '';
+  position: absolute;
+  inset: -25% 0 0 -25%;
+}
+
+.phone .name-enter::after,
+.phone .code-back::after,
+.phone .dialog-buttons button::after,
+.phone .login::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.phone .login-corner .login::after {
+  inset: -5px -4px;
+}
