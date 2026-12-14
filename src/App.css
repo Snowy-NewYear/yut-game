@@ -1440,7 +1440,7 @@ body {
 .room-exit {
   display: flex;
   align-items: center;
-  padding-left: 54px;
+  justify-content: center;
   font-family: 'Jua', 'Do Hyeon', 'Malgun Gothic', sans-serif;
   font-size: 20px;
   color: #fff3db;

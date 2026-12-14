@@ -21,3 +21,7 @@ test('큰 화면에서는 도트를 크게 해서 테두리도 두꺼워진다',
 test('작은 그림은 # 자리에만 도트를 찍는다', () => {
   expect(glyphSvg('x', 2).match(/<rect/g)).toHaveLength(33)
 })
+
+test('나가기 판에는 화살표가 없다 (글자만 가운데에 둔다)', () => {
+  expect(frameSvg('exit', 120, 44)).not.toContain('<g fill="#fff3db">')
+})

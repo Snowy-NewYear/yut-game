@@ -191,7 +191,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
       <button
         type="button"
         className="leave"
-        style={{ ...layout.leave, paddingLeft: Math.round(layout.leave.width * 0.3) }}
+        style={layout.leave}
         aria-label="나가기"
         onClick={() => setLeaving(true)}
       >
