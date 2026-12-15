@@ -30,8 +30,46 @@
     {
       "name": "map",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "C:\\Users\\yeonj\\snow-village"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080",
+        "--directory",
+        "C:\\Users\\yeonj\\snow-village"
+      ],
       "port": 8080
+    },
+    {
+      "name": "tteokguk",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:\\Users\\yeonj\\tteokguk",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "tteokguk-built",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:\\Users\\yeonj\\tteokguk",
+        "run",
+        "preview",
+        "--",
+        "--base",
+        "/tteokguk/",
+        "--port",
+        "4180",
+        "--strictPort"
+      ],
+      "port": 4180
     },
     {
       "name": "yut-server",
@@ -41,6 +79,42 @@
         "server"
       ],
       "port": 3001
+    },
+    {
+      "name": "ice-sled",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:\\Users\\yeonj\\ice-sled",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5190",
+        "--strictPort"
+      ],
+      "port": 5190
+    },
+    {
+      "name": "ice-sled-server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:\\Users\\yeonj\\ice-sled", "run", "server"],
+      "port": 3002
+    },
+    {
+      "name": "ice-sled-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:\\Users\\yeonj\\ice-sled-preview",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5191",
+        "--strictPort"
+      ],
+      "port": 5191
     }
   ]
 }
