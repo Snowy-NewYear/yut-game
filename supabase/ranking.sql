@@ -21,7 +21,7 @@ create index if not exists game_results_game_idx on public.game_results (game);
 -- 전적 표는 서버만 읽을 수 있으므로, 이 함수가 대신 읽어서 "닉네임·승 수·판 수·내 줄인지"만 알려 준다.
 -- 계정 id는 밖으로 내보내지 않는다. 본인인지는 로그인 정보(auth.uid())와 비교한 결과(me)로만 알려 준다.
 -- security definer: 함수를 만든 사람(관리자) 권한으로 표를 읽는다.
--- 정렬: 승률 높은 순 → 판 수 많은 순 → 닉네임 순. 5판 미만 걸러내기는 게시판이 한다(내 줄은 보여 줘야 해서).
+-- 정렬: 승률 높은 순 → 판 수 많은 순 → 닉네임 순. 3판 미만 걸러내기는 게시판이 한다(내 줄은 보여 줘야 해서).
 create or replace function public.sv_winrate(p_game text)
 returns table (nick text, wins integer, plays integer, me boolean)
 language sql
