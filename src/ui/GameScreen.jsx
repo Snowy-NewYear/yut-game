@@ -1,4 +1,4 @@
-// 게임 화면 (온라인): 왼쪽 윷판과 출발 대기 | 오른쪽 조작부 | 맨 아래 플레이어 바
+// 게임 화면 (온라인): 왼쪽 윷판 | 오른쪽 조작부(출발 대기 말 포함) | 맨 아래 플레이어 바, 왼쪽 위 설정 버튼
 // 자리는 gameLayout.js가 화면 크기에 맞춰 계산한다 (스크롤 없이 한 화면에)
 // 규칙 판단은 서버가 한다. 이 화면은 서버가 보낸 게임 모습(view)을 그리고,
 // 내 차례일 때 고른 행동(던지기, 이동)을 onAction으로 서버에 보낼 뿐이다.
@@ -20,6 +20,8 @@ import HomeDock from './HomeDock.jsx'
 import FinishSpot from './FinishSpot.jsx'
 import PlayerBar from './PlayerBar.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
+import SettingsButton from './SettingsButton.jsx'
+import SettingsDialog from './SettingsDialog.jsx'
 import { useCountdown } from './useCountdown.js'
 
 // 윷가락이 날아가서 멈추기까지의 시간 (밀리초). 서버의 rollMs와 맞춘다.
@@ -38,8 +40,9 @@ const WOBBLE_MS = 500
 // - view: 서버가 보낸 게임 모습 { state, seats, auto, turnMsLeft, throwSeq }
 // - mySeat: 내 자리 번호
 // - onAction(action): { type: 'throw' } 또는 { type: 'move', move: { resultIndex, pieceId, route } }
-// - onLeave(): 게임 나가기
-export default function GameScreen({ view, mySeat, onAction, onLeave }) {
+// - onLeave(): 게임 나가기 (로비로)
+// - onVillage(): 게임을 나가 마을로 돌아가기 (마을 안에서 열렸을 때만 있다)
+export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage }) {
   const [shown, setShown] = useState(view) // 지금 화면에 그리는 모습 (굴러가는 동안은 이전 모습)
   const [rollingSticks, setRollingSticks] = useState(null) // 굴러가는 중이면 새 윷가락 모양
   const [rollKey, setRollKey] = useState(0)
@@ -164,7 +167,8 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
 
   const isMe = state.current === mySeat
   const layout = gameLayout(useStage())
-  const [leaving, setLeaving] = useState(false) // 정말 나갈지 묻는 중인지
+  const [settingsOpen, setSettingsOpen] = useState(false) // 설정 창이 열려 있는지
+  const [leaving, setLeaving] = useState(null) // 정말 나갈지 묻는 중이면 어디로 나가는지 ('lobby' | 'village')
 
   // 버튼 자리에 무엇을 보여 줄지
   const stage =
@@ -188,31 +192,8 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
         <TurnToast current={state.current} phase={state.phase} auto={shown.auto} mySeat={mySeat} />
       </div>
 
-      <button
-        type="button"
-        className="leave"
-        style={layout.leave}
-        aria-label="나가기"
-        onClick={() => setLeaving(true)}
-      >
-        <RoomFrame name="exit" />
-        <span className="room-text">나가기</span>
-      </button>
-
-      <div className="game-finish" style={layout.finish}>
-        <FinishSpot target={targets.find((t) => t.finishes)} onClick={chooseTarget} width={layout.finish.width} height={layout.finish.height} />
-      </div>
-
-      <div className="game-home" style={layout.home}>
-        <HomeDock
-          state={drawn}
-          clickablePieceIds={clickableIds}
-          selectedPieceId={choosing ? pickedPiece : null}
-          onPieceClick={setPickedPiece}
-          size={layout.home.width}
-          unit={layout.unit}
-        />
-      </div>
+      {/* 설정 버튼: 왼쪽 위 구석 (오른쪽 윷 던지는 자리와 겹치지 않게) */}
+      <SettingsButton box={layout.settings} onClick={() => setSettingsOpen(true)} />
 
       <aside className="game-panel" style={layout.panel}>
         <RoomFrame name="panel" unit={layout.unit} />
@@ -237,22 +218,46 @@ export default function GameScreen({ view, mySeat, onAction, onLeave }) {
           matSize={layout.matSize}
           buttonHeight={layout.buttonHeight}
           unit={layout.unit}
+          dock={
+            // 출발 대기 말: 조작부 안, 나무판 아래에 한 줄로
+            <HomeDock
+              state={drawn}
+              clickablePieceIds={clickableIds}
+              selectedPieceId={choosing ? pickedPiece : null}
+              onPieceClick={setPickedPiece}
+              height={layout.dockHeight}
+              unit={layout.unit}
+            />
+          }
           onThrow={() => act({ type: 'throw' })}
           waitingText={waitingText}
         />
       </aside>
 
+      {/* 완주 팻말: 완주할 수 있는 말을 골랐을 때 나무판 위에 겹쳐 보인다 (그래서 조작부 뒤에 그린다) */}
+      <div className="game-finish" style={layout.finish}>
+        <FinishSpot target={targets.find((t) => t.finishes)} onClick={chooseTarget} width={layout.finish.width} height={layout.finish.height} />
+      </div>
+
       <div className="game-bar" style={layout.bar}>
         <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} unit={layout.unit} />
       </div>
+
+      {settingsOpen && (
+        <SettingsDialog
+          onClose={() => setSettingsOpen(false)}
+          onLobby={() => setLeaving('lobby')}
+          onVillage={onVillage ? () => setLeaving('village') : undefined}
+        />
+      )}
 
       {leaving && (
         <ConfirmDialog
           text="정말 게임에서 나갈까요? 내 자리는 끝까지 컴퓨터가 둡니다"
           yes="나가기"
           no="계속하기"
-          onYes={onLeave}
-          onNo={() => setLeaving(false)}
+          onYes={leaving === 'village' ? onVillage : onLeave}
+          onNo={() => setLeaving(null)}
         />
       )}
     </div>

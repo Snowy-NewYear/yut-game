@@ -109,6 +109,15 @@ function Online({ identity, auth }) {
         mySeat={server.game.mySeat}
         onAction={(action) => send('game:action', { action })}
         onLeave={() => send('game:leave')}
+        onVillage={
+          inVillage
+            ? () => {
+                // 게임을 나간 뒤(내 자리는 컴퓨터가 둔다) 마을로 돌아간다
+                send('game:leave')
+                exitToVillage()
+              }
+            : undefined
+        }
       />
     )
   }

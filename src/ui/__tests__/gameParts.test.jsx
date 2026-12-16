@@ -15,22 +15,22 @@ const seatsOf = (n, status = 'playing') => Array.from({ length: n }, () => ({ ki
 
 test('출발 대기는 차례인 사람의 출발 전 말만 보여 준다', () => {
   const s = { ...setPiece(createGame(['가', '나']), 4, 'board', 3, [0, 3]), current: 1 }
-  const html = draw(<HomeDock state={s} size={92} />)
+  const html = draw(<HomeDock state={s} />)
   expect(count(html, /piece-icon/g)).toBe(3)
   expect(html).toContain('나의 출발 전 말 3개')
 })
 
 test('꺼낼 수 있으면 상자 전체가 버튼 하나, 아니면 눌리지 않는다', () => {
   const s = createGame(['가', '나'])
-  const on = draw(<HomeDock state={s} clickablePieceIds={[0]} size={92} />)
+  const on = draw(<HomeDock state={s} clickablePieceIds={[0]} />)
   expect(count(on, /<button/g)).toBe(1)
   expect(on).not.toContain('disabled')
-  expect(draw(<HomeDock state={s} size={92} />)).toContain('disabled')
+  expect(draw(<HomeDock state={s} />)).toContain('disabled')
 })
 
 test('판 위의 말만 고를 수 있을 때는 출발 대기가 눌리지 않는다', () => {
   const s = setPiece(createGame(['가', '나']), 0, 'board', 1, [0, 1])
-  expect(draw(<HomeDock state={s} clickablePieceIds={[0]} size={92} />)).toContain('disabled')
+  expect(draw(<HomeDock state={s} clickablePieceIds={[0]} />)).toContain('disabled')
 })
 
 test('대기 상자를 누르면 대표 말의 id를 알려 준다', () => {
@@ -44,7 +44,7 @@ test('대기 상자를 누르면 대표 말의 id를 알려 준다', () => {
 test('출발 전 말이 없으면 빈 자리만 있다', () => {
   let s = createGame(['가', '나'])
   for (const id of [0, 1, 2, 3]) s = setPiece(s, id, 'board', id + 1, [0, id + 1])
-  const html = draw(<HomeDock state={s} clickablePieceIds={[0]} size={92} />)
+  const html = draw(<HomeDock state={s} clickablePieceIds={[0]} />)
   expect(count(html, /piece-icon/g)).toBe(0)
   expect(html).toContain('disabled')
 })
@@ -94,16 +94,16 @@ test('플레이어 바: 이름 묶음과 상태 묶음이 나뉘어 있다 (작�
 
 test('출발 대기: 꺼낼 수 있으면 말 하나에만 아우라, 고르면 켜진 아우라 하나, 아니면 없음', () => {
   const s = createGame(['가', '나'])
-  expect(count(draw(<HomeDock state={s} clickablePieceIds={[0]} size={92} />), /class="dock-aura"/g)).toBe(1)
-  const on = draw(<HomeDock state={s} selectedPieceId={0} size={92} />)
+  expect(count(draw(<HomeDock state={s} clickablePieceIds={[0]} />), /class="dock-aura"/g)).toBe(1)
+  const on = draw(<HomeDock state={s} selectedPieceId={0} />)
   expect(count(on, /class="dock-aura on"/g)).toBe(1)
   expect(count(on, /class="dock-aura"/g)).toBe(0)
-  expect(draw(<HomeDock state={s} size={92} />)).not.toContain('dock-aura')
+  expect(draw(<HomeDock state={s} />)).not.toContain('dock-aura')
 })
 
 test('출발 대기: 판 위의 말을 골랐을 때는 아우라가 없다', () => {
   const s = setPiece(createGame(['가', '나']), 0, 'board', 3, [0, 3])
-  expect(draw(<HomeDock state={s} selectedPieceId={0} size={92} />)).not.toContain('dock-aura')
+  expect(draw(<HomeDock state={s} selectedPieceId={0} />)).not.toContain('dock-aura')
 })
 
 test('완주 팻말: 완주할 수 있는 말을 고르기 전에는 아무것도 없고, 고르면 큰 글자와 쓸 결과가 나온다', () => {
@@ -133,20 +133,21 @@ test('플레이어 바와 출발 대기도 받침대 위 캐릭터로 보여 준
   expect(bar).toContain('ped-blue')
   expect(bar).toContain('chars/cow.png')
   expect(bar).toContain('ped-yellow')
-  expect(draw(<HomeDock state={s} size={92} />)).toContain('chars/dog.png')
+  expect(draw(<HomeDock state={s} />)).toContain('chars/dog.png')
 })
 
 test('출발 대기: 아우라 색은 받침대 색(대기실 자리 색)을 따른다', () => {
   // 0번 플레이어가 대기실에서 초록 자리였던 경우
   const s = createGame(['가', '나'], [{ color: PLAYER_COLORS[2] }, { color: PLAYER_COLORS[0] }])
-  const html = draw(<HomeDock state={s} clickablePieceIds={[0]} size={92} />)
+  const html = draw(<HomeDock state={s} clickablePieceIds={[0]} />)
   expect(html).toContain(`--g:${AURA_COLORS[2]}`)
 })
 
-test('출발 대기: 말 3개 게임은 칸 3개 (위 2, 아래 가운데 1)', () => {
-  const html = draw(<HomeDock state={createGame(['가', '나'], [], { pieces: 3 })} size={92} />)
+test('출발 대기: 말 3개 게임은 칸 3개를 한 줄로, "대기 말" 글자와 함께', () => {
+  const html = draw(<HomeDock state={createGame(['가', '나'], [], { pieces: 3 })} height={40} />)
   expect(count(html, /class="dock-cell"/g)).toBe(3)
-  expect(html).toContain('class="dock-grid three"')
+  expect(html).toContain('class="dock-grid row"')
+  expect(html).toContain('대기 말')
 })
 
 test('플레이어 바: 말 3개 게임은 완주 0/3', () => {

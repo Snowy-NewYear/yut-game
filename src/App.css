@@ -266,24 +266,19 @@ button {
 
 .game-board,
 .game-finish,
-.game-home,
 .game-panel,
-.game-bar,
-.leave {
+.game-bar {
   position: absolute;
   box-sizing: border-box;
 }
 
-.leave {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: none;
-  padding: 0 4px;
-  font-family: var(--font-title);
-  font-size: clamp(15px, 2.4vh, 24px);
-  color: #fff3db;
+/* 완주 팻말은 조작부의 나무판 위에 겹친다. 팻말이 없을 때는 아래를 가리지 않게 누름을 통과시킨다 */
+.game-finish {
+  pointer-events: none;
+}
+
+.game-finish > * {
+  pointer-events: auto;
 }
 
 /* 오른쪽 조작부: 눈 덮인 남색 판 (frames.js의 panel) */
@@ -319,6 +314,27 @@ button {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 남은 시간 막대: 숫자 아래에 가늘게. 시간이 줄면 짧아지고 5초 이하면 빨갛다 */
+.time-bar {
+  flex: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(20, 14, 44, 0.55);
+  overflow: hidden;
+}
+
+.time-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: #ffd477;
+  transition: width 0.3s linear;
+}
+
+.time-fill.urgent {
+  background: #ff8f70;
 }
 
 .pool-line {
@@ -507,7 +523,13 @@ button {
   word-break: keep-all;
 }
 
-/* 출발 대기 (frames.js의 dock) */
+/* 출발 대기 말 줄: 조작부 안, 나무판 아래 */
+.panel-dock {
+  flex: none;
+  width: 100%;
+}
+
+/* 출발 대기 (frames.js의 bar 테두리) */
 .home-dock {
   position: relative;
   width: 100%;
@@ -536,10 +558,26 @@ button {
   grid-template-columns: auto auto;
 }
 
-.dock-grid.three .dock-cell:nth-child(3) {
-  /* 말 3개: 셋째 칸은 아래 줄 가운데 */
-  grid-column: 1 / span 2;
-  justify-self: center;
+.home-dock.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.dock-label {
+  position: relative;
+  flex: none;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* 말 3개든 4개든 한 줄로 나란히 */
+.dock-grid.row {
+  display: flex;
+  gap: 2px;
 }
 
 .dock-cell {
@@ -635,6 +673,14 @@ button {
     height: 44px;
   }
 
+  .time-bar {
+    height: 10px;
+  }
+
+  .dock-label {
+    font-size: 17px;
+  }
+
   .action .throw {
     font-size: clamp(22px, 3.6vh, 36px);
   }
@@ -679,6 +725,16 @@ button {
 
 .pl.cur > .room-frame {
   filter: brightness(1.12) drop-shadow(0 0 4px #ffd35a);
+}
+
+/* 차례인 칸에는 금빛 테두리를 한 겹 더 둘러서 멀리서도 보이게 */
+.pl.cur::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 3px solid #ffd477;
+  border-radius: 8px;
+  pointer-events: none;
 }
 
 .pl-who,
@@ -727,29 +783,58 @@ button {
   font-size: 0.9em;
 }
 
-/* 휴대폰과 좁은 창: 칸 안을 두 줄로 쌓는다 (위: 이름, 아래: 상태와 완주 수). 이름과 완주 수가 잘리지 않게 */
+/* 휴대폰과 좁은 창: 한 줄 그대로, 글씨는 읽기 좋게 크게 (이름은 자리가 모자라면 …으로 줄인다) */
 @media (max-height: 499px), (max-width: 1100px) {
   .pl {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0 6px;
-    align-content: center;
+    gap: 6px;
     padding: 0 10px 0 7px;
-    font-size: 13px;
-    line-height: 16px;
-  }
-
-  .pl .piece-icon {
-    grid-row: 1 / span 2;
+    font-size: 17px;
   }
 
   .pl-meta {
     gap: 3px;
-    line-height: 14px;
   }
 
   .pl .dn {
-    font-size: 11px;
+    font-size: 15px;
+  }
+}
+
+/* 휴대폰 게임 화면: 모인 결과는 나무판 위쪽에 겹쳐 보인다 (gameLayout.js에서 그 줄의 자리를 빼 두었다) */
+@media (max-height: 499px) {
+  .game-panel {
+    gap: 4px;
+  }
+
+  .game-panel > .pool-line {
+    position: absolute;
+    top: 48px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    z-index: 1;
+  }
+
+  .panel-head {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 349px) {
+  .panel-head {
+    height: 20px;
+  }
+
+  .time-bar {
+    height: 6px;
+  }
+
+  .game-panel > .pool-line {
+    top: 44px;
+  }
+
+  .dock-label {
+    font-size: 12px;
   }
 }
 
@@ -2209,15 +2294,8 @@ body {
 }
 
 /* ---------- 휴대폰: 버튼이 너무 커 보여서 80%로 줄인다 (PC와 태블릿은 그대로) ---------- */
-.phone .plank-button,
-.phone .leave,
-.phone .throw {
+.phone .plank-button {
   scale: 0.8;
-}
-
-/* 구석 버튼은 그 구석에 붙인 채로 줄인다 */
-.phone .leave {
-  transform-origin: 100% 0;
 }
 
 .phone .login-corner {
@@ -2251,17 +2329,10 @@ body {
 
 .phone .plank-button::after,
 .phone .room-pill.big::after,
-.phone .room-pill.room-piece::after,
-.phone .throw::after {
+.phone .room-pill.room-piece::after {
   content: '';
   position: absolute;
   inset: -12.5%;
-}
-
-.phone .leave::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 -25% -25%;
 }
 
 .phone .name-enter::after,
