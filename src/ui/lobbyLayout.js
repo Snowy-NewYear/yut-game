@@ -27,57 +27,53 @@ export function fitScreen({ width, height, safe = {} }) {
   return { scale, W, H, L, T: edge('top'), R, B: Math.floor(H - edge('bottom')), CL, CR, CH: CENTER.h }
 }
 
-// 실제 화면에서 TAP(44px) 이상이 되는 높이 (그릴 크기 기준)
 // 왼쪽 위 구석 버튼(대기실 나가기, 로비 마을로)의 폭
 const LEAVE_W = 120
+// 설정 버튼은 연날리기 등 다른 마을 게임과 같은 실제 화면 38px. 맨 윗줄(이름표·마을로·로그인)도 이 높이에 맞춘다
+const CORNER = 38
 
+// 실제 화면에서 TAP(44px) 이상이 되는 높이 (그릴 크기 기준)
 const tapSize = (scale) => Math.max(44, Math.ceil(TAP / scale))
+// 실제 화면에서 38px가 되는 크기 (그릴 크기 기준)
+const cornerSize = (scale) => Math.ceil(CORNER / scale)
 
 const box = (left, top, width, height) => ({ left: Math.floor(left), top: Math.floor(top), width: Math.floor(width), height: Math.floor(height) })
 
-// 로비: 왼쪽 위 구석에 이름, 오른쪽 위 구석에 로그인 / 가운데 덩어리 왼쪽에 현판(양옆에 등불)과 윷가락(양옆에 캐릭터), 오른쪽에 버튼 세 개
-// village: 맵(눈꽃마을) 안에서 열렸으면 왼쪽 위 구석에 "마을로" 버튼 자리를 만들고 이름 팻말을 그만큼 오른쪽으로 민다
-const BUTTON_GAP = 28 // 버튼 사이: 위에 쌓인 눈과 아래 그림자가 닿지 않게
-const LANTERN = { w: 50, h: 80, gap: 12 } // 현판 옆 등불 (등불과 현판 사이 gap)
-export function lobbyLayout({ scale, L, T, R, B, CL, CR, CH }, { village = false } = {}) {
-  const topH = tapSize(scale) // 맨 윗줄(이름·로그인·마을로) 높이
-  const top = T + Math.max(54, topH + 2)
-  // 가운데 덩어리: 너무 길어지지 않게 높이를 정하고 위아래 가운데에 둔다
-  const area = Math.min(B - top, CH - 70)
-  const y = top + Math.floor((B - top - area) / 2)
-  // 오른쪽 버튼 세 개 (맨 위 버튼 위에도 눈이 쌓일 자리 8을 둔다)
-  const bw = Math.min(330, (CR - CL) * 0.4)
-  const bh = Math.min(80, (area - 8 - BUTTON_GAP * 2) / 3)
-  const bx = CR - Math.floor(bw)
-  const leftW = bx - CL - 24
-  const leftMid = CL + leftW / 2
-  // 현판과 양옆 등불
-  const logoW = Math.min(400, leftW - 2 * (LANTERN.w + LANTERN.gap))
-  const logoH = Math.min(150, area * 0.38)
-  const logoX = leftMid - logoW / 2
-  const lanternH = Math.min(LANTERN.h, Math.round(logoH * 0.55))
-  const lanternW = Math.round((lanternH * LANTERN.w) / LANTERN.h)
-  const lanternY = y + Math.round(logoH * 0.3)
-  // 윷가락 판과 양옆 캐릭터 (왼쪽 위·아래, 오른쪽 위·아래)
-  const tray = Math.floor(Math.min(220, area - logoH - 12, leftW / 1.92))
-  const trayX = leftMid - tray / 2
-  const trayY = y + logoH + 10
-  const standW = Math.round(tray * 0.42)
-  const standH = Math.round(tray * 0.46)
-  const standGap = Math.round(tray * 0.04)
-  const stand = (side, row) =>
-    box(side ? trayX + tray + standGap : trayX - standGap - standW, trayY + Math.round(tray * (row ? 0.52 : 0.06)), standW, standH)
-  const villageW = LEAVE_W // 대기실의 "나가기" 버튼과 같은 크기
-  const nameX = village ? L + villageW + GAP : L
+// 로비: 보내 주신 로비 시안의 배치와 비율을 따른다 (시안 크기 × 1.1, 휴대폰 844×390 기준 그릴 크기)
+// 왼쪽 무리(등불·현판·윷가락·캐릭터 네 마리)와 오른쪽 버튼 세 개를 한 덩어리로 화면 가운데에 둔다
+// 맨 윗줄: 왼쪽 위 구석에 (마을로) · 이름표, 오른쪽 위 구석에 설정, 그 왼쪽에 로그인
+// village: 맵(눈꽃마을) 안에서 열렸으면 왼쪽 위 구석에 "마을로" 버튼 자리를 만들고 이름표를 그만큼 오른쪽으로 민다
+// 왼쪽 무리 안의 자리: 무리 가운데(gx)와 꼭대기(gy)에서 떨어진 [x, y, 폭, 높이]
+const GROUP = {
+  logo: [-107, 0, 202, 87],
+  lanterns: [[-151, 25, 36, 56], [104, 25, 36, 56]],
+  tray: [-48, 186, 96, 96],
+  stands: [[-120, 134, 70, 76], [-124, 222, 70, 76], [48, 142, 70, 76], [54, 222, 70, 76]],
+  left: 151, // 왼쪽 등불 끝까지
+  height: 300,
+}
+// 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
+const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
+export function lobbyLayout({ scale, L, T, R, B, CL, CR }, { village = false } = {}) {
+  const corner = cornerSize(scale)
+  const top = T + tapSize(scale) // 맨 윗줄 아래부터 가운데 덩어리
+  const midY = (top + B) / 2
+  const span = GROUP.left + BUTTONS.dx + BUTTONS.w
+  const gx = (CL + CR) / 2 - span / 2 + GROUP.left
+  const gy = midY - GROUP.height / 2
+  const at = ([x, y, w, h]) => box(gx + x, gy + y, w, h)
+  const stackH = BUTTONS.h * 3 + BUTTONS.gap * 2
+  const nameX = village ? L + LEAVE_W + GAP : L
   return {
-    ...(village && { village: box(L, T, villageW, topH) }),
-    name: box(nameX, T, 200, topH),
-    login: box(R - 268, T, 268, topH),
-    logo: box(logoX, y, logoW, logoH),
-    lanterns: [box(logoX - LANTERN.gap - lanternW, lanternY, lanternW, lanternH), box(logoX + logoW + LANTERN.gap + 1, lanternY, lanternW, lanternH)],
-    tray: box(trayX, trayY, tray, tray),
-    stands: [stand(0, 0), stand(0, 1), stand(1, 0), stand(1, 1)],
-    buttons: [0, 1, 2].map((i) => box(bx, y + 8 + i * (Math.floor(bh) + BUTTON_GAP), bw, bh)),
+    ...(village && { village: box(L, T, LEAVE_W, corner) }),
+    name: box(nameX, T, 160, corner),
+    login: box(R - corner - GAP - 268, T, 268, corner),
+    settings: box(R - corner, T, corner, corner),
+    logo: at(GROUP.logo),
+    lanterns: GROUP.lanterns.map(at),
+    tray: at(GROUP.tray),
+    stands: GROUP.stands.map(at),
+    buttons: [0, 1, 2].map((i) => box(gx + BUTTONS.dx, midY - stackH / 2 + i * (BUTTONS.h + BUTTONS.gap), BUTTONS.w, BUTTONS.h)),
   }
 }
 

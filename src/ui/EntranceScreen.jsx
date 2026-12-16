@@ -1,11 +1,13 @@
 // 로비: 빠른 대전 · 방 만들기(공개/비공개) · 초대코드로 입장
 import { useState } from 'react'
-import { Fit, PlankButton } from './Plank.jsx'
+import { Fit } from './Plank.jsx'
 import { lobbyLayout } from './lobbyLayout.js'
 import CodeScreen from './CodeScreen.jsx'
 import LoginButtons from './LoginButtons.jsx'
 import YutSticks from './YutSticks.jsx'
-import { PixelFrame, PixelImage } from './LobbyArt.jsx'
+import { PixelFrame, PixelImage, RoomFrame } from './LobbyArt.jsx'
+import SettingsButton from './SettingsButton.jsx'
+import SettingsDialog from './SettingsDialog.jsx'
 import { asset } from './assets.js'
 import { myCharacter, characterImage } from './characters.js'
 
@@ -24,6 +26,7 @@ export default function EntranceScreen({ startMenu = null, onJoin, error, ...res
 }
 
 function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut, onVillage, creating, setMenu }) {
+  const [settings, setSettings] = useState(false) // 설정 창을 열었는지
   // 방 만들기를 누르면 같은 자리의 팻말이 공개방/비공개방으로 바뀐다. 인원은 대기실에서 방장이 컴퓨터로 조절한다
   const items = creating
     ? [
@@ -32,23 +35,29 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
         { label: '뒤로', onClick: () => setMenu(null) },
       ]
     : [
-        { label: '빠른 대전', sub: '공개방으로 바로 입장', icon: 'bolt', onClick: () => onQuick() },
-        { label: '방 만들기', sub: '공개방 · 비공개방', icon: 'home', onClick: () => setMenu('create') },
-        { label: '초대코드로 입장', sub: '친구가 알려준 코드', icon: 'key', onClick: () => setMenu('code') },
+        { label: '빠른 대전', icon: 'bolt', main: true, onClick: () => onQuick() },
+        { label: '방 만들기', icon: 'home', onClick: () => setMenu('create') },
+        { label: '초대코드로 입장', icon: 'key', onClick: () => setMenu('code') },
       ]
   return (
+    <>
     <Fit>
       {(fit) => {
         const at = lobbyLayout(fit, { village: Boolean(onVillage) })
         return (
           <>
-            {onVillage && <PlankButton box={at.village} tone="night" label="← 마을로" onClick={onVillage} />}
+            {onVillage && (
+              <button type="button" className="corner-button" style={at.village} aria-label="← 마을로" onClick={onVillage}>
+                <RoomFrame name="exit" />
+                <span className="room-text">← 마을로</span>
+              </button>
+            )}
             <NamePlate box={at.name}>
               <span className="name-text">
                 <span className="name-main">{name}</span>
-                <span className="name-sub">{loggedIn ? '로그인됨 · 승률 기록 중' : onSignIn ? '손님 · 로그인하면 승률 기록' : '손님'}</span>
               </span>
             </NamePlate>
+            <SettingsButton box={at.settings} onClick={() => setSettings(true)} />
             <div className="login-corner" style={at.login}>
               {loggedIn ? (
                 onSignOut && <button type="button" className="login plain" aria-label="로그아웃" onClick={onSignOut}>
@@ -74,12 +83,14 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
               <Stand key={DECO_STANDS[i][0]} box={box} animal={DECO_STANDS[i][0]} color={DECO_STANDS[i][1]} />
             ))}
             {items.map((item, i) => (
-              <LobbyButton key={item.label} box={at.buttons[i]} tassel={i === 0} {...item} />
+              <LobbyButton key={item.label} box={at.buttons[i]} {...item} />
             ))}
           </>
         )
       }}
     </Fit>
+    {settings && <SettingsDialog onClose={() => setSettings(false)} />}
+    </>
   )
 }
 
@@ -107,17 +118,17 @@ function Stand({ box, animal, color }) {
   )
 }
 
-// 로비 버튼: 금테 두른 크림색 픽셀 판. icon: 작은 그림 이름, tassel: 오른쪽 위 매듭 술
-function LobbyButton({ box, label, sub, icon, tassel = false, onClick }) {
+// 로비 버튼: 금테 두른 크림색 픽셀 판. icon: 작은 그림 이름, sub: 작은 설명 글
+// main: 가장 중요한 버튼(빠른 대전)은 윷 던지기·시작처럼 주황색 판에 눈이 쌓인 모양
+function LobbyButton({ box, label, sub, icon, main = false, onClick }) {
   return (
-    <button type="button" aria-label={label} className="lobby-button" style={box} onClick={onClick}>
-      <PixelFrame name="button" />
-      {icon && <PixelImage name={`icon-${icon}`} drawn={[34, 34]} width={Math.round(box.height * 0.5)} />}
+    <button type="button" aria-label={label} className={main ? 'lobby-button main' : 'lobby-button'} style={box} onClick={onClick}>
+      {main ? <RoomFrame name="main-button" /> : <PixelFrame name="button" />}
+      {icon && <PixelImage name={`icon-${icon}`} drawn={[34, 34]} width={Math.round(box.height * 0.55)} />}
       <span className="lobby-button-text">
         <span className="lobby-button-label">{label}</span>
         {sub && <span className="lobby-button-sub">{sub}</span>}
       </span>
-      {tassel && <PixelImage name="tassel" drawn={[16, 42]} width={16} className="lobby-button-tassel" />}
     </button>
   )
 }

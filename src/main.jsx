@@ -5,7 +5,8 @@ import App from './App.jsx'
 import VillageBackdrop from './ui/VillageBackdrop.jsx'
 import Stage from './ui/Stage.jsx'
 import { installFullscreen } from './ui/fullscreen.js'
-import { installSoundUnlock } from './ui/sound.js'
+import { installSoundUnlock, sound } from './ui/sound.js'
+import { applySettings, loadSettings } from './ui/settings.js'
 import { isInVillage, askOrientation } from './net/village.js'
 import './fonts/fonts.css'
 import './App.css'
@@ -16,7 +17,8 @@ if (isInVillage()) {
 } else {
   installFullscreen() // 휴대폰에서 처음 누를 때 전체화면으로
 }
-installSoundUnlock() // 화면을 한 번 누르면 효과음이 켜지게
+applySettings(loadSettings(), sound) // 지난번에 정한 효과음·배경음 크기
+installSoundUnlock() // 화면을 한 번 누르면 효과음과 배경음이 켜지게
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

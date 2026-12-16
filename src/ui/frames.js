@@ -19,6 +19,7 @@ const LOOKS = {
   notice: { line: '#1d1038', rim: '#d8cdf2', light: '#ffffff', dark: '#a493cf', corner: 'round', rimW: 1, ...NAVY },
   start: { ...GOLD, corner: 'notch', rimW: 2, fill: '#a92e2c', hi: '#c4443c', lo: '#842020', snow: true },
   throw: { ...GOLD, corner: 'round', rimW: 2, fill: '#d9542b', hi: '#ee7342', lo: '#b23d1c' },
+  'main-button': { ...GOLD, corner: 'round', rimW: 2, fill: '#d9542b', hi: '#ee7342', lo: '#b23d1c', snow: true }, // 로비의 빠른 대전: 윷 던지기 버튼 색 + 눈
   bar: { ...GOLD, corner: 'round', rimW: 1, ...NAVY },
   dock: { ...GOLD, corner: 'notch', rimW: 2, ...NAVY },
   panel: { line: '#2a1650', rim: '#a77fd6', light: '#f1e8ff', dark: '#7a55ad', corner: 'round', rimW: 2, fill: '#432d6b', hi: '#523a80', lo: '#36235a', snow: true },

@@ -1,10 +1,65 @@
+// 효과음과 배경음
 // 효과음: 소리 파일 없이 브라우저(Web Audio)로 만들어 낸다
+// 배경음: 음악 파일(public/sound/yut-bgm.mp3)을 되풀이해서 튼다
 // 브라우저 규칙상 화면을 한 번 누른 뒤부터 소리가 난다. 소리를 낼 수 없어도 게임은 그대로 된다.
+import { asset } from './assets.js'
+
+// 0~1 사이로 맞춘다
+const clamp01 = (v) => Math.min(1, Math.max(0, Number(v) || 0))
 
 // getCtor: 소리 장치를 만드는 함수를 돌려준다 (검사에서는 가짜를 넣는다)
-export function createSound(getCtor) {
+// makeMusic: 배경음 음악(오디오 요소)을 만드는 함수 (없으면 배경음 없이 효과음만)
+export function createSound(getCtor, makeMusic) {
   let ctx = null
   let noise = null // "탁" 소리에 쓰는 잡음 (한 번만 만든다)
+  let effects = 1 // 효과음 크기 (0~1)
+  let effectsGain = null // 효과음이 모두 지나가는 크기 조절 장치
+  let musicVolume = 0.5 // 배경음 크기 (0~1)
+  let music = null // 배경음 오디오 요소
+  let musicGain = null // 배경음 크기 조절 장치 (아이폰은 오디오 요소의 크기를 바꿀 수 없어서 이것으로 조절한다)
+  let hidden = false // 화면이 가려졌는지 (다른 앱으로 가면 배경음을 멈춘다)
+
+  // 효과음이 나가는 곳: 크기 조절 장치를 한 번만 만들어 스피커에 잇는다
+  function out() {
+    if (!effectsGain) {
+      effectsGain = ctx.createGain()
+      effectsGain.gain.value = effects
+      effectsGain.connect(ctx.destination)
+    }
+    return effectsGain
+  }
+
+  // 배경음을 지금 크기에 맞춰 틀거나 멈춘다
+  function syncMusic() {
+    if (!music) return
+    try {
+      if (musicGain) musicGain.gain.value = musicVolume
+      else music.volume = musicVolume
+      if (musicVolume > 0 && !hidden) music.play()?.catch?.(() => {})
+      else music.pause()
+    } catch {
+      // 배경음만 안 난다
+    }
+  }
+
+  // 처음 누를 때 배경음을 준비한다: 오디오 요소 → 크기 조절 장치 → 스피커
+  function startMusic() {
+    if (music || !makeMusic) return
+    try {
+      music = makeMusic()
+      if (!music) return
+      music.loop = true
+      if (ctx?.createMediaElementSource) {
+        const source = ctx.createMediaElementSource(music)
+        musicGain = ctx.createGain()
+        source.connect(musicGain)
+        musicGain.connect(ctx.destination)
+      }
+    } catch {
+      musicGain = null // 크기 조절 장치 없이 오디오 요소만으로 튼다
+    }
+    syncMusic()
+  }
 
   // 소리를 내는 중에 생긴 오류가 게임을 멈추지 않게 감싼다.
   // 아직 켜지지 않았으면 아무것도 하지 않는다 (나중에 한꺼번에 울리지 않게)
@@ -22,7 +77,7 @@ export function createSound(getCtor) {
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(volume, at)
     gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
-    gain.connect(ctx.destination)
+    gain.connect(out()) // 효과음 크기 조절을 거쳐 스피커로
     return gain
   }
 
@@ -58,6 +113,27 @@ export function createSound(getCtor) {
       } catch {
         ctx = null
       }
+      // 배경음은 처음 누를 때 한 번 준비하고, 멈춰 있으면 다시 튼다
+      if (music) syncMusic()
+      else startMusic()
+    },
+
+    // 효과음 크기 (0~1)
+    setEffectsVolume(volume) {
+      effects = clamp01(volume)
+      if (effectsGain) effectsGain.gain.value = effects
+    },
+
+    // 배경음 크기 (0~1). 0이면 멈춘다
+    setMusicVolume(volume) {
+      musicVolume = clamp01(volume)
+      syncMusic()
+    },
+
+    // 화면이 가려지면(다른 앱, 다른 탭) 배경음을 멈추고, 다시 보이면 이어서 튼다
+    setHidden(value) {
+      hidden = Boolean(value)
+      syncMusic()
     },
 
     // 나무 윷이 부딪히는 소리: 짧은 잡음(탁) + 속이 찬 나무 울림(통). 가락마다 높이가 조금씩 다르다
@@ -93,9 +169,13 @@ export function knockTimes(plans, totalMs, landing) {
 }
 
 // 게임에서 쓰는 소리 하나
-export const sound = createSound(() => window.AudioContext ?? window.webkitAudioContext)
+export const sound = createSound(
+  () => window.AudioContext ?? window.webkitAudioContext,
+  () => new Audio(asset('sound/yut-bgm.mp3')),
+)
 
-// 화면 어디든 누르면(또는 키를 누르면) 소리를 켠다. 앱이 시작할 때 한 번 부른다
+// 화면 어디든 누르면(또는 키를 누르면) 소리를 켠다. 화면이 가려지면 배경음을 멈춘다. 앱이 시작할 때 한 번 부른다
 export function installSoundUnlock(win = window) {
   for (const event of ['pointerdown', 'pointerup', 'keydown']) win.addEventListener(event, () => sound.unlock(), true)
+  win.document?.addEventListener('visibilitychange', () => sound.setHidden(win.document.hidden))
 }

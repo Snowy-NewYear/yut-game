@@ -75,7 +75,7 @@ test.each(VIEWS)('%i×%i: 가운데 내용은 폭 993 안에 모이고, 구석 �
     expect(right(b)).toBeLessThanOrEqual(f.CR)
   }
   expect(lobby.name.left).toBe(f.L)
-  expect(right(lobby.login)).toBe(f.R)
+  expect(right(lobby.settings)).toBe(f.R)
   expect(room.leave.left).toBe(f.L)
   expect(right(room.start)).toBe(f.R)
   expect(bottom(room.start)).toBe(f.B)
@@ -88,10 +88,12 @@ test('휴대폰 대기실의 자리 카드는 쓸 수 있는 높이의 80%', () 
   expect(room.seats[0].height).toBeLessThanOrEqual(usable * 0.8 + 1)
 })
 
-test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 마을로 버튼도 실제 화면에서 44px 이상', (width, height, safe) => {
+// 마을로 버튼은 설정 버튼과 같은 높이(실제 화면 38px)로 보이고, 누르는 범위는 CSS(.corner-button::after)로 위아래를 넓혀 44px 이상
+test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 마을로 버튼은 실제 화면에서 38px 높이', (width, height, safe) => {
   const f = fitScreen({ width, height, safe })
   const b = lobbyLayout(f, { village: true }).village
-  expect(Math.min(b.width, b.height) * f.scale).toBeGreaterThanOrEqual(43.5)
+  expect(b.height * f.scale).toBeGreaterThanOrEqual(38)
+  expect(b.width * f.scale).toBeGreaterThanOrEqual(43.5)
 })
 
 test.each(VIEWS)('%i×%i: 로비 버튼 사이는 눈 덮개와 그림자가 닿지 않게 20 이상 띄운다', (width, height, safe) => {
@@ -120,8 +122,27 @@ test('로비는 픽셀 그림(배경과 같은 그림체)으로 그린다: 버�
   expect(draw(<EntranceScreen name="연진" startMenu="create" />)).toContain('lobby/icon-lock.png')
 })
 
-test('로비에는 버튼이 세 개다', () => {
-  expect(labels(draw(<EntranceScreen name="연진" />))).toEqual(['빠른 대전', '방 만들기', '초대코드로 입장'])
+test('로비에는 버튼이 세 개(설명 글 없이)와 설정 버튼이 있다', () => {
+  const html = draw(<EntranceScreen name="연진" />)
+  expect(labels(html)).toEqual(['설정', '빠른 대전', '방 만들기', '초대코드로 입장'])
+  expect(html).not.toContain('lobby-button-sub')
+})
+
+test('빠른 대전만 주황색 판(눈이 쌓인 모양)이다', () => {
+  const html = draw(<EntranceScreen name="연진" />)
+  expect(html.match(/lobby-button main/g)).toHaveLength(1)
+  expect(html).toMatch(/aria-label="빠른 대전" class="lobby-button main"/)
+})
+
+test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면 38px, 로그인은 그 왼쪽', (width, height, safe) => {
+  const f = fitScreen({ width, height, safe })
+  const { settings, login } = lobbyLayout(f)
+  expect(right(settings)).toBe(f.R)
+  expect(settings.top).toBe(f.T)
+  expect(settings.width).toBe(settings.height)
+  expect(settings.height * f.scale).toBeGreaterThanOrEqual(38)
+  expect(settings.height * f.scale).toBeLessThan(39.5)
+  expect(right(login)).toBeLessThan(settings.left)
 })
 
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
@@ -135,12 +156,11 @@ test.each(VIEWS)('%i×%i: 마을로 버튼 자리도 화면 안이고 아무것�
     expect(b.top + b.height).toBeLessThanOrEqual(f.B)
   }
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(hits(a, b)).toBe(false)))
-  const leave = roomLayout(f).leave
-  expect(layout.village).toMatchObject({ left: f.L, top: f.T, width: leave.width, height: leave.height }) // 왼쪽 위 구석, 대기실 나가기와 같은 크기
+  expect(layout.village).toMatchObject({ left: f.L, top: f.T, height: layout.settings.height }) // 왼쪽 위 구석, 설정 버튼과 같은 높이
 })
 
 test('마을로 돌아가는 함수가 있으면 "← 마을로" 버튼이 맨 앞에 보인다', () => {
-  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['← 마을로', '빠른 대전', '방 만들기', '초대코드로 입장'])
+  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['← 마을로', '설정', '빠른 대전', '방 만들기', '초대코드로 입장'])
 })
 
 test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 마을로 버튼도 없다', () => {
@@ -149,7 +169,7 @@ test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 마�
 
 test('방 만들기에서는 공개/비공개만 고르고 인원은 고르지 않는다', () => {
   const html = draw(<EntranceScreen name="연진" startMenu="create" />)
-  expect(labels(html)).toEqual(['공개방', '비공개방', '뒤로'])
+  expect(labels(html)).toEqual(['설정', '공개방', '비공개방', '뒤로'])
   expect(html).not.toMatch(/[234]인/)
 })
 
