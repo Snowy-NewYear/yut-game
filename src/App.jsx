@@ -87,6 +87,14 @@ function Online({ identity, auth }) {
         view={server.room}
         onStart={() => send('room:start')}
         onLeave={() => send('room:leave')}
+        onVillage={
+          inVillage
+            ? () => {
+                send('room:leave') // 방에서 먼저 나간 뒤 마을로
+                exitToVillage()
+              }
+            : undefined
+        }
         onBot={(add) => send('room:bot', { add })}
         onCharacter={(character) => send('room:character', { character })}
         onPieces={(pieces) => send('room:pieces', { pieces })}

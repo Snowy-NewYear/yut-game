@@ -1,7 +1,8 @@
 // 대기실(공개방, 비공개방): 초대코드와 자리 네 장. 방장은 빈자리에 컴퓨터를 넣거나 빼고,
 // 사람과 컴퓨터를 합쳐 2명 이상이면 시작한다. 내 자리를 누르면 캐릭터를 바꿀 수 있다.
+// 나가기는 오른쪽 위 설정 창 안에 있다 (로비로 나가기, 마을로 돌아가기).
 // 판·버튼·현판은 보내 주신 대기실 그림에서 잘라 만든 픽셀 그림(public/room)이다.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PLAYER_COLORS, PIECE_CHOICES } from '../rules/game.js'
 import { Fit } from './Plank.jsx'
 import { pickerBox, roomLayout } from './lobbyLayout.js'
@@ -10,13 +11,15 @@ import NoticeScreen from './NoticeScreen.jsx'
 import CharacterStand from './CharacterStand.jsx'
 import CharacterPicker from './CharacterPicker.jsx'
 import { Glyph, RoomFrame } from './LobbyArt.jsx'
+import SettingsButton from './SettingsButton.jsx'
+import SettingsDialog from './SettingsDialog.jsx'
 
 const SEATS = 4
 
 // 아래쪽 안내 글
 function hintText(view, isHost, total) {
   if (!isHost) return '방장이 시작하기를 기다리는 중이에요'
-  if (total < 2) return '친구를 부르거나 컴퓨터를 넣으면 시작할 수 있어요'
+  if (total < 2) return '한 명 더 있으면 시작할 수 있어요'
   return view.isPublic ? '빠른 대전이나 초대코드로 친구가 들어올 수 있어요' : '초대코드를 아는 친구만 들어올 수 있어요'
 }
 
@@ -25,10 +28,7 @@ function PieceChoice({ box, pieces, isHost, onPieces }) {
   if (!isHost) {
     return (
       <div className="room-pieces" style={box} role="status">
-        <span className="room-bubble">
-          <RoomFrame name="notice" />
-          <span className="room-text">{`말 ${pieces}개로 해요`}</span>
-        </span>
+        <span className="room-pieces-label">{`말 ${pieces}개로 해요`}</span>
       </div>
     )
   }
@@ -52,8 +52,10 @@ function PieceChoice({ box, pieces, isHost, onPieces }) {
 }
 
 // onBot(add): 방장이 컴퓨터를 넣거나(true) 뺀다(false), onCharacter(이름): 내 캐릭터 바꾸기, onPieces(개수): 방장이 말 개수 고르기
-export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter, onPieces }) {
+// onLeave: 로비로 나가기, onVillage: 마을로 돌아가기 (맵 안에서 열었을 때만)
+export default function RoomScreen({ view, onStart, onLeave, onVillage, onBot, onCharacter, onPieces }) {
   const [picking, setPicking] = useState(false)
+  const [settings, setSettings] = useState(false) // 설정 창을 열었는지
   if (!view) return <NoticeScreen text="방에 들어가는 중…" />
   const isHost = view.myIndex === view.hostIndex
   const bots = view.bots ?? 0
@@ -61,28 +63,18 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
   const characters = view.characters ?? []
   const pieces = view.pieces ?? 3 // 이 방의 말 개수 (방장이 고름)
   return (
+    <>
     <Fit>
       {(fit) => {
         const at = roomLayout(fit)
         return (
           <>
-            <button type="button" className="room-exit" style={at.leave} aria-label="나가기" onClick={onLeave}>
-              <RoomFrame name="exit" />
-              <span className="room-text">나가기</span>
-            </button>
+            <InviteCode box={at.code} code={view.code} />
             <div className="room-title" style={at.title}>
               <RoomFrame name="title" slice={[0, 52, 0, 52]} />
               <h1>{view.isPublic ? '공개방' : '비공개방'}</h1>
             </div>
-            <div className="room-code" style={at.code} role="img" aria-label={`초대코드 ${view.code.split('').join(' ')}`}>
-              <span className="room-code-label">초대코드</span>
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className="room-tile">
-                  <RoomFrame name="code-tile" />
-                  <span className="room-text">{view.code[i] ?? ''}</span>
-                </span>
-              ))}
-            </div>
+            <SettingsButton box={at.settings} onClick={() => setSettings(true)} />
             {Array.from({ length: SEATS }, (_, i) => (
               <Seat
                 key={i}
@@ -96,18 +88,18 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
                 onOpen={() => setPicking(true)}
               />
             ))}
+            {/* 아래 패널: [안내 글 | 말 개수 | 시작] */}
+            <div className="room-panel" style={at.panel}>
+              <RoomFrame name="exit" />
+            </div>
             <p className="room-hint" style={at.hint} role="status">
-              <span className="room-bubble">
-                <RoomFrame name="notice" />
-                <span className="room-text">{hintText(view, isHost, total)}</span>
-              </span>
+              {hintText(view, isHost, total)}
             </p>
             <PieceChoice box={at.pieces} pieces={pieces} isHost={isHost} onPieces={onPieces} />
             {isHost && (
               <button type="button" className="room-start" style={at.start} aria-label="시작" disabled={total < 2} onClick={onStart}>
-                <RoomFrame name="start" />
+                <RoomFrame name="throw" />
                 <span className="room-start-label">시작</span>
-                {total >= 2 && <span className="room-start-sub">{`${total}명이서 · 말 ${pieces}개`}</span>}
               </button>
             )}
             {picking && (
@@ -128,6 +120,45 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
         )
       }}
     </Fit>
+    {settings && <SettingsDialog onClose={() => setSettings(false)} onLobby={onLeave} onVillage={onVillage} />}
+    </>
+  )
+}
+
+// 왼쪽 위 초대코드: [초대코드 4F7K ⧉]. 복사 버튼을 누르면 코드를 복사하고 잠깐 "복사했어요"를 보여 준다
+function InviteCode({ box, code }) {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 1500)
+    return () => clearTimeout(timer)
+  }, [copied])
+  const copy = () => {
+    navigator.clipboard
+      ?.writeText(code)
+      .then(() => setCopied(true))
+      .catch(() => {})
+  }
+  return (
+    <div className="room-code" style={box}>
+      <RoomFrame name="exit" />
+      <span className="room-code-label">초대코드</span>
+      <span className="room-code-text" role="img" aria-label={`초대코드 ${code.split('').join(' ')}`}>
+        {code}
+      </span>
+      <button type="button" className="room-copy" aria-label="초대코드 복사" onClick={copy}>
+        {copied ? <span className="room-copied">복사했어요</span> : <CopyIcon />}
+      </button>
+    </div>
+  )
+}
+
+// 복사 그림: 겹친 네모 두 개 (도트)
+function CopyIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 11 11" shapeRendering="crispEdges" aria-hidden="true">
+      <path d="M3 0h8v8h-2v-1h1v-6h-6v1h-1z M0 3h8v8h-8z M1 4v6h6v-6z" fillRule="evenodd" />
+    </svg>
   )
 }
 
@@ -145,9 +176,9 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
         <RoomFrame name="seat-empty" />
         <span className="seat-name">빈자리</span>
         {isHost && (
-          <button type="button" className="room-pill big" aria-label="컴퓨터 넣기" onClick={() => onBot(true)}>
+          <button type="button" className="room-pill big" aria-label="컴퓨터 추가" onClick={() => onBot(true)}>
             <RoomFrame name="bot-button" />
-            <span className="room-text">컴퓨터 넣기</span>
+            <span className="room-text">+ 컴퓨터 추가</span>
           </button>
         )}
       </div>
@@ -176,7 +207,7 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
       {me && (
         <span className="room-pill">
           <RoomFrame name="badge" />
-          <span className="room-text">눌러서 캐릭터 바꾸기</span>
+          <span className="room-text">캐릭터 변경</span>
         </span>
       )}
     </>

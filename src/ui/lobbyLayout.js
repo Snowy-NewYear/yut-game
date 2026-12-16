@@ -1,6 +1,6 @@
 // 로비, 대기실의 자리 계산 (화면 크기 → 각 부분의 위치와 크기)
 // 휴대폰 가로(844×390)를 기준으로 짜고, 휴대폰에서는 조금 줄이고 PC처럼 큰 화면에서는 조금만 키워서(scale) 보여 준다.
-// 구석 버튼(이름표·로그인·나가기·시작)은 화면 구석에 붙고, 나머지는 가운데 덩어리(CL~CR)에 모인다.
+// 구석 버튼(이름표·로그인·설정·초대코드)은 화면 구석에 붙고, 나머지는 가운데 덩어리(CL~CR)에 모인다.
 
 const GAP = 8
 const BASE = { w: 844, h: 390 } // 이보다 크면 키운다
@@ -27,7 +27,7 @@ export function fitScreen({ width, height, safe = {} }) {
   return { scale, W, H, L, T: edge('top'), R, B: Math.floor(H - edge('bottom')), CL, CR, CH: CENTER.h }
 }
 
-// 왼쪽 위 구석 버튼(대기실 나가기, 로비 마을로)의 폭
+// 왼쪽 위 구석 버튼(로비의 마을로)의 폭
 const LEAVE_W = 120
 // 설정 버튼은 연날리기 등 다른 마을 게임과 같은 실제 화면 38px. 맨 윗줄(이름표·마을로·로그인)도 이 높이에 맞춘다
 const CORNER = 38
@@ -77,33 +77,28 @@ export function lobbyLayout({ scale, L, T, R, B, CL, CR }, { village = false } =
   }
 }
 
-// 대기실: 왼쪽 위 구석에 나가기, 오른쪽 아래 구석에 시작
-// 가운데 덩어리: 위에 방 이름·초대코드, 가운데 자리 네 장, 아래에 안내 글과 말 개수 고르기
-export function roomLayout({ scale, L, T, R, B, CL, CR, CH }) {
-  const codeW = 228
-  const titleW = Math.min(300, CR - CL - 2 * (codeW + 12))
-  const y = T + 84 // 위쪽: 나가기, 현판(매화), 초대코드
-  const startH = 76
-  const startW = 220
-  const gap = 10
-  const w = Math.floor((CR - CL - gap * 3) / 4)
-  // 자리 카드는 쓸 수 있는 높이의 80%까지만, 그리고 너무 길어지지 않게. 위아래 가운데에 둔다
-  const room = B - y - startH - 10
-  const seatH = Math.min(Math.round(room * 0.8), CH - 170)
-  const seatY = y + Math.floor((room - seatH) / 2)
-  // 아래 줄: [안내 말풍선] [말 개수 고르기] [시작]. 말 개수는 시작 버튼 바로 왼쪽
-  const rowY = seatY + seatH + 10
-  const rowRight = Math.min(CR, R - startW - 12)
-  const piecesW = 250
-  const piecesH = 56
+// 대기실: 화면을 세 칸으로 나눈다 (보내 주신 대기실 시안)
+// 위: 왼쪽 위 구석에 초대코드(복사 버튼), 가운데 방 이름, 오른쪽 위 구석에 설정 (나가기는 설정 창 안에)
+// 가운데: 자리 네 장 / 아래: 패널 하나에 [안내 글 | 말 개수 고르기 | 시작]
+const ROOM = { titleW: 250, titleH: 66, codeW: 200, codeH: 46, panelH: 82, startW: 190, startH: 60, piecesW: 250, piecesH: 52, pad: 14, seatGap: 12 }
+export function roomLayout({ scale, L, T, R, B, CL, CR }) {
+  const corner = cornerSize(scale)
+  const rowMid = T + ROOM.titleH / 2 // 위쪽 줄의 세로 가운데: 셋의 가운데를 맞춘다
+  const panel = box(CL, B - ROOM.panelH, CR - CL, ROOM.panelH)
+  const seatTop = T + ROOM.titleH + 6
+  const seatW = Math.floor((CR - CL - ROOM.seatGap * 3) / 4)
+  const midY = panel.top + ROOM.panelH / 2
+  const start = box(panel.left + panel.width - ROOM.pad - ROOM.startW, midY - ROOM.startH / 2, ROOM.startW, ROOM.startH)
+  const pieces = box(start.left - 24 - ROOM.piecesW, midY - ROOM.piecesH / 2, ROOM.piecesW, ROOM.piecesH)
   return {
-    leave: box(L, T, LEAVE_W, tapSize(scale)),
-    title: box((CL + CR - titleW) / 2, seatY - 84, titleW, 74),
-    code: box(CR - codeW, seatY - 70, codeW, 54),
-    seats: [0, 1, 2, 3].map((i) => box(CL + i * (w + gap), seatY, w, seatH)),
-    hint: box(CL, rowY, rowRight - piecesW - 12 - CL, startH - 10),
-    pieces: box(rowRight - piecesW, rowY, piecesW, piecesH),
-    start: box(R - startW, B - startH, startW, startH),
+    code: box(L, rowMid - ROOM.codeH / 2, ROOM.codeW, ROOM.codeH), // 휴대폰에서 설정 버튼과 거의 같은 높이
+    title: box((CL + CR - ROOM.titleW) / 2, T, ROOM.titleW, ROOM.titleH),
+    settings: box(R - corner, rowMid - corner / 2, corner, corner),
+    seats: [0, 1, 2, 3].map((i) => box(CL + i * (seatW + ROOM.seatGap), seatTop, seatW, panel.top - 14 - seatTop)),
+    panel,
+    hint: box(panel.left + ROOM.pad, panel.top + 6, pieces.left - 24 - panel.left - ROOM.pad, ROOM.panelH - 12),
+    pieces,
+    start,
   }
 }
 

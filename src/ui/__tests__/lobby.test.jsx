@@ -31,7 +31,8 @@ const hits = (a, b) => a.left < b.left + b.width && b.left < a.left + a.width &&
 test.each(VIEWS)('%i×%i: 로비와 대기실이 화면 안에 들어가고 겹치지 않는다', (width, height, safe) => {
   const f = fitScreen({ width, height, safe })
   for (const layout of [lobbyLayout(f), roomLayout(f)]) {
-    const boxes = Object.values(layout).flat()
+    // 대기실 아래 패널(panel)은 안내 글·말 개수·시작을 담는 바탕이라 겹침 검사에서 뺀다 (안에 들어가는지는 따로 검사)
+    const boxes = Object.entries(layout).filter(([key]) => key !== 'panel').flatMap(([, b]) => b)
     for (const b of boxes) {
       expect(b.left).toBeGreaterThanOrEqual(f.L)
       expect(b.top).toBeGreaterThanOrEqual(f.T)
@@ -48,7 +49,7 @@ test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 누르는 것은 실제 화�
   const f = fitScreen({ width, height, safe })
   const lobby = lobbyLayout(f)
   const room = roomLayout(f)
-  for (const b of [...lobby.buttons, room.leave, room.start]) {
+  for (const b of [...lobby.buttons, room.start]) {
     expect(Math.min(b.width, b.height) * f.scale).toBeGreaterThanOrEqual(43.5)
   }
 })
@@ -70,22 +71,35 @@ test.each(VIEWS)('%i×%i: 가운데 내용은 폭 993 안에 모이고, 구석 �
   expect(f.CR - f.CL).toBeLessThanOrEqual(993)
   const lobby = lobbyLayout(f)
   const room = roomLayout(f)
-  for (const b of [lobby.logo, ...lobby.lanterns, lobby.tray, ...lobby.stands, ...lobby.buttons, room.title, room.code, ...room.seats, room.hint]) {
+  for (const b of [lobby.logo, ...lobby.lanterns, lobby.tray, ...lobby.stands, ...lobby.buttons, room.title, ...room.seats, room.panel, room.hint]) {
     expect(b.left).toBeGreaterThanOrEqual(f.CL)
     expect(right(b)).toBeLessThanOrEqual(f.CR)
   }
   expect(lobby.name.left).toBe(f.L)
   expect(right(lobby.settings)).toBe(f.R)
-  expect(room.leave.left).toBe(f.L)
-  expect(right(room.start)).toBe(f.R)
-  expect(bottom(room.start)).toBe(f.B)
+  expect(room.code.left).toBe(f.L)
+  expect(right(room.settings)).toBe(f.R)
+  expect(bottom(room.panel)).toBe(f.B)
 })
 
-test('휴대폰 대기실의 자리 카드는 쓸 수 있는 높이의 80%', () => {
-  const f = fitScreen({ width: 844, height: 390 })
+test.each(VIEWS)('%i×%i: 대기실은 위 줄 · 자리 카드 · 아래 패널 세 칸이고, 안내 글·말 개수·시작은 패널 안에 있다', (width, height, safe) => {
+  const f = fitScreen({ width, height, safe })
   const room = roomLayout(f)
-  const usable = f.B - (f.T + 58) - 76
-  expect(room.seats[0].height).toBeLessThanOrEqual(usable * 0.8 + 1)
+  const top = Math.max(...[room.code, room.title, room.settings].map(bottom))
+  for (const seat of room.seats) {
+    expect(seat.top).toBeGreaterThanOrEqual(top - 4) // 방 이름 간판 아래 그림자만 살짝 겹친다
+    expect(bottom(seat)).toBeLessThan(room.panel.top)
+  }
+  for (const b of [room.hint, room.pieces, room.start]) {
+    expect(b.left).toBeGreaterThanOrEqual(room.panel.left)
+    expect(right(b)).toBeLessThanOrEqual(right(room.panel))
+    expect(b.top).toBeGreaterThanOrEqual(room.panel.top)
+    expect(bottom(b)).toBeLessThanOrEqual(bottom(room.panel))
+  }
+  // 위 줄 셋(초대코드·방 이름·설정)은 세로 가운데가 같다
+  const mid = (b) => b.top + b.height / 2
+  expect(Math.abs(mid(room.code) - mid(room.settings))).toBeLessThanOrEqual(1)
+  expect(Math.abs(mid(room.code) - mid(room.title))).toBeLessThanOrEqual(1)
 })
 
 // 마을로 버튼은 설정 버튼과 같은 높이(실제 화면 38px)로 보이고, 누르는 범위는 CSS(.corner-button::after)로 위아래를 넓혀 44px 이상
@@ -215,7 +229,7 @@ test('대기실: 공개/비공개, 초대코드, 들어오는 방법, 승률', (
   expect(open).toContain('>공개방<')
   expect(open).toContain('aria-label="초대코드 4 F 7 K"')
   expect(open).toContain('빠른 대전')
-  expect(open).toContain('승률 62% (8승 5패)')
+  expect(open).toContain('8승 5패')
   expect(open).toContain('손님')
   const secret = draw(<RoomScreen view={view({ isPublic: false })} />)
   expect(secret).toContain('>비공개방<')
@@ -223,9 +237,9 @@ test('대기실: 공개/비공개, 초대코드, 들어오는 방법, 승률', (
 })
 
 test('대기실: 방장만 컴퓨터를 넣고 빼고 시작한다', () => {
-  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['나가기', '캐릭터 바꾸기', '컴퓨터1 빼기', '컴퓨터 넣기', '시작'])
+  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['초대코드 복사', '설정', '캐릭터 바꾸기', '컴퓨터1 빼기', '컴퓨터 추가', '시작'])
   const guest = draw(<RoomScreen view={view({ bots: 1, myIndex: 1 })} />)
-  expect(labels(guest)).toEqual(['나가기', '캐릭터 바꾸기'])
+  expect(labels(guest)).toEqual(['초대코드 복사', '설정', '캐릭터 바꾸기'])
   expect(guest).toContain('방장이 시작하기를')
 })
 
@@ -309,8 +323,14 @@ test('대기실: 방장이 아니면 말 개수는 글자로만 보인다', () =
   expect(html).not.toContain('aria-pressed')
 })
 
-test('대기실: 시작 버튼 아래에 인원과 말 개수', () => {
-  expect(draw(<RoomScreen view={view({ pieces: 3 })} />)).toContain('2명이서 · 말 3개')
+test('대기실: 나가기 버튼은 없고(설정 창 안에 있다) 문구는 짧게', () => {
+  const html = draw(<RoomScreen view={view({ players: ['연진'] })} />)
+  expect(labels(html)).not.toContain('나가기')
+  expect(html).toContain('한 명 더 있으면 시작할 수 있어요')
+  expect(html).toContain('+ 컴퓨터 추가')
+  expect(html).toContain('캐릭터 변경')
+  expect(html).toContain('>시작<')
+  expect(html).not.toContain('명이서')
 })
 
 test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 말 개수 버튼은 실제 화면에서 44px 이상', (width, height, safe) => {

@@ -15,8 +15,7 @@ test('기록이 아직 없으면 첫 게임', () => {
   expect(recordLabel({ wins: 0, losses: 0 })).toBe('첫 게임')
 })
 
-test('승률은 반올림한 정수 %와 승·패 수', () => {
-  expect(recordLabel({ wins: 8, losses: 5 })).toBe('승률 62% (8승 5패)')
-  expect(recordLabel({ wins: 1, losses: 2 })).toBe('승률 33% (1승 2패)')
-  expect(recordLabel({ wins: 0, losses: 3 })).toBe('승률 0% (0승 3패)')
+test('기록이 있으면 짧게 승·패 수만', () => {
+  expect(recordLabel({ wins: 8, losses: 5 })).toBe('8승 5패')
+  expect(recordLabel({ wins: 0, losses: 3 })).toBe('0승 3패')
 })

@@ -1581,7 +1581,6 @@ body {
   white-space: nowrap;
 }
 
-.room-exit,
 .room-start,
 .room-pill,
 .seat-badge {
@@ -1600,10 +1599,10 @@ body {
   cursor: pointer;
 }
 
-.room-exit,
 .room-title,
 .room-code,
 .seat,
+.room-panel,
 .room-hint,
 .room-pieces,
 .room-start,
@@ -1611,15 +1610,6 @@ body {
 .picker-dim {
   position: absolute;
   box-sizing: border-box;
-}
-
-.room-exit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-title);
-  font-size: 20px;
-  color: #fff3db;
 }
 
 .room-title {
@@ -1639,32 +1629,58 @@ body {
   text-shadow: 0 3px 0 #4a2412;
 }
 
+/* 왼쪽 위 초대코드: 남색 판 위에 [초대코드 4F7K ⧉] (설정 버튼과 같은 높이) */
 .room-code {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 4px 0 12px;
   font-family: var(--font-body);
   font-weight: 700;
+  color: #fff3db;
+}
+
+.room-code > *:not(.room-frame) {
+  position: relative;
 }
 
 .room-code-label {
-  margin-right: 6px;
   white-space: nowrap;
-  font-size: 20px;
-  color: #fff3db;
-  text-shadow: 0 2px 0 #241a48;
+  font-size: 15px;
 }
 
-.room-tile {
+.room-code-text {
+  font-family: var(--font-title);
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 2px;
+  color: #ffd477;
+}
+
+/* 복사 버튼: 누르는 범위 44 이상 */
+.room-copy {
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 54px;
-  font-size: 30px;
-  line-height: 1;
-  color: #4a2412;
+  min-width: 44px;
+  height: 44px;
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff3db;
+  cursor: pointer;
+}
+
+.room-copy svg {
+  fill: currentColor;
+}
+
+.room-copied {
+  font-size: 13px;
+  white-space: nowrap;
+  color: #ffd477;
 }
 
 .seat {
@@ -1711,7 +1727,7 @@ body {
 
 .seat-badge {
   position: absolute !important;
-  top: 13px;
+  top: 24px; /* 카드 위 눈 덮개에서 조금 떨어뜨린다 */
   left: 13px;
   display: inline-flex;
   align-items: center;
@@ -1755,26 +1771,23 @@ body {
   font-size: 20px;
 }
 
+/* 아래 패널: 남색 판 하나에 [안내 글 | 말 개수 | 시작]을 모은다 */
+.room-panel {
+  pointer-events: none;
+}
+
+/* 안내 글: 일반 글꼴. 좁은 화면에서는 두 줄로 접는다 */
 .room-hint {
   display: flex;
   align-items: center;
   margin: 0;
-}
-
-/* 안내 글: 좁은 화면에서는 말 개수 고르기 밑으로 파고들지 않게 두 줄로 접는다 */
-.room-hint .room-bubble {
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-/* 쪽지처럼 손글씨로. 획이 가늘어서 조금 키우고 살짝 두껍게 */
-.room-hint .room-text {
-  font-family: var(--font-hand);
-  font-size: 21px;
-  -webkit-text-stroke: 0.4px currentColor;
-  white-space: normal;
+  padding-right: 12px;
+  border-right: 2px solid #6f5a9c;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
   word-break: keep-all;
-  line-height: 1.1;
+  color: #fff3db;
 }
 
 .room-bubble {
@@ -1809,7 +1822,7 @@ body {
 
 .room-pill.room-piece {
   width: 80px;
-  height: 54px;
+  height: 52px;
   margin-top: 0;
   padding: 0;
   font-size: 20px;
@@ -1823,19 +1836,18 @@ body {
   cursor: default;
 }
 
+/* 시작: 로비의 빠른 대전·윷 던지기와 같은 주황색. 누를 수 없으면 회보라 */
 .room-start {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 8px;
   color: #fff3db;
   font-family: var(--font-title);
 }
 
 .room-start:disabled {
   cursor: default;
-  filter: grayscale(0.6) brightness(0.8);
+  filter: grayscale(1) brightness(0.75);
 }
 
 .room-start > span:not(.room-frame) {
@@ -1843,16 +1855,10 @@ body {
 }
 
 .room-start-label {
-  font-size: 36px;
+  font-size: 32px;
   line-height: 1;
-  -webkit-text-stroke: 0.12em #5a1a10;
+  -webkit-text-stroke: 0.1em #7a2a12;
   paint-order: stroke fill;
-}
-
-.room-start-sub {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 15px;
 }
 
 /* 받침대 위 캐릭터 */
@@ -2204,35 +2210,19 @@ body {
 
 /* ---------- 휴대폰: 버튼이 너무 커 보여서 80%로 줄인다 (PC와 태블릿은 그대로) ---------- */
 .phone .plank-button,
-.phone .room-pill.big,
-.phone .room-pill.room-piece,
-.phone .room-start,
-.phone .room-exit,
 .phone .leave,
 .phone .throw {
   scale: 0.8;
 }
 
 /* 구석 버튼은 그 구석에 붙인 채로 줄인다 */
-.phone .room-exit {
-  transform-origin: 0 0;
-}
-
 .phone .leave {
   transform-origin: 100% 0;
-}
-
-.phone .room-start {
-  transform-origin: 100% 100%;
 }
 
 .phone .login-corner {
   scale: 0.8;
   transform-origin: 100% 0;
-}
-
-.phone .room-start-sub {
-  font-size: 18px;
 }
 
 /* 닉네임·초대코드 카드와 확인 창의 버튼은 폭이 카드에 맞춰져 있어서 높이와 글씨만 줄인다 */
@@ -2268,22 +2258,10 @@ body {
   inset: -12.5%;
 }
 
-.phone .room-exit::after {
-  content: '';
-  position: absolute;
-  inset: 0 -25% -25% 0;
-}
-
 .phone .leave::after {
   content: '';
   position: absolute;
   inset: 0 0 -25% -25%;
-}
-
-.phone .room-start::after {
-  content: '';
-  position: absolute;
-  inset: -25% 0 0 -25%;
 }
 
 .phone .name-enter::after,
