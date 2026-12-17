@@ -1,14 +1,16 @@
-// 맨 아래 플레이어 바: 2~4명을 항상 한 줄로. 받침대 위 캐릭터(색), 이름, 완주 수, 상태를 보여 주고 차례인 칸을 환하게 강조한다
-// 작은 휴대폰에서는 칸 안을 두 줄(이름 / 상태와 완주 수)로 쌓는다
-// 자리가 좁으면 이름만 …으로 줄이고 완주 수는 줄이지 않는다
+// 맨 아래 플레이어 바: 2~4명을 항상 한 줄로. 캐릭터(조금 크게, 머리가 바 위로 살짝 나온다), 이름, 상태,
+// 완주한 말 표시(말 모양이 완주할 때마다 하나씩 그 사람 색으로 채워진다)를 보여 준다.
+// 지금 차례인 칸만 살짝 올라오고 금색 테두리와 은은한 빛이 난다.
+// 자리가 좁으면 이름만 …으로 줄이고 완주 표시는 줄이지 않는다
 import PieceIcon from './PieceIcon.jsx'
-import { RoomFrame } from './LobbyArt.jsx'
+import { auraOf } from './aura.js'
 import { pieceCount } from '../rules/game.js'
 
 const SEAT_NOTES = { away: '자동', left: '나감' }
 
-// height: 바의 높이(px). 캐릭터와 테두리 크기를 여기에 맞춘다
-export default function PlayerBar({ state, seats = [], mySeat = null, height = 42, unit = 2 }) {
+// height: 바의 높이(px). 캐릭터 크기를 여기에 맞춘다
+export default function PlayerBar({ state, seats = [], mySeat = null, height = 42 }) {
+  const total = pieceCount(state)
   return (
     <div className="player-bar" aria-label="플레이어">
       {state.players.map((player, owner) => {
@@ -16,29 +18,51 @@ export default function PlayerBar({ state, seats = [], mySeat = null, height = 4
         const done = mine.filter((p) => p.status === 'done').length
         const waiting = mine.filter((p) => p.status === 'waiting').length
         const note = SEAT_NOTES[seats[owner]?.status]
+        const color = auraOf(player.color)
+        const avatar = Math.round(height * 1.18) // 예전(0.72배)보다 크게: 바 높이보다 커서 머리가 바 위로 나온다
         return (
           <div
             key={owner}
             className={owner === state.current ? 'pl cur' : 'pl'}
+            style={{ '--pc': color }}
             aria-current={owner === state.current ? 'true' : undefined}
           >
-            <RoomFrame name="bar" unit={unit} />
-            <PieceIcon color={player.color} character={player.character} size={Math.round(height * 0.72)} />
+            {/* 캐릭터: 바 위로 머리가 살짝 나오게 (자리는 avatar 폭만큼만 차지한다) */}
+            <span className="pl-avatar" style={{ width: avatar }}>
+              <PieceIcon color={player.color} character={player.character} size={avatar} />
+            </span>
             <span className="pl-who">
-              <span className="nm">
-                {seats[owner]?.kind === 'bot' && <span aria-label="컴퓨터">🤖 </span>}
-                {player.name}
-              </span>
+              {seats[owner]?.kind === 'bot' && (
+                <span className="pl-cpu" aria-label="컴퓨터">
+                  CPU
+                </span>
+              )}
+              <span className="nm">{player.name}</span>
               {owner === mySeat && <span className="me">(나)</span>}
             </span>
             <span className="pl-meta">
               {note && <span className="pl-note">{note}</span>}
               {waiting > 0 && <span className="pl-note wait">대기 {waiting}</span>}
-              <span className="dn">{`완주 ${done}/${pieceCount(state)}`}</span>
+              {/* 완주 표시: 말 모양 total개. 완주한 만큼 채워진다 */}
+              <span className="dn" role="img" aria-label={`완주 ${done}/${total}`}>
+                {Array.from({ length: total }, (_, i) => (
+                  <PieceMark key={i} filled={i < done} />
+                ))}
+              </span>
             </span>
           </div>
         )
       })}
     </div>
+  )
+}
+
+// 작은 말 모양 (머리 + 몸통). filled면 그 사람 색으로 채우고, 아니면 테두리만
+function PieceMark({ filled }) {
+  return (
+    <svg className={filled ? 'pm on' : 'pm'} viewBox="0 0 12 16" aria-hidden="true">
+      <circle cx="6" cy="4.5" r="3.4" />
+      <path d="M2 15 L3.4 8.6 Q6 7.4 8.6 8.6 L10 15 Z" />
+    </svg>
   )
 }

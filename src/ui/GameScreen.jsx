@@ -238,7 +238,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
       </div>
 
       <div className="game-bar" style={layout.bar}>
-        <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} unit={layout.unit} />
+        <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} />
       </div>
 
       {settingsOpen && (

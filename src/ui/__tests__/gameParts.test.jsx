@@ -75,7 +75,7 @@ test('플레이어 바: 완주 수, 완주 대기, 자동 진행, 나감', () =>
 
 test('플레이어 바: 컴퓨터와 나', () => {
   const html = draw(<PlayerBar state={createGame(['가', '컴퓨터1'])} seats={[{ kind: 'human', status: 'playing' }, { kind: 'bot', status: 'bot' }]} mySeat={0} />)
-  expect(html).toContain('🤖')
+  expect(html).toContain('CPU')
   expect(html).toContain('(나)')
 })
 
@@ -83,7 +83,7 @@ test('플레이어 바: 10글자 이름이 모두 자동이어도 완주 수는 
   const s = createGame(['가나다라마바사아자차', '가나다라마바사아자차', '가나다라마바사아자차', '가나다라마바사아자차'])
   const html = draw(<PlayerBar state={s} seats={seatsOf(4, 'away')} mySeat={0} />)
   expect(count(html, /class="nm"/g)).toBe(4)
-  expect(count(html, /class="dn"[^>]*>완주 0\/4</g)).toBe(4)
+  expect(count(html, /class="dn"[^>]*aria-label="완주 0\/4"/g)).toBe(4)
 })
 
 test('플레이어 바: 이름 묶음과 상태 묶음이 나뉘어 있다 (작은 휴대폰에서 두 줄로 쌓기 위해)', () => {
@@ -148,6 +148,14 @@ test('출발 대기: 말 3개 게임은 칸 3개를 한 줄로, "대기 말" 글
   expect(count(html, /class="dock-cell"/g)).toBe(3)
   expect(html).toContain('class="dock-grid row"')
   expect(html).toContain('대기 말')
+})
+
+test('플레이어 바: 완주 표시는 말 모양을 개수만큼, 완주한 만큼 채운다', () => {
+  let s = createGame(['가', '나'])
+  s = setPiece(s, 0, 'done')
+  const html = draw(<PlayerBar state={s} seats={seatsOf(2)} mySeat={0} />)
+  expect(count(html, /class="pm/g)).toBe(8)
+  expect(count(html, /class="pm on"/g)).toBe(1)
 })
 
 test('플레이어 바: 말 3개 게임은 완주 0/3', () => {
