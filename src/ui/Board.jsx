@@ -47,6 +47,12 @@ const onEnter = (fn) => (e) => {
 // - onPieceClick(pieceId), onTargetClick(key)
 export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 800, y: 560 }, onPieceClick, onTargetClick }) {
   const waitingHere = getGroupAt(state, 0).some((p) => p.status === 'waiting')
+  // 고른 말: 갈 수 있는 칸마다 이 말이 반투명하게 미리 서 있는다 (업힌 말이면 같은 개수로)
+  const picked = state.pieces.find((p) => p.id === selectedPieceId)
+  const ghost = picked && {
+    player: state.players[picked.owner],
+    count: picked.status === 'home' ? 1 : getGroupAt(state, picked.pos).length,
+  }
 
   return (
     // role="group": 화면 읽기 프로그램이 윷판을 "그림 한 장"이 아니라 "누를 수 있는 것들이 든 묶음"으로 읽게 한다.
@@ -55,13 +61,13 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
       {/* 판: 위에서 내려다본 평평한 나무 윷판 (픽셀 그림, pixelArt.js) */}
       {BOARD_LAYER}
 
-      {/* 아우라: 고를 수 있는 말은 은은하게 깜빡이고, 고른 말은 켜진 채로 있다. 다른 말을 가리지 않게 말보다 먼저 그린다 */}
+      {/* 발밑 빛 고리: 고를 수 있는 말은 은은하게 깜빡이고, 고른 말은 켜진 채로 있다. 다른 말을 가리지 않게 말보다 먼저 그린다 */}
       <defs>
         {/* 아우라 색은 받침대 색(대기실 자리 색)을 따른다 */}
         {state.players.map((player, owner) => (
           <radialGradient key={owner} id={`aura-${owner}`}>
-            <stop offset="0.62" stopColor={auraOf(player.color)} stopOpacity="1" />
-            <stop offset="0.78" stopColor={auraOf(player.color)} stopOpacity="0.45" />
+            <stop offset="0.38" stopColor={auraOf(player.color)} stopOpacity="0.15" />
+            <stop offset="0.7" stopColor={auraOf(player.color)} stopOpacity="1" />
             <stop offset="0.98" stopColor={auraOf(player.color)} stopOpacity="0" />
           </radialGradient>
         ))}
@@ -73,7 +79,7 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
         if (!selected && !clickablePieceIds.includes(leader.id)) return null
         return (
           <g key={`aura-${pos}`} transform={placeAt(POINTS[pos])}>
-            <ellipse className={selected ? 'aura on' : 'aura'} cy={-16} rx={64} ry={66} fill={`url(#aura-${leader.owner})`} />
+            <ellipse className={selected ? 'aura on' : 'aura'} cy={8} rx={58} ry={26} fill={`url(#aura-${leader.owner})`} />
           </g>
         )
       })}
@@ -126,6 +132,12 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
             onKeyDown={onEnter(() => onTargetClick?.(t.key))}
           >
             <circle r={40} className="target-ring" />
+            {/* 이 칸에 서게 될 모습 (반투명) */}
+            {ghost && (
+              <g className="ghost">
+                <BoardPiece player={ghost.player} count={ghost.count} />
+              </g>
+            )}
             {/* 쓸 결과 이름 (예: "걸") */}
             {t.resultLabel && <text y={13} className="target-text">{t.resultLabel}</text>}
             {t.stacks && <text y={p.y < 100 ? 60 : -38} className="target-text stack-text">업기</text>}

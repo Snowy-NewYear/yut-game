@@ -134,3 +134,13 @@ test('아우라 색은 받침대 색(대기실 자리 색)을 따른다: 차례 
   expect(grad).toContain(`stop-color="${auraOf(blue)}"`)
   expect(auraOf(blue)).toBe(AURA_COLORS[1])
 })
+
+test('말을 고르면 갈 칸마다 그 말이 반투명하게 미리 서 있다', () => {
+  const targets = [
+    { key: '0', to: 2, finishes: false, stacks: false, resultLabel: '개', label: '개: 2번 칸으로 이동' },
+    { key: '1', to: 3, finishes: false, stacks: false, resultLabel: '걸', label: '걸: 3번 칸으로 이동' },
+  ]
+  const s = createGame(['가', '나'])
+  expect(count(draw({ state: s, targets, selectedPieceId: 0 }), /class="ghost"/g)).toBe(2)
+  expect(draw({ state: s, targets })).not.toContain('class="ghost"')
+})
