@@ -3,7 +3,6 @@ import { test, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Board, { BODY_CY, BODY_RY } from '../Board.jsx'
 import { BOARD_H, BOARD_W, POINTS } from '../boardLayout.js'
-import { boardPixels, BOARD_UNIT } from '../pixelArt.js'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
 import { AURA_COLORS, auraOf } from '../aura.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
@@ -11,22 +10,21 @@ import { setPiece } from '../../rules/__tests__/helpers.js'
 const draw = (props) => renderToStaticMarkup(<Board hitRadius={56} {...props} />)
 const count = (html, re) => (html.match(re) ?? []).length
 
-test('윷판은 위에서 내려다본 평평한 픽셀 나무 판이다', () => {
+test('윷판은 위에서 내려다본 평평한 나무 판이다 (매끈한 선 그림)', () => {
   const html = draw({ state: createGame(['가', '나']) })
   expect(html).toContain('viewBox="0 0 700 725"')
-  expect(html).toContain('class="px-b-wood"')
+  expect(html).toContain('class="board-art"')
+  expect(html).not.toContain('px-b-')
   expect(html).not.toContain('game/board.png')
   expect(html).not.toContain('>출발점<')
 })
 
-test('윷판 그림의 모든 칸 자리에 칸 픽셀이 있다', () => {
-  const pixels = boardPixels()
-  for (const p of Object.values(POINTS)) {
-    const ux = Math.round(p.x / BOARD_UNIT)
-    const uy = Math.round(p.y / BOARD_UNIT)
-    const here = pixels.filter((q) => ux >= q.x && ux < q.x + q.w && uy >= q.y && uy < q.y + q.h)
-    expect(here.some((q) => q.c.startsWith('px-b-cell'))).toBe(true)
-  }
+test('윷판 그림의 모든 칸 자리에 칸이 있다: 모서리 4칸은 녹색, 가운데 1칸은 붉은색, 나머지는 상아색', () => {
+  const html = draw({ state: createGame(['가', '나']) })
+  for (const p of Object.values(POINTS)) expect(html).toContain(`translate(${p.x} ${p.y})`)
+  expect(count(html, /class="ba-cell ba-cell-green"/g)).toBe(4)
+  expect(count(html, /class="ba-cell ba-cell-red"/g)).toBe(1)
+  expect(count(html, /class="ba-cell ba-cell-plain"/g)).toBe(Object.keys(POINTS).length - 5)
 })
 
 test('고를 수 있는 말에는 누르는 영역이 있다', () => {

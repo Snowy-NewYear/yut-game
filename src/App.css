@@ -45,46 +45,27 @@ button {
   vertical-align: middle;
 }
 
+/* 윷판 그림 (BoardArt.jsx): 보내 준 그림처럼 가는 선, 팥색 나무 테두리, 분홍빛 한지, 매화 칸 */
+.board-art .ba-ground { fill: rgba(14, 6, 30, 0.4); }
+.board-art .ba-grain { fill: none; stroke: #b0585a; stroke-width: 1.5; opacity: 0.35; }
+.board-art .ba-frame-edge { fill: none; stroke: #3e1518; stroke-width: 2; }
+.board-art .ba-lip { fill: #e7b8b2; stroke: #4a1c1f; stroke-width: 1.5; }
+.board-art .ba-paper { stroke: #cf9e95; stroke-width: 1; }
+.board-art .ba-cloud path { fill: none; stroke: #e3b9a5; stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+.board-art .ba-fret path { fill: none; stroke: #e0ad4c; stroke-width: 3.5; stroke-linecap: square; }
+.board-art .ba-line { fill: none; stroke: #b8693c; stroke-width: 3; stroke-linejoin: round; }
+.board-art .ba-arrow { fill: #b94d40; opacity: 0.85; }
+.board-art .ba-cell-shadow { fill: rgba(110, 50, 30, 0.25); }
+.board-art .ba-cell { stroke: #9a5328; stroke-width: 2.5; }
+.board-art .ba-cell-plain { fill: url(#ba-ivory); }
+.board-art .ba-cell-green { fill: url(#ba-green); stroke: #4d6a49; }
+.board-art .ba-cell-red { fill: url(#ba-red); stroke: #7a2820; }
+.board-art .ba-cell-shine { fill: none; stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.5; }
+.board-art .ba-plum circle { fill: #fff6e8; stroke: #c99a64; stroke-width: 1; }
+.board-art .ba-plum .ba-plum-heart { fill: #e9b64c; stroke: none; }
+.board-art .ba-plum .ba-plum-dot { fill: #b9772e; stroke: none; }
+
 /* 윷판 위 받침대·캐릭터 그림은 점이 번지지 않게 */
-/* 평평한 윷판 픽셀 그림 (pixelArt.js의 boardPixels). 색은 예전 나무 윷판 그림에서 뽑았다 */
-.pixel rect {
-  shape-rendering: crispEdges;
-}
-
-.px-b-shadow { fill: rgba(14, 6, 30, 0.38); }
-.px-b-outline { fill: #241009; }
-.px-b-side { fill: #4f2618; }
-.px-b-side-light { fill: #6a3423; }
-.px-b-wood { fill: #81452f; }
-.px-b-wood-light { fill: #9c5a3e; }
-.px-b-wood-dark { fill: #6b3624; }
-.px-b-wood-deep { fill: #4f2618; }
-.px-b-brass { fill: #c9973f; }
-.px-b-brass-light { fill: #f1cf7c; }
-.px-b-brass-dark { fill: #7a5320; }
-.px-b-rivet { fill: #fff1c2; }
-.px-b-paper { fill: #f3d6a7; }
-.px-b-paper-light { fill: #f8e2bc; }
-.px-b-paper-dark { fill: #e9c995; }
-.px-b-paper-shade { fill: #dcb983; }
-.px-b-snow { fill: #fffaf0; }
-.px-b-snow-shade { fill: #dfe6f2; }
-.px-b-line { fill: #6b3a26; }
-.px-b-arrow { fill: #b94d40; }
-.px-b-arrow-dark { fill: #85332a; }
-.px-b-cell-outline { fill: #3a1c10; }
-.px-b-cell { fill: #fff3dc; }
-.px-b-cell-dark { fill: #e6cda2; }
-.px-b-cell-light { fill: #ffffff; }
-.px-b-cell-green { fill: #47765b; }
-.px-b-cell-green-dark { fill: #30553f; }
-.px-b-cell-green-light { fill: #8fbf9f; }
-.px-b-cell-green-ring { fill: #6f9e80; }
-.px-b-cell-red { fill: #b94d40; }
-.px-b-cell-red-dark { fill: #85332a; }
-.px-b-cell-red-light { fill: #ec9a86; }
-.px-b-cell-red-ring { fill: #d9776a; }
-
 .pixel-image-svg {
   image-rendering: pixelated;
 }
