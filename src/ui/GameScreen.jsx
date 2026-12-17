@@ -256,7 +256,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
         />
       </aside>
 
-      {/* 완주 팻말: 완주할 수 있는 말을 골랐을 때 나무판 위에 겹쳐 보인다 (그래서 조작부 뒤에 그린다) */}
+      {/* 완주 팻말: 완주할 수 있는 말을 골랐을 때 도착점 바로 옆에 작게 나온다 (gameLayout.js) */}
       <div className="game-finish" style={layout.finish}>
         <FinishSpot target={targets.find((t) => t.finishes)} onClick={chooseTarget} width={layout.finish.width} height={layout.finish.height} />
       </div>

@@ -2,7 +2,7 @@
 // 배치: [설정 버튼] [정사각형 윷판] [조작부 (출발 대기 말은 윷 던지기 버튼 위)] / 맨 아래 플레이어 바
 // 플레이어 바 높이를 먼저 빼고, 남은 자리에 윷판과 조작부를 맞춘다. 그래서 스크롤이 생기지 않는다.
 // 화면(React)도 브라우저도 모르는 순수한 계산이라 자동 검사로 확인한다.
-import { BOARD_W, BOARD_H } from './boardLayout.js'
+import { BOARD_W, BOARD_H, POINTS } from './boardLayout.js'
 import { cornerPx } from './lobbyLayout.js'
 
 const GAP = 6 // 영역 사이와 화면 가장자리 여백
@@ -68,11 +68,19 @@ export function gameLayout({ width, height, safe = {} }) {
   const gap = Math.floor((panelH - padY - status - matSize - pool - dock - action) / 4)
   const parts = { padTop: Math.round(padY / 2), head, timeBar, inner, pool, dock, gauge, gap }
 
-  // 완주 팻말: 완주할 수 있는 말을 골랐을 때만 나무판 위에 겹쳐 보인다 (그때는 윷가락을 볼 일이 없다)
-  const matTop = panel.top + parts.padTop + status + gap
-  const finishH = Math.max(44, Math.round(matSize * 0.8))
-  const finishW = Math.round((finishH * 72) / 76)
-  const finish = { left: panel.left + Math.round((panelW - finishW) / 2), top: matTop + Math.round((matSize - finishH) / 2), width: finishW, height: finishH }
+  // 완주 팻말: 완주할 수 있는 말을 골랐을 때만, 도착점(0번 칸, 윷판 오른쪽 아래) 바로 오른쪽에 작게 나온다.
+  // 윷판 오른쪽 빈자리에 넣고, 자리가 모자라면 윷판 가장자리에 살짝 걸친다
+  const finishW = small ? 44 : phone ? 52 : Math.min(80, Math.max(56, Math.round(76 * k)))
+  const finishH = Math.round((finishW * 76) / 72)
+  const boardRight = board.left + board.width
+  const spare = roomRight - boardRight - GAP // 윷판 오른쪽 빈자리 폭
+  const goalY = board.top + Math.round((POINTS[0].y * board.height) / BOARD_H) // 도착점 높이
+  const finish = {
+    left: spare >= finishW ? boardRight + GAP : roomRight - finishW,
+    top: Math.min(areaBottom - finishH, Math.max(top, goalY - Math.round(finishH / 2))),
+    width: finishW,
+    height: finishH,
+  }
 
   // 완주한 말이 나가는 곳: 완주 팻말 가운데 (윷판 그림 좌표)
   const unit = BOARD_W / Math.max(1, boardW)

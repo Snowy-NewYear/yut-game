@@ -8,6 +8,9 @@
   --muted: #a9b1c6; /* 흐린 글자 */
   --gold: #e2b24a; /* 강조 (고를 수 있는 것) */
   font-family: var(--font-body);
+  /* 휴대폰 브라우저가 글자만 제멋대로 키워서 칸 밖으로 넘치지 않게 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -481,6 +484,7 @@ button {
 .panel-row {
   width: 100%;
   box-sizing: border-box;
+  overflow: hidden; /* 자리가 모자라도 조작부 밖으로 삐져나가지 않게 */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -492,7 +496,7 @@ button {
 
 .row-label {
   flex: none;
-  min-width: 3.4em;
+  min-width: 2.6em;
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 13px;
@@ -509,6 +513,7 @@ button {
 }
 
 .pool-line {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -528,6 +533,8 @@ button {
   line-height: 1;
   padding: 4px 8px;
   white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 /* 결과가 많이 쌓이면 작게 해서 한 줄에 넣는다 */
@@ -753,6 +760,18 @@ button {
 .dock-grid.row {
   display: flex;
   gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* 자리가 모자라면 말 칸이 조금씩 줄어든다 */
+.dock-grid.row .dock-cell {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.dock-grid.row .dock-cell > * {
+  max-width: 100%;
 }
 
 .dock-cell {
@@ -776,14 +795,14 @@ button {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 8px 2px 0;
+  padding: 6px 2px 0;
   border: 0;
   border-radius: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 4px;
   background: none;
   color: #fff3d6;
   font-family: var(--font-title);
@@ -808,18 +827,18 @@ button {
 .finish-spot::before {
   content: '';
   position: absolute;
-  inset: -16px;
+  inset: -10px;
   z-index: -2;
   pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 211, 90, 0.85) 55%, rgba(255, 183, 61, 0.45) 78%, transparent);
 }
 
 .finish-result {
-  padding: 4px 12px;
-  border-radius: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
   background: #e2b24a;
   color: #26221d;
-  font-size: 19px;
+  font-size: 0.75em;
   text-shadow: none;
 }
 

@@ -19,7 +19,7 @@ const hits = (a, b) => a.left < b.left + b.width && b.left < a.left + a.width &&
 test.each(SIZES)('%i×%i: 모두 화면 안, 겹침 없음, 윷판은 정사각형 그림 비율 그대로', (width, height, safe, minBoard) => {
   const g = gameLayout({ width, height, safe })
   const s = { left: 0, right: 0, top: 0, bottom: 0, ...safe }
-  // 완주 팻말은 조작부 안(나무판 위)에 겹치므로 겹침 검사에서 뺀다 (안에 들어가는지는 아래에서 본다)
+  // 완주 팻말은 윷판 가장자리에 살짝 걸칠 수 있으므로 겹침 검사에서 뺀다 (자리는 아래에서 본다)
   const boxes = [g.bar, g.board, g.panel, g.settings]
   for (const b of [...boxes, g.finish]) {
     expect(b.left).toBeGreaterThanOrEqual(s.left)
@@ -37,13 +37,16 @@ test.each(SIZES)('%i×%i: 모두 화면 안, 겹침 없음, 윷판은 정사각�
   expect(g.matSize).toBeGreaterThanOrEqual(90)
 })
 
-test.each(SIZES)('%i×%i: 설정 버튼은 윷판 왼쪽 위 구석, 완주 팻말은 조작부 안 나무판 위', (width, height, safe) => {
-  const { board, settings, finish, panel } = gameLayout({ width, height, safe })
+test.each(SIZES)('%i×%i: 설정 버튼은 윷판 왼쪽 위 구석, 완주 팻말은 도착점 바로 옆에 작게 (조작부·바와 안 겹침)', (width, height, safe) => {
+  const { board, settings, finish, panel, bar } = gameLayout({ width, height, safe })
   expect(settings.left + settings.width).toBeLessThanOrEqual(board.left)
-  expect(finish.left).toBeGreaterThanOrEqual(panel.left)
-  expect(finish.left + finish.width).toBeLessThanOrEqual(panel.left + panel.width)
-  expect(finish.top).toBeGreaterThanOrEqual(panel.top)
-  expect(finish.top + finish.height).toBeLessThanOrEqual(panel.top + panel.height)
+  expect(hits(finish, panel)).toBe(false)
+  expect(hits(finish, bar)).toBe(false)
+  expect(finish.width).toBeLessThanOrEqual(80)
+  // 도착점(윷판 오른쪽 아래 칸) 가까이: 윷판 오른쪽 끝에 붙어 있고, 높이는 도착점 근처
+  const goalY = board.top + (650 * board.height) / 700
+  expect(Math.abs(finish.left - (board.left + board.width))).toBeLessThanOrEqual(finish.width)
+  expect(Math.abs(finish.top + finish.height / 2 - goalY)).toBeLessThanOrEqual(finish.height)
 })
 
 test.each(SIZES)('%i×%i: 낙으로 나간 가락(나무판 너비의 1.12배까지)이 화면 밖으로 잘리지 않는다', (width, height, safe) => {
