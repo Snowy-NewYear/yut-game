@@ -143,6 +143,7 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
             onClick={() => onTargetClick?.(t.key)}
             onKeyDown={onEnter(() => onTargetClick?.(t.key))}
           >
+            {/* 키보드로 고를 때만 보이는 고리 (App.css) */}
             <circle r={40} className="target-ring" />
             {/* 이 칸에 서게 될 모습 (반투명) */}
             {ghost && (

@@ -320,22 +320,28 @@ button {
   cursor: pointer;
 }
 
+/* 갈 칸 표시는 반투명한 말뿐. 노란 고리는 키보드로 고를 때만 보인다 (어느 칸에 있는지 알 수 있게) */
 .target-ring {
-  fill: rgba(245, 198, 107, 0.35);
+  fill: none;
+  stroke: none;
+}
+
+.target:focus-visible .target-ring {
   stroke: #f5c66b;
   stroke-width: 6;
   stroke-dasharray: 14 10;
 }
 
-.target:hover .target-ring,
-.target:focus-visible .target-ring {
-  fill: rgba(245, 198, 107, 0.6);
+/* 갈 칸에 미리 서 있는 반투명한 말 (누름은 칸이 받는다). 마우스를 올리면 조금 진해진다 */
+.ghost {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.15s;
 }
 
-/* 갈 칸에 미리 서 있는 반투명한 말 (누름은 칸이 받는다) */
-.ghost {
-  opacity: 0.45;
-  pointer-events: none;
+.target:hover .ghost,
+.target:focus-visible .ghost {
+  opacity: 0.85;
 }
 
 /* 쓸 결과 이름: 꽃무늬 칸 위에서도 읽히게 밝은 외곽선을 두른다 */
@@ -347,18 +353,6 @@ button {
   paint-order: stroke;
   stroke: #fff6df;
   stroke-width: 10px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .target-ring {
-    animation: target-pulse 1.4s ease-in-out infinite;
-  }
-}
-
-@keyframes target-pulse {
-  50% {
-    stroke-dashoffset: 24;
-  }
 }
 
 /* ---------- 공통 버튼 ---------- */
