@@ -1,5 +1,5 @@
 // 게임 화면의 자리 계산 (화면 크기 → 각 영역의 위치와 크기, px)
-// 배치: [설정 버튼] [정사각형 윷판] [완주 팻말 / 출발 대기 상자] [조작부] / 맨 아래 플레이어 바
+// 배치: [설정 버튼] [정사각형 윷판] [조작부 (출발 대기 말은 윷 던지기 버튼 위)] / 맨 아래 플레이어 바
 // 플레이어 바 높이를 먼저 빼고, 남은 자리에 윷판과 조작부를 맞춘다. 그래서 스크롤이 생기지 않는다.
 // 화면(React)도 브라우저도 모르는 순수한 계산이라 자동 검사로 확인한다.
 import { BOARD_W, BOARD_H, BOARD_TOP } from './boardLayout.js'
@@ -35,17 +35,9 @@ export function gameLayout({ width, height, safe = {} }) {
   const size = cornerPx(height)
   const settings = { left, top, width: size, height: size }
 
-  // 조작부 왼쪽 세로줄: 아래에 출발 대기 상자, 그 위에 완주 팻말(완주할 수 있을 때만 보인다)
-  const homeW = pick(72, 80, 146)
-  const homeH = pick(76, 84, 152)
-  const homeLeft = panel.left - GAP - homeW
-  const lift = phone ? 0 : Math.round(34 * k) // PC에서는 바닥에서 조금 띄운다
-  const home = { left: homeLeft, top: areaBottom - lift - homeH, width: homeW, height: homeH }
-  const finish = { left: homeLeft, top: home.top - GAP - homeH, width: homeW, height: homeH }
-
-  // 윷판: 설정 버튼 오른쪽부터 세로줄 왼쪽까지, 높이에 맞춘 정사각형. 남는 폭은 양쪽에 똑같이
+  // 윷판: 설정 버튼 오른쪽부터 조작부 왼쪽까지, 높이에 맞춘 정사각형. 남는 폭은 양쪽에 똑같이
   const roomLeft = settings.left + settings.width + GAP
-  const roomRight = homeLeft - GAP
+  const roomRight = panel.left - GAP
   const boardH = Math.max(0, Math.floor(Math.min(areaH, ((roomRight - roomLeft) * BOARD_H) / BOARD_W)))
   const boardW = Math.floor((boardH * BOARD_W) / BOARD_H)
   const board = {
@@ -55,14 +47,7 @@ export function gameLayout({ width, height, safe = {} }) {
     height: boardH,
   }
 
-  // 완주한 말이 나가는 곳: 완주 팻말 가운데 (윷판 그림 좌표)
-  const unit = BOARD_W / Math.max(1, boardW)
-  const exit = {
-    x: Math.round((finish.left + finish.width / 2 - board.left) * unit),
-    y: Math.round((finish.top + finish.height / 2 - board.top) * unit) - BOARD_TOP,
-  }
-
-  // 조작부 안: 둘레 여백 + 차례 + 남은 시간 막대 + (모인 결과) + 나무판 + 게이지 + 버튼 + 간격
+  // 조작부 안: 둘레 여백 + 차례 + 남은 시간 막대 + (모인 결과) + 나무판 + 출발 대기 + 게이지 + 버튼 + 간격
   // 휴대폰에서는 모인 결과를 나무판 위쪽에 겹쳐 보여 준다 (App.css)
   // 나무판은 조작부 너비의 80%까지만: 낙으로 나간 가락이 오른쪽에 놓일 자리를 남긴다
   const buttonHeight = phone ? 60 : Math.max(64, Math.round(82 * k))
@@ -70,9 +55,23 @@ export function gameLayout({ width, height, safe = {} }) {
   const head = phone ? (small ? 20 : 22) : 34 // 차례와 남은 시간 줄
   const timeBar = phone ? (small ? 6 : 8) : 10 // 남은 시간 막대
   const pool = phone ? 0 : 34 // 모인 결과 줄
-  const gaps = phone ? (small ? 16 : 20) : 28
-  const fixed = 18 + head + timeBar + pool + gaps
+  const dock = phone ? (small ? 34 : 40) : 48 // 출발 대기 줄
+  const gaps = phone ? (small ? 18 : 24) : 28
+  const fixed = 18 + head + timeBar + pool + dock + gaps
   const matSize = Math.max(0, Math.min(Math.floor(panelW * 0.8), panelH - fixed - GAUGE_H - buttonHeight))
 
-  return { bar, board, finish, home, settings, panel, exit, buttonHeight, matSize, unit: dot }
+  // 완주 팻말: 완주할 수 있는 말을 골랐을 때만 나무판 위에 겹쳐 보인다 (그때는 윷가락을 볼 일이 없다)
+  const matTop = panel.top + 10 + head + timeBar + pool + (phone ? (small ? 6 : 8) : 12)
+  const finishH = Math.max(44, Math.round(matSize * 0.8))
+  const finishW = Math.round((finishH * 72) / 76)
+  const finish = { left: panel.left + Math.round((panelW - finishW) / 2), top: matTop + Math.round((matSize - finishH) / 2), width: finishW, height: finishH }
+
+  // 완주한 말이 나가는 곳: 완주 팻말 가운데 (윷판 그림 좌표)
+  const unit = BOARD_W / Math.max(1, boardW)
+  const exit = {
+    x: Math.round((finish.left + finish.width / 2 - board.left) * unit),
+    y: Math.round((finish.top + finish.height / 2 - board.top) * unit) - BOARD_TOP,
+  }
+
+  return { bar, board, finish, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, unit: dot }
 }

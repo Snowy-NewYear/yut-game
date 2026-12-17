@@ -1,7 +1,8 @@
-// 오른쪽 조작부: 차례와 남은 시간(숫자 + 막대) → 쓸 수 있는 결과 → 나무판 → 게이지 막대 → 큰 버튼 자리
+// 오른쪽 조작부: 차례와 남은 시간(숫자 + 막대) → 쓸 수 있는 결과 → 나무판 → 출발 대기 말 → 게이지 막대 → 큰 버튼 자리
 // stage: 'throw'(던지기) | 'pick'(말 고르기) | 'target'(갈 곳 고르기) | 'wait'(기다림)
 // message: 규칙 안내(낙, 잡기 등). 바뀐 뒤 잠깐만 나무판 위에 보인다. messageKey가 바뀌면 같은 문구도 다시 보인다
 // sticksProps: YutSticks에 그대로 넘기는 값, matSize: 나무판 크기, buttonHeight: 버튼 높이 (px)
+// dock: 나무판 아래에 놓을 출발 대기 말 줄 (HomeDock)
 import { useEffect, useState } from 'react'
 import ThrowButton from './ThrowButton.jsx'
 import YutSticks from './YutSticks.jsx'
@@ -12,7 +13,7 @@ const MESSAGE_MS = 2000
 // 한 동작(던지기·말 고르기)에 주는 시간 (초). 서버의 turnMs(server/match.js)와 맞춘다. 남은 시간 막대의 꽉 찬 길이
 const TURN_SECONDS = 15
 
-export default function ThrowPanel({ title, seconds, auto, message, messageKey, pool, stage, sticksProps, matSize, buttonHeight, unit = 2, onThrow, waitingText }) {
+export default function ThrowPanel({ title, seconds, auto, message, messageKey, pool, stage, sticksProps, matSize, buttonHeight, unit = 2, onThrow, waitingText, dock }) {
   const [holding, setHolding] = useState(false) // 던지기 버튼을 누르고 있는지
   return (
     <>
@@ -51,6 +52,8 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
           {message && <Flash key={`${messageKey}-${message}`} text={message} />}
         </div>
       </div>
+
+      {dock && <div className="panel-dock">{dock}</div>}
 
       {/* 게이지 막대: 누르는 동안 늘었다 줄었다 한다 (연출일 뿐 결과와 상관없다).
           던질 수 없을 때는 숨기지만, 다른 것이 움직이지 않게 자리는 남긴다 */}
