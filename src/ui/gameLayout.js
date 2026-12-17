@@ -2,7 +2,7 @@
 // 배치: [설정 버튼] [정사각형 윷판] [조작부 (출발 대기 말은 윷 던지기 버튼 위)] / 맨 아래 플레이어 바
 // 플레이어 바 높이를 먼저 빼고, 남은 자리에 윷판과 조작부를 맞춘다. 그래서 스크롤이 생기지 않는다.
 // 화면(React)도 브라우저도 모르는 순수한 계산이라 자동 검사로 확인한다.
-import { BOARD_W, BOARD_H, BOARD_TOP } from './boardLayout.js'
+import { BOARD_W, BOARD_H } from './boardLayout.js'
 import { cornerPx } from './lobbyLayout.js'
 
 const GAP = 6 // 영역 사이와 화면 가장자리 여백
@@ -70,7 +70,7 @@ export function gameLayout({ width, height, safe = {} }) {
   const unit = BOARD_W / Math.max(1, boardW)
   const exit = {
     x: Math.round((finish.left + finish.width / 2 - board.left) * unit),
-    y: Math.round((finish.top + finish.height / 2 - board.top) * unit) - BOARD_TOP,
+    y: Math.round((finish.top + finish.height / 2 - board.top) * unit),
   }
 
   return { bar, board, finish, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, unit: dot }

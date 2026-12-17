@@ -1,13 +1,11 @@
 // 윷판 칸 번호 → 화면 좌표 (그리기 전용. 규칙과는 상관없다)
-// 위에서 내려다본 평평한 네모 판이다. 판 그림(pixelArt.js의 boardPixels)은 700×720:
-// 나무 테두리 안의 칸 자리는 50~650, 아래 20은 판의 두께(앞면)다.
-// 맨 윗줄 칸에 선 캐릭터의 머리가 잘리지 않게, 화면에는 그림 위로 BOARD_TOP만큼 빈 자리를 더 둔다
+// 위에서 내려다본 평평한 네모 판이다. 판 그림(pixelArt.js의 boardPixels)은 700×725:
+// 나무 테두리 안의 칸 자리는 50~650, 아래 25는 판의 두께(앞면)와 바닥 그림자다.
+// 맨 윗줄 칸에 선 캐릭터의 머리는 그림 위로 살짝 삐져나와도 보이게 한다 (App.css의 .board overflow)
 // 0번(출발점)이 오른쪽 아래, 5번이 오른쪽 위, 10번이 왼쪽 위, 15번이 왼쪽 아래.
 
 export const BOARD_W = 700
-export const ART_H = 720 // 판 그림 높이
-export const BOARD_TOP = 30 // 그림 위 빈 자리
-export const BOARD_H = ART_H + BOARD_TOP // 화면에 그리는 전체 높이 (윷판 좌표)
+export const BOARD_H = 725 // 판 그림 높이 = 화면에 그리는 전체 높이 (윷판 좌표)
 
 export const POINTS = {
   0: { x: 650, y: 650 },
@@ -28,6 +26,6 @@ export const POINTS = {
   25: { x: 150, y: 150 }, 26: { x: 250, y: 250 }, 27: { x: 450, y: 450 }, 28: { x: 550, y: 550 },
 }
 
-// 모서리 칸(출발점 포함)은 초록, 중앙 칸은 빨강으로 크게 그린다
+// 모서리 칸(출발점 포함)은 단청 녹색, 중앙 칸은 단청 적색으로 크게 그린다
 export const CORNER_POINTS = [0, 5, 10, 15]
 export const CENTER_POINT = 22

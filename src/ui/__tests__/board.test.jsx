@@ -13,7 +13,7 @@ const count = (html, re) => (html.match(re) ?? []).length
 
 test('윷판은 위에서 내려다본 평평한 픽셀 나무 판이다', () => {
   const html = draw({ state: createGame(['가', '나']) })
-  expect(html).toContain('viewBox="0 -30 700 750"')
+  expect(html).toContain('viewBox="0 0 700 725"')
   expect(html).toContain('class="px-b-wood"')
   expect(html).not.toContain('game/board.png')
   expect(html).not.toContain('>출발점<')

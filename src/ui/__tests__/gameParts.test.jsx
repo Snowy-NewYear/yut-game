@@ -123,7 +123,7 @@ test('완주 팻말을 누르면 그 이동의 key를 알려 준다', () => {
 test('완주한 말은 윷판 밖, 완주 팻말 쪽으로 나간다', () => {
   const { exit, finish, board } = gameLayout({ width: 1600, height: 900 })
   expect(exit.x).toBeGreaterThan(700)
-  expect(Math.abs(board.top + ((exit.y + 30) * board.height) / 750 - (finish.top + finish.height / 2))).toBeLessThan(2)
+  expect(Math.abs(board.top + (exit.y * board.height) / 725 - (finish.top + finish.height / 2))).toBeLessThan(2)
 })
 
 test('플레이어 바와 출발 대기도 받침대 위 캐릭터로 보여 준다', () => {

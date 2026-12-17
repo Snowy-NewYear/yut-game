@@ -1,6 +1,6 @@
 // 윷판과 말을 그리는 화면 부품 (SVG 그림)
 // 규칙 판단은 하지 않는다. 어떤 말을 누를 수 있고 어디로 갈 수 있는지는 GameScreen이 알려 준다.
-import { POINTS, BOARD_W, BOARD_H, BOARD_TOP } from './boardLayout.js'
+import { POINTS, BOARD_W, BOARD_H } from './boardLayout.js'
 import { boardPixels, BOARD_UNIT } from './pixelArt.js'
 import { getGroupAt } from '../rules/game.js'
 import { auraOf } from './aura.js'
@@ -51,7 +51,7 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
   return (
     // role="group": 화면 읽기 프로그램이 윷판을 "그림 한 장"이 아니라 "누를 수 있는 것들이 든 묶음"으로 읽게 한다.
     // (role="img"이면 안쪽의 말, 갈 곳 버튼을 읽지 못한다)
-    <svg className="board" viewBox={`0 ${-BOARD_TOP} ${BOARD_W} ${BOARD_H}`} role="group" aria-label="윷판">
+    <svg className="board" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} role="group" aria-label="윷판">
       {/* 판: 위에서 내려다본 평평한 나무 윷판 (픽셀 그림, pixelArt.js) */}
       {BOARD_LAYER}
 

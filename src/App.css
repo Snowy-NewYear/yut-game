@@ -51,25 +51,39 @@ button {
   shape-rendering: crispEdges;
 }
 
-.px-b-outline { fill: #260602; }
-.px-b-side { fill: #542627; }
-.px-b-wood { fill: #de7246; }
-.px-b-wood-light { fill: #f08c5a; }
-.px-b-wood-dark { fill: #60281a; }
-.px-b-paper { fill: #fed6b4; }
-.px-b-paper-light { fill: #fedebe; }
-.px-b-snow { fill: #fffae6; }
-.px-b-line { fill: #542627; }
-.px-b-cell-outline { fill: #421608; }
-.px-b-cell { fill: #ffeece; }
-.px-b-cell-dark { fill: #ec9880; }
+.px-b-shadow { fill: rgba(14, 6, 30, 0.38); }
+.px-b-outline { fill: #241009; }
+.px-b-side { fill: #4f2618; }
+.px-b-side-light { fill: #6a3423; }
+.px-b-wood { fill: #81452f; }
+.px-b-wood-light { fill: #9c5a3e; }
+.px-b-wood-dark { fill: #6b3624; }
+.px-b-wood-deep { fill: #4f2618; }
+.px-b-brass { fill: #c9973f; }
+.px-b-brass-light { fill: #f1cf7c; }
+.px-b-brass-dark { fill: #7a5320; }
+.px-b-rivet { fill: #fff1c2; }
+.px-b-paper { fill: #f3d6a7; }
+.px-b-paper-light { fill: #f8e2bc; }
+.px-b-paper-dark { fill: #e9c995; }
+.px-b-paper-shade { fill: #dcb983; }
+.px-b-snow { fill: #fffaf0; }
+.px-b-snow-shade { fill: #dfe6f2; }
+.px-b-line { fill: #6b3a26; }
+.px-b-arrow { fill: #b94d40; }
+.px-b-arrow-dark { fill: #85332a; }
+.px-b-cell-outline { fill: #3a1c10; }
+.px-b-cell { fill: #fff3dc; }
+.px-b-cell-dark { fill: #e6cda2; }
 .px-b-cell-light { fill: #ffffff; }
-.px-b-cell-green { fill: #4c9c44; }
-.px-b-cell-green-dark { fill: #2f6e2b; }
-.px-b-cell-green-light { fill: #8fd07f; }
-.px-b-cell-red { fill: #ce342c; }
-.px-b-cell-red-dark { fill: #8e1f1a; }
-.px-b-cell-red-light { fill: #f58a6e; }
+.px-b-cell-green { fill: #47765b; }
+.px-b-cell-green-dark { fill: #30553f; }
+.px-b-cell-green-light { fill: #8fbf9f; }
+.px-b-cell-green-ring { fill: #6f9e80; }
+.px-b-cell-red { fill: #b94d40; }
+.px-b-cell-red-dark { fill: #85332a; }
+.px-b-cell-red-light { fill: #ec9a86; }
+.px-b-cell-red-ring { fill: #d9776a; }
 
 .pixel-image-svg {
   image-rendering: pixelated;
