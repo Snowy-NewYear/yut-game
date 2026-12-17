@@ -44,8 +44,9 @@ const onEnter = (fn) => (e) => {
 // - moving: 한 칸씩 움직이는 중인 말 { owner, count(업힌 개수), at(지금 칸 또는 'exit') } (없으면 null)
 // - hitRadius: 손가락으로 누르기 쉽게 만든 투명한 누르는 영역의 반지름 (윷판 좌표 단위)
 // - exit: 완주한 말이 나가는 곳 { x, y } (완주 팻말 자리, gameLayout.js)
+// - effect: 잡기·업기·완주 직후의 짧은 연출 (effects.js의 moveEffect, 없으면 null)
 // - onPieceClick(pieceId), onTargetClick(key)
-export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 800, y: 560 }, onPieceClick, onTargetClick }) {
+export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 800, y: 560 }, effect = null, onPieceClick, onTargetClick }) {
   const waitingHere = getGroupAt(state, 0).some((p) => p.status === 'waiting')
   // 고른 말: 갈 수 있는 칸마다 이 말이 반투명하게 미리 서 있는다 (업힌 말이면 같은 개수로)
   const picked = state.pieces.find((p) => p.id === selectedPieceId)
@@ -102,7 +103,14 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
             onClick={() => clickable && onPieceClick?.(leader.id)}
             onKeyDown={clickable ? onEnter(() => onPieceClick?.(leader.id)) : undefined}
           >
-            <BoardPiece player={owner} count={group.length} />
+            {effect?.kind === 'stack' && effect.at === pos ? (
+              // 업은 칸: 한 번 폴짝 뛰며 합쳐진다
+              <g key={effect.seq} className="fx-jump">
+                <BoardPiece player={owner} count={group.length} />
+              </g>
+            ) : (
+              <BoardPiece player={owner} count={group.length} />
+            )}
             {/* 누르는 영역은 캐릭터 몸통에. 바로 뒤 칸의 말 몸통은 덮지 않을 만큼만 (그림 자체는 누름을 받지 않는다) */}
             {clickable && <ellipse rx={hitRadius} ry={BODY_RY} cy={BODY_CY} className="hit" />}
           </g>
@@ -115,7 +123,10 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
       )}
 
       {/* 움직이는 중인 말: 자리가 바뀌면 다음 칸으로 미끄러진다 (App.css) */}
-      {moving && <MovingPiece p={moving.at === 'exit' ? exit : POINTS[moving.at]} count={moving.count} player={state.players[moving.owner]} />}
+      {moving && <MovingPiece p={moving.at === 'exit' ? exit : POINTS[moving.at]} at={moving.at} count={moving.count} player={state.players[moving.owner]} />}
+
+      {/* 잡기·업기·완주 연출 */}
+      {effect && <Effect effect={effect} state={state} exit={exit} />}
 
       {/* 갈 수 있는 곳 (말 위에 그려서, 상대 말을 잡는 자리도 보이게 한다) */}
       {targets.filter((t) => !t.finishes).map((t) => {
@@ -155,10 +166,13 @@ function Hit({ radius }) {
 }
 
 // 한 칸씩 움직이는 말: 자리와 크기가 함께 부드럽게 바뀐다 (App.css)
-function MovingPiece({ p, count, player }) {
+// 칸에 닿을 때마다 안쪽 그림이 한 번 폴짝 뛴다 (at이 바뀌면 새로 그려져 뛰는 움직임이 다시 시작된다)
+function MovingPiece({ p, at, count, player }) {
   return (
     <g className="moving-piece" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-      <BoardPiece player={player} count={count} />
+      <g key={String(at)} className="hop">
+        <BoardPiece player={player} count={count} />
+      </g>
     </g>
   )
 }
@@ -179,6 +193,55 @@ function BoardPiece({ player, count }) {
           <text x="34" y="-45">{count}</text>
         </g>
       )}
+    </g>
+  )
+}
+
+// 둘레로 흩어지는 조각들의 방향 (윷판 좌표 px). 늘 같은 모양으로 흩어지게 정해 둔다
+const BURST = Array.from({ length: 10 }, (_, k) => {
+  const angle = (Math.PI * 2 * k) / 10 + 0.3
+  const dist = k % 2 ? 62 : 84
+  return { dx: Math.round(Math.cos(angle) * dist), dy: Math.round(Math.sin(angle) * dist) - 20 }
+})
+// 완주 꽃가루 색 (단청 색)
+const CONFETTI = ['#47765b', '#b94d40', '#f5c66b', '#fff1d6', '#3d6fb3']
+
+// 잡기: 눈가루가 터지고 잡힌 말이 튕겨 날아간다 / 업기: 개수 배지가 커졌다 돌아온다 / 완주: 단청 색 꽃가루
+function Effect({ effect, state, exit }) {
+  const p = effect.at === 'exit' ? exit : POINTS[effect.at]
+  return (
+    <g key={effect.seq} className="fx" transform={placeAt(p)} aria-hidden="true">
+      {effect.kind === 'catch' && (
+        <>
+          {effect.victims.map((owner, i) => (
+            <g key={owner} className="fx-fly" style={{ '--fly-x': `${i % 2 ? -150 : 150}px` }}>
+              <BoardPiece player={state.players[owner]} count={1} />
+            </g>
+          ))}
+          {BURST.map((b, k) => (
+            <rect key={k} className="fx-snow" x={-8} y={-28} width={16} height={16} style={{ '--dx': `${b.dx}px`, '--dy': `${b.dy}px` }} />
+          ))}
+        </>
+      )}
+      {effect.kind === 'stack' && (
+        // 맨 윗줄에서는 판 밖으로 나가지 않게 말 아래에
+        <text y={p.y < 150 ? 74 : -96} className="fx-badge">
+          {`×${effect.count}`}
+        </text>
+      )}
+      {effect.kind === 'finish' &&
+        BURST.concat(BURST.map((b) => ({ dx: Math.round(b.dx * 1.5), dy: Math.round(b.dy * 1.5) }))).map((b, k) => (
+          <rect
+            key={k}
+            className="fx-confetti"
+            x={-9}
+            y={-9}
+            width={k % 3 ? 16 : 22}
+            height={k % 3 ? 16 : 10}
+            fill={CONFETTI[k % CONFETTI.length]}
+            style={{ '--dx': `${b.dx}px`, '--dy': `${b.dy}px` }}
+          />
+        ))}
     </g>
   )
 }

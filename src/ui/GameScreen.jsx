@@ -22,6 +22,7 @@ import ConfirmDialog from './ConfirmDialog.jsx'
 import SettingsButton from './SettingsButton.jsx'
 import SettingsDialog from './SettingsDialog.jsx'
 import { useCountdown } from './useCountdown.js'
+import { moveEffect } from './effects.js'
 
 // 윷가락이 날아가서 멈추기까지의 시간 (밀리초). 서버의 rollMs와 맞춘다.
 const ROLL_MS = 1400
@@ -34,6 +35,8 @@ const STEP_SOUND_DELAY = 0.19
 // 그때는 전체 굴림 시간을 WOBBLE_MS만큼 늘린다 (화면 연출일 뿐, 결과는 서버가 이미 정했다)
 const WOBBLE_CHANCE = 0.25
 const WOBBLE_MS = 500
+// 잡기·업기·완주 연출을 보여 주는 시간 (밀리초). App.css의 fx- 움직임 길이와 맞춘다
+const EFFECT_MS = 1100
 
 // props
 // - view: 서버가 보낸 게임 모습 { state, seats, auto, turnMsLeft, throwSeq }
@@ -55,6 +58,8 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
   const busyRef = useRef(false)
   const shownRef = useRef(view)
   const timerRef = useRef(null)
+  const [effect, setEffect] = useState(null) // 지금 보여 주는 짧은 연출 (effects.js의 moveEffect)
+  const effectTimerRef = useRef(null)
 
   useEffect(() => {
     const show = (next) => {
@@ -67,6 +72,13 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
     }
     const later = (fn, ms) => {
       timerRef.current = setTimeout(fn, ms)
+    }
+    // 짧은 연출: 잠깐 보여 주고 지운다 (다음 동작을 막지 않는다)
+    const showEffect = (fx) => {
+      if (!fx) return
+      clearTimeout(effectTimerRef.current)
+      setEffect(fx)
+      effectTimerRef.current = setTimeout(() => setEffect(null), EFFECT_MS)
     }
     const finishWith = (next) => {
       busyRef.current = false
@@ -82,7 +94,12 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
       const step = (i) => {
         setMoving({ ids: move.pieceIds, owner: move.owner, count: move.pieceIds.length, at: frames[i] })
         if (i > 0) sound.step(STEP_SOUND_DELAY)
-        if (i === frames.length - 1) later(() => finishWith(next), MOVE_END_MS)
+        if (i === frames.length - 1) {
+          later(() => {
+            finishWith(next)
+            showEffect(moveEffect(move, next.state)) // 잡기·업기·완주면 짧은 연출
+          }, MOVE_END_MS)
+        }
         else later(() => step(i + 1), i === 0 ? FIRST_STEP_MS : STEP_MS)
       }
       busyRef.current = true
@@ -111,7 +128,13 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
   }, [view])
 
   // 화면을 떠나면 굴림, 이동 예약을 지운다
-  useEffect(() => () => clearTimeout(timerRef.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current)
+      clearTimeout(effectTimerRef.current)
+    },
+    [],
+  )
 
   const { state, seats } = shown
   const player = state.players[state.current]
@@ -176,7 +199,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
 
   return (
     <div className="game" onClickCapture={cancelOnTap}>
-      <div className={moving ? 'game-board moving' : 'game-board'} style={layout.board}>
+      <div className={moving || effect?.kind === 'finish' ? 'game-board moving' : 'game-board'} style={layout.board}>
         <Board
           state={drawn}
           moving={moving}
@@ -187,6 +210,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
           exit={layout.exit}
           onPieceClick={setPickedPiece}
           onTargetClick={chooseTarget}
+          effect={effect}
         />
         <TurnToast current={state.current} phase={state.phase} auto={shown.auto} mySeat={mySeat} />
       </div>

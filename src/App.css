@@ -190,6 +190,131 @@ button {
   }
 }
 
+/* ---------- 말 연출 (Board.jsx) ---------- */
+/* 연출 그림은 누름을 받지 않는다. 움직임을 줄인 설정에서는 보여 주지 않는다 */
+.fx {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 한 칸 갈 때마다 폴짝 */
+  .hop {
+    animation: fx-hop 0.24s ease-out;
+  }
+
+  /* 업기: 합쳐지는 칸의 말이 한 번 뛴다 */
+  .fx-jump {
+    animation: fx-hop 0.4s ease-out;
+  }
+
+  /* 잡기: 눈가루가 사방으로 터진다 */
+  .fx-snow {
+    transform-box: fill-box;
+    transform-origin: center;
+    fill: #fffaf0;
+    stroke: #7d8fbf;
+    stroke-width: 3;
+    animation: fx-burst 0.7s ease-out forwards;
+  }
+
+  /* 잡기: 잡힌 말이 빙글 돌며 날아가 사라진다 */
+  .fx-fly {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fx-fly 0.8s ease-in forwards;
+  }
+
+  /* 업기: 개수 배지가 커졌다 돌아온다 */
+  .fx-badge {
+    animation: fx-badge 1.1s ease-out forwards;
+  }
+
+  /* 완주: 단청 색 꽃가루 */
+  .fx-confetti {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fx-burst 1s ease-out forwards;
+  }
+}
+
+.fx-badge {
+  fill: #f5c66b;
+  font-size: 46px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #2a1a40;
+  stroke-width: 10px;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes fx-hop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-22px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fx-burst {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes fx-fly {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(calc(var(--fly-x) * 0.3), -90px) rotate(160deg);
+  }
+  100% {
+    transform: translate(var(--fly-x), 40px) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fx-badge {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* 갈 수 있는 곳 */
 .target {
   cursor: pointer;
@@ -1214,6 +1339,38 @@ button {
 
 .time-left.urgent {
   color: #ff6b55;
+}
+
+/* 5초 이하: 숫자와 막대가 두근두근 */
+@media (prefers-reduced-motion: no-preference) {
+  .time-left.urgent {
+    display: inline-block;
+    animation: time-pulse 1s ease-in-out infinite;
+  }
+
+  .time-fill.urgent {
+    animation: time-blink 1s ease-in-out infinite;
+  }
+}
+
+@keyframes time-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes time-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
 }
 
 /* ---------- 윷 던지기 연습 화면 (?yut-test) ---------- */
