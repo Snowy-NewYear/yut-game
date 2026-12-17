@@ -144,3 +144,10 @@ test('말을 고르면 갈 칸마다 그 말이 반투명하게 미리 서 있�
   expect(count(draw({ state: s, targets, selectedPieceId: 0 }), /class="ghost"/g)).toBe(2)
   expect(draw({ state: s, targets })).not.toContain('class="ghost"')
 })
+
+test('갈 칸 위에는 결과 이름(도·개·걸…)을 적지 않는다 (화면 읽기용 이름에는 있다)', () => {
+  const targets = [{ key: '0', to: 3, finishes: false, stacks: false, resultLabel: '걸', label: '걸: 3번 칸으로 이동' }]
+  const html = draw({ state: createGame(['가', '나']), targets, selectedPieceId: 0 })
+  expect(html).not.toMatch(/<text[^>]*>걸<\/text>/)
+  expect(html).toContain('aria-label="걸: 3번 칸으로 이동"')
+})

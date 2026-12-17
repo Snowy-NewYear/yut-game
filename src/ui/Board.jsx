@@ -39,7 +39,8 @@ const onEnter = (fn) => (e) => {
 // - state: 게임 상태
 // - clickablePieceIds: 지금 누를 수 있는 말(묶음 대표) id 목록
 // - selectedPieceId: 지금 고른 말 id (없으면 null)
-// - targets: 고른 말이 갈 수 있는 곳 [{ key, to, finishes, stacks, resultLabel, label }]  (resultLabel: 그 자리로 갈 때 쓰는 결과 이름)
+// - targets: 고른 말이 갈 수 있는 곳 [{ key, to, finishes, stacks, resultLabel, label }]
+//   칸 위에는 결과 이름을 적지 않는다 (반투명한 말이 미리 서 있으므로). 결과 이름은 label(화면 읽기용)에만 들어간다
 //   finishes(완주)는 판 밖의 완주 자리(FinishSpot.jsx)에 그리므로 여기서는 그리지 않는다
 // - moving: 한 칸씩 움직이는 중인 말 { owner, count(업힌 개수), at(지금 칸 또는 'exit') } (없으면 null)
 // - hitRadius: 손가락으로 누르기 쉽게 만든 투명한 누르는 영역의 반지름 (윷판 좌표 단위)
@@ -149,8 +150,6 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
                 <BoardPiece player={ghost.player} count={ghost.count} />
               </g>
             )}
-            {/* 쓸 결과 이름 (예: "걸") */}
-            {t.resultLabel && <text y={13} className="target-text">{t.resultLabel}</text>}
             {t.stacks && <text y={p.y < 100 ? 60 : -38} className="target-text stack-text">업기</text>}
             <Hit radius={hitRadius} />
           </g>
