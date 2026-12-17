@@ -89,11 +89,13 @@ export function createSupabaseStore({ url, serviceKey }) {
     },
     async addResults(matchId, rows) {
       if (rows.length === 0) return
+      // game 칸은 적지 않아도 'yut'가 들어간다 (supabase/ranking.sql의 기본값)
       check(await db.from('game_results').insert(rows.map((r) => ({ user_id: r.userId, won: r.won, match_id: matchId }))))
     },
     async getRecords(userIds) {
       if (userIds.length === 0) return {}
-      const rows = check(await db.from('game_results').select('user_id, won').in('user_id', userIds))
+      // 윷놀이 기록만 센다 (같은 표에 썰매 기록도 쌓이므로)
+      const rows = check(await db.from('game_results').select('user_id, won').eq('game', 'yut').in('user_id', userIds))
       return countRecords(
         userIds,
         rows.map((r) => ({ userId: r.user_id, won: r.won })),
