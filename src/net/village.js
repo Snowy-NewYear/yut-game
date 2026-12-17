@@ -4,6 +4,7 @@
 // 신호 모양은 맵과 정한 약속을 따른다: { sv: 1, type: ... }
 //   - { sv: 1, type: 'exit' }: 게임을 닫고 마을로 돌아가기
 //   - { sv: 1, type: 'orient', value: 'landscape' | 'portrait' }: 화면을 가로/세로로 잠가 달라
+//   - { sv: 1, type: 'bgm' }: 윷놀이는 자기 배경음이 있으니 마을 음악은 쉬어 달라 (게임 창이 닫히면 맵이 다시 튼다)
 
 // 맵 안(iframe)에서 열렸는지. 주소로 바로 열었으면 부모 창이 자기 자신이다
 export function isInVillage(win = window) {
@@ -26,3 +27,6 @@ export const exitToVillage = (win = window) => sendToVillage({ type: 'exit' }, w
 
 // 맵에게 화면 방향을 부탁한다 ('landscape' 가로, 'portrait' 세로)
 export const askOrientation = (value, win = window) => sendToVillage({ type: 'orient', value }, win)
+
+// 마을 음악 잠시 끄기: 윷놀이 배경음과 겹치지 않게 맵에게 부탁한다
+export const pauseVillageMusic = (win = window) => sendToVillage({ type: 'bgm' }, win)

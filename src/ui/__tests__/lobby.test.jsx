@@ -77,7 +77,8 @@ test.each(VIEWS)('%i×%i: 가운데 내용은 폭 993 안에 모이고, 구석 �
   }
   expect(lobby.name.left).toBe(f.L)
   expect(right(lobby.settings)).toBe(f.R)
-  expect(room.code.left).toBe(f.L)
+  expect(room.leave.left).toBe(f.L)
+  expect(room.code.left).toBeGreaterThan(right(room.leave))
   expect(right(room.settings)).toBe(f.R)
   expect(bottom(room.panel)).toBe(f.B)
 })
@@ -148,14 +149,15 @@ test('빠른 대전만 주황색 판(눈이 쌓인 모양)이다', () => {
   expect(html).toMatch(/aria-label="빠른 대전" class="lobby-button main"/)
 })
 
-test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면 38px, 로그인은 그 왼쪽', (width, height, safe) => {
+test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면 38px(PC는 화면 높이의 7%, 54~76px), 로그인은 그 왼쪽', (width, height, safe) => {
   const f = fitScreen({ width, height, safe })
   const { settings, login } = lobbyLayout(f)
   expect(right(settings)).toBe(f.R)
   expect(settings.top).toBe(f.T)
   expect(settings.width).toBe(settings.height)
-  expect(settings.height * f.scale).toBeGreaterThanOrEqual(38)
-  expect(settings.height * f.scale).toBeLessThan(39.5)
+  const px = f.phone ? 38 : Math.min(76, Math.max(54, Math.round(height * 0.07)))
+  expect(settings.height * f.scale).toBeGreaterThanOrEqual(px)
+  expect(settings.height * f.scale).toBeLessThan(px + 1.5)
   expect(right(login)).toBeLessThan(settings.left)
 })
 
@@ -237,9 +239,9 @@ test('대기실: 공개/비공개, 초대코드, 들어오는 방법, 승률', (
 })
 
 test('대기실: 방장만 컴퓨터를 넣고 빼고 시작한다', () => {
-  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['초대코드 복사', '설정', '캐릭터 바꾸기', '컴퓨터1 빼기', '컴퓨터 추가', '시작'])
+  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['로비로 나가기', '초대코드 복사', '설정', '캐릭터 바꾸기', '컴퓨터1 빼기', '컴퓨터 추가', '시작'])
   const guest = draw(<RoomScreen view={view({ bots: 1, myIndex: 1 })} />)
-  expect(labels(guest)).toEqual(['초대코드 복사', '설정', '캐릭터 바꾸기'])
+  expect(labels(guest)).toEqual(['로비로 나가기', '초대코드 복사', '설정', '캐릭터 바꾸기'])
   expect(guest).toContain('방장이 시작하기를')
 })
 

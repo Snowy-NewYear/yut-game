@@ -7,13 +7,14 @@ import Stage from './ui/Stage.jsx'
 import { installFullscreen } from './ui/fullscreen.js'
 import { installSoundUnlock, sound } from './ui/sound.js'
 import { applySettings, loadSettings } from './ui/settings.js'
-import { isInVillage, askOrientation } from './net/village.js'
+import { isInVillage, askOrientation, pauseVillageMusic } from './net/village.js'
 import './fonts/fonts.css'
 import './App.css'
 
 if (isInVillage()) {
   // 맵(눈꽃마을) 안의 창은 전체화면·화면 방향을 스스로 못 바꾼다. 맵에게 가로로 바꿔 달라고 부탁한다
   askOrientation('landscape')
+  pauseVillageMusic() // 윷놀이 배경음이 따로 있으니 마을 음악은 쉬게 한다
 } else {
   installFullscreen() // 휴대폰에서 처음 누를 때 전체화면으로
 }

@@ -24,7 +24,10 @@ export function fitScreen({ width, height, safe = {} }) {
   // 넓은 화면에서도 가운데 내용이 양옆 끝으로 퍼지지 않게 가운데에 모은다
   const CL = Math.max(L, Math.floor((W - CENTER.w) / 2) + 14)
   const CR = Math.min(R, Math.ceil((W + CENTER.w) / 2) - 14)
-  return { scale, W, H, L, T: edge('top'), R, B: Math.floor(H - edge('bottom')), CL, CR, CH: CENTER.h }
+  // phone: 휴대폰 가로처럼 실제 화면 높이가 낮은 화면 (휴대폰은 시안대로 작게, PC는 예전처럼 크게 그린다)
+  const phone = height < 500
+  // corner: 구석 버튼(설정 등)의 실제 화면 크기 px. 휴대폰은 다른 마을 게임과 같은 38, PC는 화면 높이에 맞춰 크게
+  return { scale, W, H, L, T: edge('top'), R, B: Math.floor(H - edge('bottom')), CL, CR, CH: CENTER.h, phone, corner: cornerPx(height) }
 }
 
 // 왼쪽 위 구석 버튼(로비의 마을로)의 폭
@@ -34,8 +37,10 @@ const CORNER = 38
 
 // 실제 화면에서 TAP(44px) 이상이 되는 높이 (그릴 크기 기준)
 const tapSize = (scale) => Math.max(44, Math.ceil(TAP / scale))
-// 실제 화면에서 38px가 되는 크기 (그릴 크기 기준)
-const cornerSize = (scale) => Math.ceil(CORNER / scale)
+// 구석 버튼의 실제 화면 크기 (px): 휴대폰 38, PC는 화면 높이의 7% (54~76)
+export const cornerPx = (height) => (height < 500 ? CORNER : Math.min(76, Math.max(54, Math.round(height * 0.07))))
+// 그 크기를 그릴 크기로 바꾼 값
+const cornerSize = (scale, px = CORNER) => Math.ceil(px / scale)
 
 const box = (left, top, width, height) => ({ left: Math.floor(left), top: Math.floor(top), width: Math.floor(width), height: Math.floor(height) })
 
@@ -54,21 +59,27 @@ const GROUP = {
 }
 // 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
 const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
-export function lobbyLayout({ scale, L, T, R, B, CL, CR }, { village = false } = {}) {
-  const corner = cornerSize(scale)
-  const top = T + tapSize(scale) // 맨 윗줄 아래부터 가운데 덩어리
+export function lobbyLayout(fit, { village = false } = {}) {
+  const { scale, L, T, R, B, CL, CR, phone = true, corner: px } = fit
+  const corner = cornerSize(scale, px)
+  const top = T + Math.max(tapSize(scale), corner) // 맨 윗줄 아래부터 가운데 덩어리
+  const nameX = village ? L + LEAVE_W + GAP : L
+  // 맨 윗줄: (마을로) · 이름표 · … · 로그인 · 설정
+  const corners = {
+    ...(village && { village: box(L, T, LEAVE_W, corner) }),
+    name: box(nameX, T, 160, corner),
+    login: box(R - corner - GAP - 268, T, 268, corner),
+    settings: box(R - corner, T, corner, corner),
+  }
+  if (!phone) return { ...corners, ...pcLobby(fit, top) }
   const midY = (top + B) / 2
   const span = GROUP.left + BUTTONS.dx + BUTTONS.w
   const gx = (CL + CR) / 2 - span / 2 + GROUP.left
   const gy = midY - GROUP.height / 2
   const at = ([x, y, w, h]) => box(gx + x, gy + y, w, h)
   const stackH = BUTTONS.h * 3 + BUTTONS.gap * 2
-  const nameX = village ? L + LEAVE_W + GAP : L
   return {
-    ...(village && { village: box(L, T, LEAVE_W, corner) }),
-    name: box(nameX, T, 160, corner),
-    login: box(R - corner - GAP - 268, T, 268, corner),
-    settings: box(R - corner, T, corner, corner),
+    ...corners,
     logo: at(GROUP.logo),
     lanterns: GROUP.lanterns.map(at),
     tray: at(GROUP.tray),
@@ -77,24 +88,70 @@ export function lobbyLayout({ scale, L, T, R, B, CL, CR }, { village = false } =
   }
 }
 
+// PC(큰 화면) 로비 가운데: 예전 로비 배치 그대로 (왼쪽에 큰 현판·등불·윷가락·캐릭터, 오른쪽에 버튼 세 개)
+const BUTTON_GAP = 28 // 버튼 사이: 위에 쌓인 눈과 아래 그림자가 닿지 않게
+const LANTERN = { w: 50, h: 80, gap: 12 } // 현판 옆 등불 (등불과 현판 사이 gap)
+function pcLobby({ B, CL, CR, CH }, top) {
+  // 가운데 덩어리: 너무 길어지지 않게 높이를 정하고 위아래 가운데에 둔다
+  const area = Math.min(B - top, CH - 70)
+  const y = top + Math.floor((B - top - area) / 2)
+  const bw = Math.min(330, (CR - CL) * 0.4)
+  const bh = Math.min(80, (area - 8 - BUTTON_GAP * 2) / 3)
+  const bx = CR - Math.floor(bw)
+  const leftW = bx - CL - 24
+  const leftMid = CL + leftW / 2
+  const logoW = Math.min(400, leftW - 2 * (LANTERN.w + LANTERN.gap))
+  const logoH = Math.min(150, area * 0.38)
+  const logoX = leftMid - logoW / 2
+  const lanternH = Math.min(LANTERN.h, Math.round(logoH * 0.55))
+  const lanternW = Math.round((lanternH * LANTERN.w) / LANTERN.h)
+  const lanternY = y + Math.round(logoH * 0.3)
+  const tray = Math.floor(Math.min(220, area - logoH - 12, leftW / 1.92))
+  const trayX = leftMid - tray / 2
+  const trayY = y + logoH + 10
+  const standW = Math.round(tray * 0.42)
+  const standH = Math.round(tray * 0.46)
+  const standGap = Math.round(tray * 0.04)
+  const stand = (side, row) =>
+    box(side ? trayX + tray + standGap : trayX - standGap - standW, trayY + Math.round(tray * (row ? 0.52 : 0.06)), standW, standH)
+  return {
+    logo: box(logoX, y, logoW, logoH),
+    lanterns: [box(logoX - LANTERN.gap - lanternW, lanternY, lanternW, lanternH), box(logoX + logoW + LANTERN.gap + 1, lanternY, lanternW, lanternH)],
+    tray: box(trayX, trayY, tray, tray),
+    stands: [stand(0, 0), stand(0, 1), stand(1, 0), stand(1, 1)],
+    buttons: [0, 1, 2].map((i) => box(bx, y + 8 + i * (Math.floor(bh) + BUTTON_GAP), bw, bh)),
+  }
+}
+
 // 대기실: 화면을 세 칸으로 나눈다 (보내 주신 대기실 시안)
-// 위: 왼쪽 위 구석에 초대코드(복사 버튼), 가운데 방 이름, 오른쪽 위 구석에 설정 (나가기는 설정 창 안에)
+// 위: 왼쪽 위 구석에 로비로 나가기와 초대코드(복사 버튼), 가운데 방 이름, 오른쪽 위 구석에 설정
 // 가운데: 자리 네 장 / 아래: 패널 하나에 [안내 글 | 말 개수 고르기 | 시작]
 const ROOM = { titleW: 250, titleH: 66, codeW: 200, codeH: 46, panelH: 82, startW: 190, startH: 60, piecesW: 250, piecesH: 52, pad: 14, seatGap: 12 }
-export function roomLayout({ scale, L, T, R, B, CL, CR }) {
-  const corner = cornerSize(scale)
-  const rowMid = T + ROOM.titleH / 2 // 위쪽 줄의 세로 가운데: 셋의 가운데를 맞춘다
+const ROOM_LEAVE_W = 84 // 로비로 나가기 버튼 폭
+export function roomLayout({ scale, L, T, R, B, CL, CR, CH, corner: px }) {
+  const corner = cornerSize(scale, px)
+  const codeH = Math.max(ROOM.codeH, corner) // 로비로·초대코드 칸 높이: 설정 버튼보다 작지 않게
+  const rowH = Math.max(ROOM.titleH, codeH) // 위쪽 줄 높이
+  const rowMid = T + rowH / 2 // 위쪽 줄의 세로 가운데: 셋의 가운데를 맞춘다
   const panel = box(CL, B - ROOM.panelH, CR - CL, ROOM.panelH)
-  const seatTop = T + ROOM.titleH + 6
   const seatW = Math.floor((CR - CL - ROOM.seatGap * 3) / 4)
+  // 자리 카드: 큰 화면에서 위아래로 길게 늘어나지 않게 높이를 제한하고, 남는 자리에서 위아래 가운데에 둔다
+  const room = panel.top - 14 - (T + rowH + 6)
+  const seatH = Math.min(room, CH - 150)
+  const seatTop = T + rowH + 6 + Math.floor((room - seatH) / 2)
   const midY = panel.top + ROOM.panelH / 2
   const start = box(panel.left + panel.width - ROOM.pad - ROOM.startW, midY - ROOM.startH / 2, ROOM.startW, ROOM.startH)
   const pieces = box(start.left - 24 - ROOM.piecesW, midY - ROOM.piecesH / 2, ROOM.piecesW, ROOM.piecesH)
+  const title = box((CL + CR - ROOM.titleW) / 2, rowMid - ROOM.titleH / 2, ROOM.titleW, ROOM.titleH)
+  // 초대코드 칸: 좁은 휴대폰에서는 방 이름 간판에 닿지 않게 줄인다 (줄면 화면에서 "초대코드" 글자를 뺀다)
+  const codeLeft = L + ROOM_LEAVE_W + GAP
+  const codeW = Math.min(ROOM.codeW, title.left - GAP - codeLeft)
   return {
-    code: box(L, rowMid - ROOM.codeH / 2, ROOM.codeW, ROOM.codeH), // 휴대폰에서 설정 버튼과 거의 같은 높이
-    title: box((CL + CR - ROOM.titleW) / 2, T, ROOM.titleW, ROOM.titleH),
+    leave: box(L, rowMid - codeH / 2, ROOM_LEAVE_W, codeH), // 로비로 나가기
+    code: box(codeLeft, rowMid - codeH / 2, codeW, codeH),
+    title,
     settings: box(R - corner, rowMid - corner / 2, corner, corner),
-    seats: [0, 1, 2, 3].map((i) => box(CL + i * (seatW + ROOM.seatGap), seatTop, seatW, panel.top - 14 - seatTop)),
+    seats: [0, 1, 2, 3].map((i) => box(CL + i * (seatW + ROOM.seatGap), seatTop, seatW, seatH)),
     panel,
     hint: box(panel.left + ROOM.pad, panel.top + 6, pieces.left - 24 - panel.left - ROOM.pad, ROOM.panelH - 12),
     pieces,

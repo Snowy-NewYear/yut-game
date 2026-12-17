@@ -192,6 +192,21 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
         <TurnToast current={state.current} phase={state.phase} auto={shown.auto} mySeat={mySeat} />
       </div>
 
+      {/* 출발 대기 상자 (PC): 조작부 왼쪽, 윷판 오른쪽 아래 */}
+      {layout.home && (
+        <div className="game-home" style={layout.home}>
+          <HomeDock
+            state={drawn}
+            clickablePieceIds={clickableIds}
+            selectedPieceId={choosing ? pickedPiece : null}
+            onPieceClick={setPickedPiece}
+            box
+            size={layout.home.width}
+            unit={layout.unit}
+          />
+        </div>
+      )}
+
       {/* 설정 버튼: 왼쪽 위 구석 (오른쪽 윷 던지는 자리와 겹치지 않게) */}
       <SettingsButton box={layout.settings} onClick={() => setSettingsOpen(true)} />
 
@@ -219,8 +234,8 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
           buttonHeight={layout.buttonHeight}
           unit={layout.unit}
           dock={
-            // 출발 대기 말: 조작부 안, 나무판 아래에 한 줄로
-            <HomeDock
+            // 출발 대기 말 (휴대폰): 조작부 안, 나무판 아래에 한 줄로. PC는 아래의 출발 대기 상자에
+            !layout.home && <HomeDock
               state={drawn}
               clickablePieceIds={clickableIds}
               selectedPieceId={choosing ? pickedPiece : null}

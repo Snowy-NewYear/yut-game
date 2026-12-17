@@ -69,7 +69,12 @@ export default function RoomScreen({ view, onStart, onLeave, onVillage, onBot, o
         const at = roomLayout(fit)
         return (
           <>
-            <InviteCode box={at.code} code={view.code} />
+            {/* 왼쪽 위: 로비로 나가기, 그 옆에 초대코드 */}
+            <button type="button" className="corner-button" style={at.leave} aria-label="로비로 나가기" onClick={onLeave}>
+              <RoomFrame name="exit" />
+              <span className="room-text">← 로비</span>
+            </button>
+            <InviteCode box={at.code} code={view.code} compact={at.code.width < 185} />
             <div className="room-title" style={at.title}>
               <RoomFrame name="title" slice={[0, 52, 0, 52]} />
               <h1>{view.isPublic ? '공개방' : '비공개방'}</h1>
@@ -126,7 +131,8 @@ export default function RoomScreen({ view, onStart, onLeave, onVillage, onBot, o
 }
 
 // 왼쪽 위 초대코드: [초대코드 4F7K ⧉]. 복사 버튼을 누르면 코드를 복사하고 잠깐 "복사했어요"를 보여 준다
-function InviteCode({ box, code }) {
+// compact: 좁은 휴대폰에서는 "초대코드" 글자를 빼고 [4F7K ⧉]만 보여 준다
+function InviteCode({ box, code, compact = false }) {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     if (!copied) return
@@ -142,7 +148,7 @@ function InviteCode({ box, code }) {
   return (
     <div className="room-code" style={box}>
       <RoomFrame name="exit" />
-      <span className="room-code-label">초대코드</span>
+      {!compact && <span className="room-code-label">초대코드</span>}
       <span className="room-code-text" role="img" aria-label={`초대코드 ${code.split('').join(' ')}`}>
         {code}
       </span>

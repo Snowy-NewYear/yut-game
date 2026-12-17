@@ -266,13 +266,14 @@ button {
 
 .game-board,
 .game-finish,
+.game-home,
 .game-panel,
 .game-bar {
   position: absolute;
   box-sizing: border-box;
 }
 
-/* 완주 팻말은 조작부의 나무판 위에 겹친다. 팻말이 없을 때는 아래를 가리지 않게 누름을 통과시킨다 */
+/* 완주 팻말 (휴대폰은 조작부의 나무판 위에 겹친다). 팻말이 없을 때는 아래를 가리지 않게 누름을 통과시킨다 */
 .game-finish {
   pointer-events: none;
 }
@@ -574,7 +575,13 @@ button {
   font-size: 14px;
 }
 
-/* 말 3개든 4개든 한 줄로 나란히 */
+/* PC 출발 대기 상자, 말 3개: 셋째 칸은 아래 줄 가운데 */
+.dock-grid.three .dock-cell:nth-child(3) {
+  grid-column: 1 / span 2;
+  justify-self: center;
+}
+
+/* 휴대폰 출발 대기 줄: 말 3개든 4개든 한 줄로 나란히 */
 .dock-grid.row {
   display: flex;
   gap: 2px;
