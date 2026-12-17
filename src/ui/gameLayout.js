@@ -25,9 +25,9 @@ export function gameLayout({ width, height, safe = {} }) {
   const areaBottom = bar.top - GAP
   const areaH = areaBottom - top // 윷판과 조작부가 쓸 높이
 
-  // 오른쪽 조작부: PC에서는 아래를 조금 비운다
+  // 오른쪽 조작부: 플레이어 바 바로 위까지 세로를 다 쓴다
   const panelW = phone ? Math.round(Math.min(215, Math.max(170, width * 0.25))) : Math.max(200, Math.round(340 * k))
-  const panelH = phone ? areaH : Math.min(areaH, Math.max(400, Math.round(588 * k)))
+  const panelH = areaH
   const panel = { left: right - panelW, top, width: panelW, height: panelH }
 
   // 설정 버튼: 왼쪽 위 구석 (오른쪽 윷 던지는 자리와 겹치지 않게). 로비·대기실과 같은 크기
@@ -50,14 +50,16 @@ export function gameLayout({ width, height, safe = {} }) {
   //  ① 차례 + 남은 시간 막대  ② 나무판(윷가락)  ③ 모인 결과 칸들  ④ 출발 대기 말  ⑤ 게이지 + 윷 던지기 버튼(또는 안내 문구)
   // 나무판이 남는 자리를 가장 많이 가져가고(약 40%), 나머지 묶음은 정해진 높이다.
   // 나무판은 조작부 너비의 80%까지만: 낙으로 나간 가락이 오른쪽에 놓일 자리를 남긴다
-  const buttonHeight = phone ? 60 : Math.max(64, Math.round(82 * k))
+  // PC에서는 화면 크기에 맞춰 줄과 버튼도 함께 커진다 (조작부가 길어진 만큼 빈 간격만 늘지 않게)
+  const pc = (base, size) => Math.max(base, Math.round(size * k))
+  const buttonHeight = phone ? 60 : pc(64, 96)
   const dot = Math.max(2, Math.round((buttonHeight * 3) / 82)) // 버튼 테두리의 도트 크기 (휴대폰 2, 큰 화면 3)
   const padY = small ? 10 : phone ? 12 : 34 // 조작부 위아래 안쪽 여백 합
-  const head = small ? 18 : phone ? 22 : 34 // 차례와 남은 시간 줄
-  const timeBar = small ? 4 : phone ? 6 : 10 // 남은 시간 막대
+  const head = small ? 18 : phone ? 22 : pc(34, 42) // 차례와 남은 시간 줄
+  const timeBar = small ? 4 : phone ? 6 : pc(10, 12) // 남은 시간 막대
   const inner = small ? 3 : phone ? 4 : 6 // 묶음 안 간격
-  const pool = small ? 26 : phone ? 30 : 44 // 모인 결과 줄
-  const dock = small ? 34 : phone ? 36 : 48 // 출발 대기 줄
+  const pool = small ? 26 : phone ? 30 : pc(44, 60) // 모인 결과 줄
+  const dock = small ? 34 : phone ? 36 : pc(48, 66) // 출발 대기 줄
   const gauge = small ? 6 : phone ? 8 : 14 // 게이지 막대
   const minGap = small ? 4 : phone ? 5 : 14 // 묶음 사이 가장 작은 간격
   const status = head + inner + timeBar
@@ -69,8 +71,8 @@ export function gameLayout({ width, height, safe = {} }) {
   const parts = { padTop: Math.round(padY / 2), head, timeBar, inner, pool, dock, gauge, gap }
 
   // 완주 팻말: 완주할 수 있는 말을 골랐을 때만, 도착점(0번 칸, 윷판 오른쪽 아래) 바로 오른쪽에 작게 나온다.
-  // 윷판 오른쪽 빈자리에 넣고, 자리가 모자라면 윷판 가장자리에 살짝 걸친다
-  const finishW = small ? 44 : phone ? 52 : Math.min(80, Math.max(56, Math.round(76 * k)))
+  // 윷판 오른쪽 빈자리에 넣고, 자리가 모자라면 윷판 가장자리에 살짝 걸친다 (PC는 조금 더 크게)
+  const finishW = small ? 44 : phone ? 52 : Math.min(104, Math.max(64, Math.round(96 * k)))
   const finishH = Math.round((finishW * 76) / 72)
   const boardRight = board.left + board.width
   const spare = roomRight - boardRight - GAP // 윷판 오른쪽 빈자리 폭
@@ -89,5 +91,6 @@ export function gameLayout({ width, height, safe = {} }) {
     y: Math.round((finish.top + finish.height / 2 - board.top) * unit),
   }
 
-  return { bar, board, finish, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, parts, unit: dot }
+  // waitingBelow: "완주 대기 중" 글자를 도착점 칸 바로 아래(판 테두리)에 작게 쓸지 (PC). 휴대폰은 지금처럼 판 안쪽에
+  return { bar, board, finish, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, parts, unit: dot, waitingBelow: !phone }
 }

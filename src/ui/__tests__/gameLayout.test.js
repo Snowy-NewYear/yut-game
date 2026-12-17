@@ -42,7 +42,7 @@ test.each(SIZES)('%i×%i: 설정 버튼은 윷판 왼쪽 위 구석, 완주 팻�
   expect(settings.left + settings.width).toBeLessThanOrEqual(board.left)
   expect(hits(finish, panel)).toBe(false)
   expect(hits(finish, bar)).toBe(false)
-  expect(finish.width).toBeLessThanOrEqual(80)
+  expect(finish.width).toBeLessThanOrEqual(104)
   // 도착점(윷판 오른쪽 아래 칸) 가까이: 윷판 오른쪽 끝에 붙어 있고, 높이는 도착점 근처
   const goalY = board.top + (650 * board.height) / 700
   expect(Math.abs(finish.left - (board.left + board.width))).toBeLessThanOrEqual(finish.width)

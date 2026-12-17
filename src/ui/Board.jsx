@@ -36,8 +36,9 @@ const onEnter = (fn) => (e) => {
 // - hitRadius: 손가락으로 누르기 쉽게 만든 투명한 누르는 영역의 반지름 (윷판 좌표 단위)
 // - exit: 완주한 말이 나가는 곳 { x, y } (완주 팻말 자리, gameLayout.js)
 // - effect: 잡기·업기·완주 직후의 짧은 연출 (effects.js의 moveEffect, 없으면 null)
+// - waitingBelow: true면 "완주 대기 중"을 도착점 칸 바로 아래(판 테두리)에 작게 쓴다 (PC). false면 판 안쪽에 크게 (휴대폰)
 // - onPieceClick(pieceId), onTargetClick(key)
-export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 800, y: 560 }, effect = null, onPieceClick, onTargetClick }) {
+export default function Board({ state, waitingBelow = false, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 800, y: 560 }, effect = null, onPieceClick, onTargetClick }) {
   const waitingHere = getGroupAt(state, 0).some((p) => p.status === 'waiting')
   // 고른 말: 갈 수 있는 칸마다 이 말이 반투명하게 미리 서 있는다 (업힌 말이면 같은 개수로)
   const picked = state.pieces.find((p) => p.id === selectedPieceId)
@@ -115,10 +116,13 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
         )
       })}
 
-      {/* 완주 대기 표시 (출발점 왼쪽 위, 판 안쪽. 말에 가려지지 않게 말 다음에 그린다) */}
-      {waitingHere && (
+      {/* 완주 대기 표시 (말에 가려지지 않게 말 다음에 그린다)
+          PC: 도착점 칸 바로 아래, 판 테두리 위에 작게 / 휴대폰: 출발점 왼쪽 위, 판 안쪽 */}
+      {waitingHere && (waitingBelow ? (
+        <text x={POINTS[0].x} y={696} textAnchor="middle" className="waiting-label small">완주 대기 중</text>
+      ) : (
         <text x={626} y={606} textAnchor="end" className="waiting-label">완주 대기 중</text>
-      )}
+      ))}
 
       {/* 움직이는 중인 말: 자리가 바뀌면 다음 칸으로 미끄러진다 (App.css) */}
       {moving && <MovingPiece p={moving.at === 'exit' ? exit : POINTS[moving.at]} at={moving.at} count={moving.count} player={state.players[moving.owner]} />}

@@ -63,6 +63,12 @@ button {
   stroke-width: 8px;
 }
 
+/* PC: 도착점 칸 아래 판 테두리에 작게 */
+.waiting-label.small {
+  font-size: 17px;
+  stroke-width: 5px;
+}
+
 /* 말 */
 /* 업은 말 개수 배지 */
 .piece-count rect {
@@ -867,8 +873,9 @@ button {
     gap: 12px;
   }
 
+  /* 줄 높이(gameLayout.js)가 화면 크기에 맞춰 커지므로 글자도 화면 높이에 맞춰 키운다 */
   .row-label {
-    font-size: 16px;
+    font-size: clamp(16px, 2.1vh, 24px);
   }
 
   .pool-line {
@@ -876,12 +883,12 @@ button {
   }
 
   .pool-line .chip {
-    font-size: 22px;
+    font-size: clamp(22px, 2.9vh, 32px);
     padding: 6px 12px;
   }
 
   .pool-empty {
-    font-size: 15px;
+    font-size: clamp(15px, 1.8vh, 20px);
   }
 
   .action .throw {

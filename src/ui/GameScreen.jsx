@@ -208,6 +208,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
           targets={targets}
           hitRadius={Math.ceil((22 * BOARD_W) / Math.max(1, layout.board.width))}
           exit={layout.exit}
+          waitingBelow={layout.waitingBelow}
           onPieceClick={setPickedPiece}
           onTargetClick={chooseTarget}
           effect={effect}
