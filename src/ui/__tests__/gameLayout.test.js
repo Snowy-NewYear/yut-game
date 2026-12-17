@@ -28,7 +28,7 @@ test.each(SIZES)('%i×%i: 모두 화면 안, 겹침 없음, 윷판은 정사각�
     expect(b.top + b.height).toBeLessThanOrEqual(height - s.bottom)
   }
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(hits(a, b)).toBe(false)))
-  expect(Math.abs(g.board.width / g.board.height - 700 / 725)).toBeLessThan(0.02)
+  expect(Math.abs(g.board.width / g.board.height - 700 / 700)).toBeLessThan(0.02)
   expect(g.board.height).toBeGreaterThanOrEqual(minBoard)
   expect(Math.min(g.finish.width, g.finish.height)).toBeGreaterThanOrEqual(44)
   expect(g.dockHeight).toBeGreaterThanOrEqual(34)

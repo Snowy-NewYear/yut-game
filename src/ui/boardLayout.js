@@ -1,11 +1,20 @@
 // 윷판 칸 번호 → 화면 좌표 (그리기 전용. 규칙과는 상관없다)
-// 위에서 내려다본 평평한 네모 판이다. 판 그림(BoardArt.jsx)은 700×725:
-// 나무 테두리 안의 칸 자리는 50~650, 아래 25는 판의 두께(앞면)와 바닥 그림자다.
+// 위에서 내려다본 평평한 네모 판이다. 판 그림은 픽셀 그림 public/game/yut-board.png (316×316):
+// 그림 속 칸은 22~294, 가운데 158에 있어서, 700×700 안에 BOARD_ART 자리로 그리면 칸이 50~650에 딱 맞는다.
 // 맨 윗줄 칸에 선 캐릭터의 머리는 그림 위로 살짝 삐져나와도 보이게 한다 (App.css의 .board overflow)
 // 0번(출발점)이 오른쪽 아래, 5번이 오른쪽 위, 10번이 왼쪽 위, 15번이 왼쪽 아래.
 
 export const BOARD_W = 700
-export const BOARD_H = 725 // 판 그림 높이 = 화면에 그리는 전체 높이 (윷판 좌표)
+export const BOARD_H = 700 // 화면에 그리는 전체 높이 (윷판 좌표)
+
+// 판 그림을 놓는 자리: 그림 속 칸 간격(136칸)이 윷판 좌표 300이 되게 늘린다
+const ART_PX = 316
+const ART_SCALE = 300 / 136
+export const BOARD_ART = {
+  x: 350 - (ART_PX / 2) * ART_SCALE,
+  y: 350 - (ART_PX / 2) * ART_SCALE,
+  size: ART_PX * ART_SCALE,
+}
 
 export const POINTS = {
   0: { x: 650, y: 650 },
@@ -26,6 +35,6 @@ export const POINTS = {
   25: { x: 150, y: 150 }, 26: { x: 250, y: 250 }, 27: { x: 450, y: 450 }, 28: { x: 550, y: 550 },
 }
 
-// 모서리 칸(출발점 포함)은 단청 녹색, 중앙 칸은 단청 적색으로 크게 그린다
+// 모서리 칸(출발점 포함)과 중앙 칸 (판 그림에서 크게 그려진 칸)
 export const CORNER_POINTS = [0, 5, 10, 15]
 export const CENTER_POINT = 22
