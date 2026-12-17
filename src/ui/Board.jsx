@@ -1,6 +1,7 @@
 // 윷판과 말을 그리는 화면 부품 (SVG 그림)
 // 규칙 판단은 하지 않는다. 어떤 말을 누를 수 있고 어디로 갈 수 있는지는 GameScreen이 알려 준다.
-import { POINTS, BOARD_W, BOARD_H, depthAt } from './boardLayout.js'
+import { POINTS, BOARD_W, BOARD_H, BOARD_TOP } from './boardLayout.js'
+import { boardPixels, BOARD_UNIT } from './pixelArt.js'
 import { getGroupAt } from '../rules/game.js'
 import { auraOf } from './aura.js'
 import { asset } from './assets.js'
@@ -10,8 +11,17 @@ import { pedestalOf } from './CharacterStand.jsx'
 // 칸 번호들을 뒤쪽(위)부터: 앞에 있는 말이 뒤의 말을 가리도록 이 순서로 그린다
 const BACK_TO_FRONT = Object.keys(POINTS).map(Number).sort((a, b) => POINTS[a].y - POINTS[b].y)
 
-// 자리와 크기: 그 칸에 놓고, 뒤쪽일수록 작게 (안쪽은 칸 가운데가 0,0인 좌표로 그린다)
-const placeAt = (p) => `translate(${p.x} ${p.y}) scale(${depthAt(p.y).toFixed(3)})`
+// 자리: 그 칸에 놓는다 (안쪽은 칸 가운데가 0,0인 좌표로 그린다)
+const placeAt = (p) => `translate(${p.x} ${p.y})`
+
+// 윷판 그림 (나무 테두리, 판, 선, 칸). 늘 같으므로 한 번만 만들어 두고 계속 쓴다
+const BOARD_LAYER = (
+  <g className="pixel" transform={`scale(${BOARD_UNIT})`}>
+    {boardPixels().map((p, n) => (
+      <rect key={n} x={p.x} y={p.y} width={p.w} height={p.h} className={p.c} />
+    ))}
+  </g>
+)
 
 // 말의 몸통 가운데 높이와, 누르는 영역의 세로 반지름 (칸 가운데가 0)
 export const BODY_CY = -24
@@ -35,15 +45,15 @@ const onEnter = (fn) => (e) => {
 // - hitRadius: 손가락으로 누르기 쉽게 만든 투명한 누르는 영역의 반지름 (윷판 좌표 단위)
 // - exit: 완주한 말이 나가는 곳 { x, y } (완주 팻말 자리, gameLayout.js)
 // - onPieceClick(pieceId), onTargetClick(key)
-export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 937, y: 250 }, onPieceClick, onTargetClick }) {
+export default function Board({ state, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 800, y: 560 }, onPieceClick, onTargetClick }) {
   const waitingHere = getGroupAt(state, 0).some((p) => p.status === 'waiting')
 
   return (
     // role="group": 화면 읽기 프로그램이 윷판을 "그림 한 장"이 아니라 "누를 수 있는 것들이 든 묶음"으로 읽게 한다.
     // (role="img"이면 안쪽의 말, 갈 곳 버튼을 읽지 못한다)
-    <svg className="board" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} role="group" aria-label="윷판">
-      {/* 판: 보내 주신 그림에서 자른 나무 윷판 (선과 칸까지 그려져 있다) */}
-      <image href={asset('game/board.png')} width={BOARD_W} height={BOARD_H} className="pixel-image-svg" />
+    <svg className="board" viewBox={`0 ${-BOARD_TOP} ${BOARD_W} ${BOARD_H}`} role="group" aria-label="윷판">
+      {/* 판: 위에서 내려다본 평평한 나무 윷판 (픽셀 그림, pixelArt.js) */}
+      {BOARD_LAYER}
 
       {/* 아우라: 고를 수 있는 말은 은은하게 깜빡이고, 고른 말은 켜진 채로 있다. 다른 말을 가리지 않게 말보다 먼저 그린다 */}
       <defs>
@@ -93,9 +103,9 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
         )
       })}
 
-      {/* 완주 대기 표시 (출발점 아래, 판의 앞쪽 테두리 위. 말에 가려지지 않게 말 다음에 그린다) */}
+      {/* 완주 대기 표시 (출발점 왼쪽 위, 판 안쪽. 말에 가려지지 않게 말 다음에 그린다) */}
       {waitingHere && (
-        <text x={820} y={428} textAnchor="end" className="waiting-label">완주 대기 중</text>
+        <text x={626} y={606} textAnchor="end" className="waiting-label">완주 대기 중</text>
       )}
 
       {/* 움직이는 중인 말: 자리가 바뀌면 다음 칸으로 미끄러진다 (App.css) */}
@@ -115,7 +125,7 @@ export default function Board({ state, clickablePieceIds = [], selectedPieceId =
             onClick={() => onTargetClick?.(t.key)}
             onKeyDown={onEnter(() => onTargetClick?.(t.key))}
           >
-            <ellipse rx={42} ry={27} className="target-ring" />
+            <circle r={40} className="target-ring" />
             {/* 쓸 결과 이름 (예: "걸") */}
             {t.resultLabel && <text y={13} className="target-text">{t.resultLabel}</text>}
             {t.stacks && <text y={p.y < 100 ? 60 : -38} className="target-text stack-text">업기</text>}
@@ -135,7 +145,7 @@ function Hit({ radius }) {
 // 한 칸씩 움직이는 말: 자리와 크기가 함께 부드럽게 바뀐다 (App.css)
 function MovingPiece({ p, count, player }) {
   return (
-    <g className="moving-piece" style={{ transform: `translate(${p.x}px, ${p.y}px) scale(${depthAt(p.y).toFixed(3)})` }}>
+    <g className="moving-piece" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
       <BoardPiece player={player} count={count} />
     </g>
   )

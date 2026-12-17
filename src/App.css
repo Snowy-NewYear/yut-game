@@ -46,6 +46,31 @@ button {
 }
 
 /* 윷판 위 받침대·캐릭터 그림은 점이 번지지 않게 */
+/* 평평한 윷판 픽셀 그림 (pixelArt.js의 boardPixels). 색은 예전 나무 윷판 그림에서 뽑았다 */
+.pixel rect {
+  shape-rendering: crispEdges;
+}
+
+.px-b-outline { fill: #260602; }
+.px-b-side { fill: #542627; }
+.px-b-wood { fill: #de7246; }
+.px-b-wood-light { fill: #f08c5a; }
+.px-b-wood-dark { fill: #60281a; }
+.px-b-paper { fill: #fed6b4; }
+.px-b-paper-light { fill: #fedebe; }
+.px-b-snow { fill: #fffae6; }
+.px-b-line { fill: #542627; }
+.px-b-cell-outline { fill: #421608; }
+.px-b-cell { fill: #ffeece; }
+.px-b-cell-dark { fill: #ec9880; }
+.px-b-cell-light { fill: #ffffff; }
+.px-b-cell-green { fill: #4c9c44; }
+.px-b-cell-green-dark { fill: #2f6e2b; }
+.px-b-cell-green-light { fill: #8fd07f; }
+.px-b-cell-red { fill: #ce342c; }
+.px-b-cell-red-dark { fill: #8e1f1a; }
+.px-b-cell-red-light { fill: #f58a6e; }
+
 .pixel-image-svg {
   image-rendering: pixelated;
 }
@@ -273,7 +298,7 @@ button {
   box-sizing: border-box;
 }
 
-/* 완주 팻말 (휴대폰은 조작부의 나무판 위에 겹친다). 팻말이 없을 때는 아래를 가리지 않게 누름을 통과시킨다 */
+/* 완주 팻말: 팻말이 없을 때는 아래를 가리지 않게 누름을 통과시킨다 */
 .game-finish {
   pointer-events: none;
 }
@@ -524,13 +549,7 @@ button {
   word-break: keep-all;
 }
 
-/* 출발 대기 말 줄: 조작부 안, 나무판 아래 */
-.panel-dock {
-  flex: none;
-  width: 100%;
-}
-
-/* 출발 대기 (frames.js의 bar 테두리) */
+/* 출발 대기 상자 (frames.js의 dock) */
 .home-dock {
   position: relative;
   width: 100%;
@@ -559,32 +578,10 @@ button {
   grid-template-columns: auto auto;
 }
 
-.home-dock.row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 10px;
-}
-
-.dock-label {
-  position: relative;
-  flex: none;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 14px;
-}
-
-/* PC 출발 대기 상자, 말 3개: 셋째 칸은 아래 줄 가운데 */
+/* 말 3개: 셋째 칸은 아래 줄 가운데 */
 .dock-grid.three .dock-cell:nth-child(3) {
   grid-column: 1 / span 2;
   justify-self: center;
-}
-
-/* 휴대폰 출발 대기 줄: 말 3개든 4개든 한 줄로 나란히 */
-.dock-grid.row {
-  display: flex;
-  gap: 2px;
 }
 
 .dock-cell {
@@ -682,10 +679,6 @@ button {
 
   .time-bar {
     height: 10px;
-  }
-
-  .dock-label {
-    font-size: 17px;
   }
 
   .action .throw {
@@ -838,10 +831,6 @@ button {
 
   .game-panel > .pool-line {
     top: 44px;
-  }
-
-  .dock-label {
-    font-size: 12px;
   }
 }
 

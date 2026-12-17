@@ -2,7 +2,8 @@
 import { test, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Board, { BODY_CY, BODY_RY } from '../Board.jsx'
-import { BOARD_H, BOARD_W, POINTS, depthAt } from '../boardLayout.js'
+import { BOARD_H, BOARD_W, POINTS } from '../boardLayout.js'
+import { boardPixels, BOARD_UNIT } from '../pixelArt.js'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
 import { AURA_COLORS, auraOf } from '../aura.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
@@ -10,11 +11,22 @@ import { setPiece } from '../../rules/__tests__/helpers.js'
 const draw = (props) => renderToStaticMarkup(<Board hitRadius={56} {...props} />)
 const count = (html, re) => (html.match(re) ?? []).length
 
-test('윷판은 보내 준 나무 윷판 그림이다', () => {
+test('윷판은 위에서 내려다본 평평한 픽셀 나무 판이다', () => {
   const html = draw({ state: createGame(['가', '나']) })
-  expect(html).toContain('viewBox="0 0 862 452"')
-  expect(html).toContain('game/board.png')
+  expect(html).toContain('viewBox="0 -30 700 750"')
+  expect(html).toContain('class="px-b-wood"')
+  expect(html).not.toContain('game/board.png')
   expect(html).not.toContain('>출발점<')
+})
+
+test('윷판 그림의 모든 칸 자리에 칸 픽셀이 있다', () => {
+  const pixels = boardPixels()
+  for (const p of Object.values(POINTS)) {
+    const ux = Math.round(p.x / BOARD_UNIT)
+    const uy = Math.round(p.y / BOARD_UNIT)
+    const here = pixels.filter((q) => ux >= q.x && ux < q.x + q.w && uy >= q.y && uy < q.y + q.h)
+    expect(here.some((q) => q.c.startsWith('px-b-cell'))).toBe(true)
+  }
 })
 
 test('고를 수 있는 말에는 누르는 영역이 있다', () => {
@@ -42,8 +54,8 @@ test('완주 후보는 판에 그리지 않는다', () => {
 test('완주 대기 글자는 판 안에 있다', () => {
   const state = setPiece(createGame(['가', '나']), 0, 'waiting', 0, [0, 19, 0])
   const text = draw({ state }).match(/<text[^>]*>완주 대기 중<\/text>/)[0]
-  expect(Number(text.match(/ x="(\d+)"/)[1])).toBeLessThanOrEqual(862)
-  expect(Number(text.match(/ y="(\d+)"/)[1])).toBeLessThanOrEqual(452)
+  expect(Number(text.match(/ x="(\d+)"/)[1])).toBeLessThanOrEqual(BOARD_W - 30)
+  expect(Number(text.match(/ y="(\d+)"/)[1])).toBeLessThanOrEqual(BOARD_W - 30)
   expect(text).toContain('text-anchor="end"')
 })
 
@@ -85,30 +97,29 @@ test('판 위의 말은 그 사람의 캐릭터가 자기 색 받침대 위에 �
   expect([pedOf('가'), pedOf('나')]).toEqual(['green', 'red'])
 })
 
-test('앞쪽 칸의 말이 뒤쪽 칸의 말을 가리도록 나중에, 더 크게 그린다', () => {
+test('아래 칸의 말이 위 칸의 말을 가리도록 나중에 그린다', () => {
   let s = setPiece(createGame(['가', '나']), 0, 'board', 2, [0, 1, 2])
   s = setPiece(s, 4, 'board', 3, [0, 1, 2, 3])
   const html = draw({ state: s })
   expect(html.indexOf('3번 칸')).toBeLessThan(html.indexOf('2번 칸'))
-  expect(depthAt(POINTS[2].y)).toBeGreaterThan(depthAt(POINTS[3].y))
 })
 
 test('29칸이 모두 윷판 그림 안에 있고 서로 겹치지 않는다', () => {
   const all = Object.values(POINTS)
   expect(all).toHaveLength(29)
   for (const p of all) {
-    expect(p.x).toBeGreaterThan(90)
-    expect(p.x).toBeLessThan(BOARD_W - 90)
-    expect(p.y).toBeGreaterThan(40)
-    expect(p.y).toBeLessThan(BOARD_H - 80)
+    expect(p.x).toBeGreaterThanOrEqual(50)
+    expect(p.x).toBeLessThanOrEqual(BOARD_W - 50)
+    expect(p.y).toBeGreaterThanOrEqual(50)
+    expect(p.y).toBeLessThanOrEqual(BOARD_H - 70)
   }
   all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(48)))
 })
 
 test('세로로 붙어 있는 말: 앞 말의 누르는 영역이 뒤 말의 몸통 가운데를 덮지 않는다', () => {
   for (const [front, back] of [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [15, 14], [14, 13], [13, 12], [12, 11], [11, 10]]) {
-    const frontTop = POINTS[front].y + (BODY_CY - BODY_RY) * depthAt(POINTS[front].y)
-    const backMiddle = POINTS[back].y + BODY_CY * depthAt(POINTS[back].y)
+    const frontTop = POINTS[front].y + BODY_CY - BODY_RY
+    const backMiddle = POINTS[back].y + BODY_CY
     expect(backMiddle).toBeLessThan(frontTop)
   }
 })

@@ -1,4 +1,4 @@
-// 게임 화면 (온라인): 왼쪽 윷판 | 오른쪽 조작부(출발 대기 말 포함) | 맨 아래 플레이어 바, 왼쪽 위 설정 버튼
+// 게임 화면 (온라인): 왼쪽 위 설정 버튼 | 윷판 | 완주 팻말과 출발 대기 | 오른쪽 조작부 | 맨 아래 플레이어 바
 // 자리는 gameLayout.js가 화면 크기에 맞춰 계산한다 (스크롤 없이 한 화면에)
 // 규칙 판단은 서버가 한다. 이 화면은 서버가 보낸 게임 모습(view)을 그리고,
 // 내 차례일 때 고른 행동(던지기, 이동)을 onAction으로 서버에 보낼 뿐이다.
@@ -192,20 +192,17 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
         <TurnToast current={state.current} phase={state.phase} auto={shown.auto} mySeat={mySeat} />
       </div>
 
-      {/* 출발 대기 상자 (PC): 조작부 왼쪽, 윷판 오른쪽 아래 */}
-      {layout.home && (
-        <div className="game-home" style={layout.home}>
-          <HomeDock
-            state={drawn}
-            clickablePieceIds={clickableIds}
-            selectedPieceId={choosing ? pickedPiece : null}
-            onPieceClick={setPickedPiece}
-            box
-            size={layout.home.width}
-            unit={layout.unit}
-          />
-        </div>
-      )}
+      {/* 출발 대기 상자: 조작부 왼쪽 아래 */}
+      <div className="game-home" style={layout.home}>
+        <HomeDock
+          state={drawn}
+          clickablePieceIds={clickableIds}
+          selectedPieceId={choosing ? pickedPiece : null}
+          onPieceClick={setPickedPiece}
+          size={layout.home.width}
+          unit={layout.unit}
+        />
+      </div>
 
       {/* 설정 버튼: 왼쪽 위 구석 (오른쪽 윷 던지는 자리와 겹치지 않게) */}
       <SettingsButton box={layout.settings} onClick={() => setSettingsOpen(true)} />
@@ -233,23 +230,12 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
           matSize={layout.matSize}
           buttonHeight={layout.buttonHeight}
           unit={layout.unit}
-          dock={
-            // 출발 대기 말 (휴대폰): 조작부 안, 나무판 아래에 한 줄로. PC는 아래의 출발 대기 상자에
-            !layout.home && <HomeDock
-              state={drawn}
-              clickablePieceIds={clickableIds}
-              selectedPieceId={choosing ? pickedPiece : null}
-              onPieceClick={setPickedPiece}
-              height={layout.dockHeight}
-              unit={layout.unit}
-            />
-          }
           onThrow={() => act({ type: 'throw' })}
           waitingText={waitingText}
         />
       </aside>
 
-      {/* 완주 팻말: 완주할 수 있는 말을 골랐을 때 나무판 위에 겹쳐 보인다 (그래서 조작부 뒤에 그린다) */}
+      {/* 완주 팻말: 완주할 수 있는 말을 골랐을 때 출발 대기 상자 위에 보인다 */}
       <div className="game-finish" style={layout.finish}>
         <FinishSpot target={targets.find((t) => t.finishes)} onClick={chooseTarget} width={layout.finish.width} height={layout.finish.height} />
       </div>
