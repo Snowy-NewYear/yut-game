@@ -6,7 +6,6 @@ import { BOARD_W, BOARD_H } from './boardLayout.js'
 import { cornerPx } from './lobbyLayout.js'
 
 const GAP = 6 // 영역 사이와 화면 가장자리 여백
-export const GAUGE_H = 18 // 게이지 막대 자리
 
 // safe: 노치처럼 피해야 하는 가장자리 폭
 export function gameLayout({ width, height, safe = {} }) {
@@ -47,21 +46,30 @@ export function gameLayout({ width, height, safe = {} }) {
     height: boardH,
   }
 
-  // 조작부 안: 둘레 여백 + 차례 + 남은 시간 막대 + (모인 결과) + 나무판 + 출발 대기 + 게이지 + 버튼 + 간격
-  // 휴대폰에서는 모인 결과를 나무판 위쪽에 겹쳐 보여 준다 (App.css)
+  // 조작부 안: 다섯 묶음을 위에서 아래로 같은 간격으로 놓는다
+  //  ① 차례 + 남은 시간 막대  ② 나무판(윷가락)  ③ 모인 결과 칸들  ④ 출발 대기 말  ⑤ 게이지 + 윷 던지기 버튼(또는 안내 문구)
+  // 나무판이 남는 자리를 가장 많이 가져가고(약 40%), 나머지 묶음은 정해진 높이다.
   // 나무판은 조작부 너비의 80%까지만: 낙으로 나간 가락이 오른쪽에 놓일 자리를 남긴다
   const buttonHeight = phone ? 60 : Math.max(64, Math.round(82 * k))
-  const dot = Math.max(2, Math.round((buttonHeight * 3) / 82)) // 판 테두리의 도트 크기 (휴대폰 2, 큰 화면 3)
-  const head = phone ? (small ? 20 : 22) : 34 // 차례와 남은 시간 줄
-  const timeBar = phone ? (small ? 6 : 8) : 10 // 남은 시간 막대
-  const pool = phone ? 0 : 34 // 모인 결과 줄
-  const dock = phone ? (small ? 34 : 40) : 48 // 출발 대기 줄
-  const gaps = phone ? (small ? 18 : 24) : 28
-  const fixed = 18 + head + timeBar + pool + dock + gaps
-  const matSize = Math.max(0, Math.min(Math.floor(panelW * 0.8), panelH - fixed - GAUGE_H - buttonHeight))
+  const dot = Math.max(2, Math.round((buttonHeight * 3) / 82)) // 버튼 테두리의 도트 크기 (휴대폰 2, 큰 화면 3)
+  const padY = small ? 10 : phone ? 12 : 34 // 조작부 위아래 안쪽 여백 합
+  const head = small ? 18 : phone ? 22 : 34 // 차례와 남은 시간 줄
+  const timeBar = small ? 4 : phone ? 6 : 10 // 남은 시간 막대
+  const inner = small ? 3 : phone ? 4 : 6 // 묶음 안 간격
+  const pool = small ? 26 : phone ? 30 : 44 // 모인 결과 줄
+  const dock = small ? 34 : phone ? 36 : 48 // 출발 대기 줄
+  const gauge = small ? 6 : phone ? 8 : 14 // 게이지 막대
+  const minGap = small ? 4 : phone ? 5 : 14 // 묶음 사이 가장 작은 간격
+  const status = head + inner + timeBar
+  const action = gauge + inner + buttonHeight
+  const fixed = padY + status + pool + dock + action + minGap * 4
+  const matSize = Math.max(0, Math.min(Math.floor(panelW * 0.8), panelH - fixed))
+  // 남는 높이는 묶음 사이 네 간격에 똑같이 나눈다
+  const gap = Math.floor((panelH - padY - status - matSize - pool - dock - action) / 4)
+  const parts = { padTop: Math.round(padY / 2), head, timeBar, inner, pool, dock, gauge, gap }
 
   // 완주 팻말: 완주할 수 있는 말을 골랐을 때만 나무판 위에 겹쳐 보인다 (그때는 윷가락을 볼 일이 없다)
-  const matTop = panel.top + 10 + head + timeBar + pool + (phone ? (small ? 6 : 8) : 12)
+  const matTop = panel.top + parts.padTop + status + gap
   const finishH = Math.max(44, Math.round(matSize * 0.8))
   const finishW = Math.round((finishH * 72) / 76)
   const finish = { left: panel.left + Math.round((panelW - finishW) / 2), top: matTop + Math.round((matSize - finishH) / 2), width: finishW, height: finishH }
@@ -73,5 +81,5 @@ export function gameLayout({ width, height, safe = {} }) {
     y: Math.round((finish.top + finish.height / 2 - board.top) * unit),
   }
 
-  return { bar, board, finish, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, unit: dot }
+  return { bar, board, finish, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, parts, unit: dot }
 }

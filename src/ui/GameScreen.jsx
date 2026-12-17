@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Board from './Board.jsx'
 import { BOARD_W } from './boardLayout.js'
-import { RoomFrame } from './LobbyArt.jsx'
 import { getLegalMoves } from '../rules/game.js'
 import { RESULT_LABELS } from '../rules/yut.js'
 import { stacksOnOwnPiece, pieceChoices, isCancelTap, routeText } from './selection.js'
@@ -195,8 +194,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
       {/* 설정 버튼: 왼쪽 위 구석 (오른쪽 윷 던지는 자리와 겹치지 않게) */}
       <SettingsButton box={layout.settings} onClick={() => setSettingsOpen(true)} />
 
-      <aside className="game-panel" style={layout.panel}>
-        <RoomFrame name="panel" unit={layout.unit} />
+      <aside className="game-panel" style={{ ...layout.panel, gap: layout.parts.gap, paddingTop: layout.parts.padTop }}>
         {/* 윷가락 그림: 굴러가는 중이면 새 결과의 모양을, 아니면 마지막 결과를 보여 준다 */}
         <ThrowPanel
           title={isMe ? '내 차례' : `${player.name} 차례`}
@@ -217,6 +215,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
           }}
           matSize={layout.matSize}
           buttonHeight={layout.buttonHeight}
+          parts={layout.parts}
           unit={layout.unit}
           dock={
             // 출발 대기 말: 조작부 안, 윷 던지기 버튼 위에 한 줄로
@@ -226,7 +225,6 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
               selectedPieceId={choosing ? pickedPiece : null}
               onPieceClick={setPickedPiece}
               height={layout.dockHeight}
-              unit={layout.unit}
             />
           }
           onThrow={() => act({ type: 'throw' })}

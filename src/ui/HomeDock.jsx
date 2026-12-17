@@ -3,10 +3,9 @@
 // props: state, clickablePieceIds, selectedPieceId, onPieceClick(대표 말 id), height(줄 높이 px)
 import { auraOf } from './aura.js'
 import PieceIcon from './PieceIcon.jsx'
-import { RoomFrame } from './LobbyArt.jsx'
 import { pieceCount } from '../rules/game.js'
 
-export default function HomeDock({ state, clickablePieceIds = [], selectedPieceId = null, onPieceClick, height = 40, unit = 2 }) {
+export default function HomeDock({ state, clickablePieceIds = [], selectedPieceId = null, onPieceClick, height = 40 }) {
   const owner = state.current
   const player = state.players[owner]
   const home = state.pieces.filter((p) => p.owner === owner && p.status === 'home')
@@ -19,14 +18,13 @@ export default function HomeDock({ state, clickablePieceIds = [], selectedPieceI
   return (
     <button
       type="button"
-      className={`home-dock row${leader ? ' clickable' : ''}`}
+      className={`home-dock row panel-row${leader ? ' clickable' : ''}`}
       style={{ height }}
       disabled={!leader}
       aria-label={leader ? `${player.name}의 새 말 꺼내기` : `${player.name}의 출발 전 말 ${home.length}개`}
       onClick={() => leader && onPieceClick?.(leader.id)}
     >
-      <RoomFrame name="bar" unit={unit} />
-      <span className="dock-label">대기 말</span>
+      <span className="row-label">대기 말</span>
       {/* 말 3개든 4개든 한 줄로 나란히 */}
       <span className="dock-grid row">
         {Array.from({ length: total }, (_, i) => (
