@@ -17,7 +17,7 @@ const DECO_STANDS = [['chicken', 'blue'], ['tiger', 'red'], ['snake', 'green'], 
 
 // onCreate(isPublic): 방 만들기, onQuick(): 빠른 대전, onJoin(code): 초대코드로 입장
 // loggedIn: 로그인했는지, onSignIn: 로그인 버튼(로그인을 쓸 수 있을 때만), onSignOut: 로그아웃 (없으면 버튼을 숨긴다: 맵 안)
-// onVillage: 맵(눈꽃마을) 안에서 열렸을 때만 받는다. 있으면 왼쪽 위에 "← 마을로" 버튼을 놓는다
+// onVillage: 맵(눈꽃마을) 안에서 열렸을 때만 받는다. 있으면 설정 창 안에 "마을로 돌아가기" 버튼이 생긴다
 // startMenu: 처음에 펼쳐 둘 메뉴 (null이면 버튼 세 개, 'create' 방 만들기, 'code' 초대코드로 입장)
 export default function EntranceScreen({ startMenu = null, onJoin, error, ...rest }) {
   const [menu, setMenu] = useState(startMenu)
@@ -43,15 +43,9 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
     <>
     <Fit>
       {(fit) => {
-        const at = lobbyLayout(fit, { village: Boolean(onVillage) })
+        const at = lobbyLayout(fit)
         return (
           <>
-            {onVillage && (
-              <button type="button" className="corner-button" style={at.village} aria-label="← 마을로" onClick={onVillage}>
-                <RoomFrame name="exit" />
-                <span className="room-text">← 마을로</span>
-              </button>
-            )}
             <NamePlate box={at.name}>
               <span className="name-text">
                 <span className="name-main">{name}</span>
@@ -89,7 +83,7 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
         )
       }}
     </Fit>
-    {settings && <SettingsDialog onClose={() => setSettings(false)} />}
+    {settings && <SettingsDialog onClose={() => setSettings(false)} onVillage={onVillage} />}
     </>
   )
 }

@@ -1,6 +1,7 @@
 // 로비, 초대코드, 대기실, 닉네임, 결과 화면 자동 검사
 import { test, expect, vi } from 'vitest'
 import { renderToStaticMarkup as draw } from 'react-dom/server'
+import SettingsDialog from '../SettingsDialog.jsx'
 import EntranceScreen from '../EntranceScreen.jsx'
 import RoomScreen from '../RoomScreen.jsx'
 import CharacterPicker from '../CharacterPicker.jsx'
@@ -103,14 +104,6 @@ test.each(VIEWS)('%i×%i: 대기실은 위 줄 · 자리 카드 · 아래 패널
   expect(Math.abs(mid(room.code) - mid(room.title))).toBeLessThanOrEqual(1)
 })
 
-// 마을로 버튼은 설정 버튼과 같은 높이(실제 화면 38px)로 보이고, 누르는 범위는 CSS(.corner-button::after)로 위아래를 넓혀 44px 이상
-test.each(VIEWS.filter(([w]) => w >= 667))('%i×%i: 마을로 버튼은 실제 화면에서 38px 높이', (width, height, safe) => {
-  const f = fitScreen({ width, height, safe })
-  const b = lobbyLayout(f, { village: true }).village
-  expect(b.height * f.scale).toBeGreaterThanOrEqual(38)
-  expect(b.width * f.scale).toBeGreaterThanOrEqual(43.5)
-})
-
 test.each(VIEWS)('%i×%i: 로비 버튼 사이는 눈 덮개와 그림자가 닿지 않게 20 이상 띄운다', (width, height, safe) => {
   const { buttons } = lobbyLayout(fitScreen({ width, height, safe }))
   for (let i = 1; i < buttons.length; i++) expect(buttons[i].top - bottom(buttons[i - 1])).toBeGreaterThanOrEqual(20)
@@ -162,25 +155,15 @@ test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면
 })
 
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
-test.each(VIEWS)('%i×%i: 마을로 버튼 자리도 화면 안이고 아무것과도 겹치지 않는다', (width, height, safe) => {
-  const f = fitScreen({ width, height, safe })
-  const layout = lobbyLayout(f, { village: true })
-  const boxes = Object.values(layout).flat()
-  for (const b of boxes) {
-    expect(b.left).toBeGreaterThanOrEqual(f.L)
-    expect(b.left + b.width).toBeLessThanOrEqual(f.R)
-    expect(b.top + b.height).toBeLessThanOrEqual(f.B)
-  }
-  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(hits(a, b)).toBe(false)))
-  expect(layout.village).toMatchObject({ left: f.L, top: f.T, height: layout.settings.height }) // 왼쪽 위 구석, 설정 버튼과 같은 높이
+test('마을로 돌아가기는 로비 화면이 아니라 설정 창 안에 있다', () => {
+  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['설정', '빠른 대전', '방 만들기', '초대코드로 입장'])
+  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).not.toContain('마을로')
+  expect(draw(<SettingsDialog onClose={() => {}} onVillage={() => {}} />)).toContain('마을로 돌아가기')
 })
 
-test('마을로 돌아가는 함수가 있으면 "← 마을로" 버튼이 맨 앞에 보인다', () => {
-  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['← 마을로', '설정', '빠른 대전', '방 만들기', '초대코드로 입장'])
-})
-
-test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 마을로 버튼도 없다', () => {
+test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 설정 창에도 마을로 버튼이 없다', () => {
   expect(draw(<EntranceScreen name="연진" />)).not.toContain('마을로')
+  expect(draw(<SettingsDialog onClose={() => {}} />)).not.toContain('마을로')
 })
 
 test('방 만들기에서는 공개/비공개만 고르고 인원은 고르지 않는다', () => {

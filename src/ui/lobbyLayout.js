@@ -30,8 +30,6 @@ export function fitScreen({ width, height, safe = {} }) {
   return { scale, W, H, L, T: edge('top'), R, B: Math.floor(H - edge('bottom')), CL, CR, CH: CENTER.h, phone, corner: cornerPx(height) }
 }
 
-// 왼쪽 위 구석 버튼(로비의 마을로)의 폭
-const LEAVE_W = 120
 // 설정 버튼은 연날리기 등 다른 마을 게임과 같은 실제 화면 38px. 맨 윗줄(이름표·마을로·로그인)도 이 높이에 맞춘다
 const CORNER = 38
 
@@ -46,8 +44,7 @@ const box = (left, top, width, height) => ({ left: Math.floor(left), top: Math.f
 
 // 로비: 보내 주신 로비 시안의 배치와 비율을 따른다 (시안 크기 × 1.1, 휴대폰 844×390 기준 그릴 크기)
 // 왼쪽 무리(등불·현판·윷가락·캐릭터 네 마리)와 오른쪽 버튼 세 개를 한 덩어리로 화면 가운데에 둔다
-// 맨 윗줄: 왼쪽 위 구석에 (마을로) · 이름표, 오른쪽 위 구석에 설정, 그 왼쪽에 로그인
-// village: 맵(눈꽃마을) 안에서 열렸으면 왼쪽 위 구석에 "마을로" 버튼 자리를 만들고 이름표를 그만큼 오른쪽으로 민다
+// 맨 윗줄: 왼쪽 위 구석에 이름표, 오른쪽 위 구석에 설정, 그 왼쪽에 로그인 (마을로 돌아가기는 설정 창 안에 있다)
 // 왼쪽 무리 안의 자리: 무리 가운데(gx)와 꼭대기(gy)에서 떨어진 [x, y, 폭, 높이]
 const GROUP = {
   logo: [-107, 0, 202, 87],
@@ -59,15 +56,13 @@ const GROUP = {
 }
 // 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
 const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
-export function lobbyLayout(fit, { village = false } = {}) {
+export function lobbyLayout(fit) {
   const { scale, L, T, R, B, CL, CR, phone = true, corner: px } = fit
   const corner = cornerSize(scale, px)
   const top = T + Math.max(tapSize(scale), corner) // 맨 윗줄 아래부터 가운데 덩어리
-  const nameX = village ? L + LEAVE_W + GAP : L
-  // 맨 윗줄: (마을로) · 이름표 · … · 로그인 · 설정
+  // 맨 윗줄: 이름표 · … · 로그인 · 설정
   const corners = {
-    ...(village && { village: box(L, T, LEAVE_W, corner) }),
-    name: box(nameX, T, 160, corner),
+    name: box(L, T, 160, corner),
     login: box(R - corner - GAP - 268, T, 268, corner),
     settings: box(R - corner, T, corner, corner),
   }
