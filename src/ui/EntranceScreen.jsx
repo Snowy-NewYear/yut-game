@@ -1,13 +1,15 @@
 // 로비: 빠른 대전 · 방 만들기(공개/비공개) · 초대코드로 입장
 import { useEffect, useState } from 'react'
 import { Fit } from './Plank.jsx'
-import { lobbyLayout } from './lobbyLayout.js'
+import { lobbyLayout, plateScale } from './lobbyLayout.js'
 import CodeScreen from './CodeScreen.jsx'
 import LoginButtons from './LoginButtons.jsx'
 import YutSticks from './YutSticks.jsx'
 import { PixelFrame, PixelImage } from './LobbyArt.jsx'
 import SettingsButton from './SettingsButton.jsx'
 import SettingsDialog from './SettingsDialog.jsx'
+import TutorialDialog from './TutorialDialog.jsx'
+import { markTutorialSeen, tutorialSeen } from './tutorial.js'
 import { asset } from './assets.js'
 import { myCharacter, characterImage } from './characters.js'
 import { myYutRecord } from '../net/auth.js'
@@ -30,6 +32,12 @@ export default function EntranceScreen({ startMenu = null, onJoin, error, ...res
 function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut, onVillage, creating, setMenu }) {
   const [settings, setSettings] = useState(false) // 설정 창을 열었는지
   const [record, setRecord] = useState(null) // 내 승률 (이름표 아래 작은 글자)
+  // 게임 방법 창: 처음 온 사람에게는 로비에서 한 번 저절로 연다 (그 뒤로는 ? 버튼으로)
+  const [tutorial, setTutorial] = useState(() => !tutorialSeen())
+  const closeTutorial = () => {
+    markTutorialSeen()
+    setTutorial(false)
+  }
   // 로그인 상태가 바뀔 때마다 내 승률을 다시 읽는다
   useEffect(() => {
     let alive = true
@@ -55,15 +63,17 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
     <Fit>
       {(fit) => {
         const at = lobbyLayout(fit)
+        const k = plateScale(fit)
         return (
           <>
-            <NamePlate box={at.name} k={plateScale(fit)}>
+            <NamePlate box={at.name} k={k}>
               <span className="name-text">
                 <span className="name-main">{name}</span>
                 {winRateLabel(record) && <span className="name-sub">{winRateLabel(record)}</span>}
               </span>
             </NamePlate>
             <SettingsButton box={at.settings} onClick={() => setSettings(true)} />
+            <HelpButton box={at.help} onClick={() => setTutorial(true)} />
             <div className="login-corner" style={at.login}>
               {loggedIn ? (
                 onSignOut && <button type="button" className="login plain" aria-label="로그아웃" onClick={onSignOut}>
@@ -96,16 +106,9 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
       }}
     </Fit>
     {settings && <SettingsDialog onClose={() => setSettings(false)} onVillage={onVillage} />}
+    {tutorial && <TutorialDialog character={myCharacter()} onClose={closeTutorial} />}
     </>
   )
-}
-
-// 이름표를 더 키우는 배율: 휴대폰은 그대로(1). PC는 크게 하되, 화면에 실제로 보이는 배율(전체 배율 × 이 배율)이
-// 정수가 되게 맞춘다 → 픽셀 그림의 도트 크기가 고르게 나와서 테두리가 선명하다
-// (사용자 피드백 2026-12-18: "로비 프로필 크기 키우기", "프레임 선명하게")
-export function plateScale({ phone, scale }) {
-  if (phone) return 1
-  return Math.max(1, Math.round(scale * 1.5)) / scale
 }
 
 // 왼쪽 위 이름표: 내 캐릭터 + 이름 (+ 승률). 가운데만 가로로 늘어나는 픽셀 이름표 (높이 44 고정, 칸 가운데에 둔다)
@@ -127,6 +130,19 @@ function NamePlate({ box, k = 1, children }) {
       <img className="name-plate-tassel" src={asset('lobby/nameplate-tassel.png')} width="24" height="30" alt="" />
       {children}
     </div>
+  )
+}
+
+// ? 버튼 (게임 방법): 설정 버튼과 같은 보라색 버튼에 도트 물음표
+const QUESTION = '..ooooo.. .oo...oo. .oo...oo. .....oo.. ....oo... ...oo.... ...oo.... ......... ...oo.... ...oo....'.split(' ')
+function HelpButton({ box, onClick }) {
+  const icon = Math.round(box.width * 0.58)
+  return (
+    <button type="button" className="settings-button" style={box} aria-label="게임 방법" title="게임 방법" onClick={onClick}>
+      <svg viewBox="0 0 9 10" width={icon} height={icon} aria-hidden="true" shapeRendering="crispEdges">
+        {QUESTION.flatMap((row, y) => [...row].map((c, x) => (c === 'o' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+      </svg>
+    </button>
   )
 }
 

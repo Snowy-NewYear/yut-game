@@ -42,6 +42,14 @@ const cornerSize = (scale, px = CORNER) => Math.ceil(px / scale)
 
 const box = (left, top, width, height) => ({ left: Math.floor(left), top: Math.floor(top), width: Math.floor(width), height: Math.floor(height) })
 
+// 이름표를 더 키우는 배율: 휴대폰은 그대로(1). PC는 크게 하되, 화면에 실제로 보이는 배율(전체 배율 × 이 배율)이
+// 정수가 되게 맞춘다 → 픽셀 그림의 도트 크기가 고르게 나와서 테두리가 선명하다
+// (사용자 피드백 2026-12-18: "로비 프로필 크기 키우기", "프레임 선명하게")
+export function plateScale({ phone = true, scale }) {
+  if (phone) return 1
+  return Math.max(1, Math.round(scale * 1.5)) / scale
+}
+
 // 로비: 보내 주신 로비 시안의 배치와 비율을 따른다 (시안 크기 × 1.1, 휴대폰 844×390 기준 그릴 크기)
 // 왼쪽 무리(등불·현판·윷가락·캐릭터 네 마리)와 오른쪽 버튼 세 개를 한 덩어리로 화면 가운데에 둔다
 // 맨 윗줄: 왼쪽 위 구석에 이름표, 오른쪽 위 구석에 설정, 그 왼쪽에 로그인 (마을로 돌아가기는 설정 창 안에 있다)
@@ -61,8 +69,11 @@ export function lobbyLayout(fit) {
   const corner = cornerSize(scale, px)
   const top = T + Math.max(tapSize(scale), corner) // 맨 윗줄 아래부터 가운데 덩어리
   // 맨 윗줄: 이름표 · … · 로그인 · 설정
+  const name = box(L, T, 196, corner) // 이름 아래 승률 글자(승률 62% · 8승 5패)가 들어가는 폭
   const corners = {
-    name: box(L, T, 196, corner), // 이름 아래 승률 글자(승률 62% · 8승 5패)가 들어가는 폭
+    name,
+    // ? 버튼(게임 방법): 이름표 바로 오른쪽 (PC에서는 이름표가 커진 만큼 더 오른쪽). 설정 버튼과 같은 크기
+    help: box(L + Math.ceil(name.width * plateScale(fit)) + 10, T, corner, corner),
     login: box(R - corner - GAP - 268, T, 268, corner),
     settings: box(R - corner, T, corner, corner),
   }

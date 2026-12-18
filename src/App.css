@@ -2750,3 +2750,90 @@ body {
   .settings-action, .settings-close { min-height: 64px; font-size: 23px; }
   .settings-close { font-size: 27px; }
 }
+
+/* ---------- 게임 방법 창 (TutorialDialog.jsx): 설정 창과 같은 눈 덮인 보라 판 ---------- */
+.tutorial-dialog {
+  position: relative;
+  box-sizing: border-box;
+  width: min(560px, 92%);
+  max-height: 94%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 22px 18px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: #fff3db;
+}
+.tutorial-dialog > *:not(.room-frame) { position: relative; }
+.tutorial-dialog h2 { margin: 4px 0 0; font-family: var(--font-title); font-weight: 400; font-size: 26px; display: flex; align-items: baseline; gap: 10px; }
+.tutorial-count { font-family: var(--font-body); font-size: 14px; color: #cfc8ee; }
+.tutorial-x {
+  position: absolute !important;
+  top: 8px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #fff3db;
+  font-size: 22px;
+  cursor: pointer;
+}
+.tutorial-pic { display: grid; place-items: center; width: 100%; min-height: 128px; padding: 6px 0; border-radius: 12px; background: rgba(20, 10, 45, 0.35); }
+.tutorial-lines { display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.tutorial-lines p { margin: 0; font-size: 17px; line-height: 1.35; }
+.tutorial-dots { display: flex; gap: 8px; margin: 2px 0; }
+.tutorial-dots i { width: 9px; height: 9px; border-radius: 50%; background: #5d4a8e; }
+.tutorial-dots i.on { background: #ffd477; }
+.tutorial-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.tutorial-buttons .settings-action:disabled { opacity: 0.4; cursor: default; }
+.tutorial-row { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.tutorial-pair { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tutorial-pair:first-child:has(> .character-stand + .character-stand) { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 140px; }
+.tutorial-pair b { width: 100%; text-align: center; font-family: var(--font-title); font-weight: 400; font-size: 17px; color: #ffd477; }
+.tutorial-arrow { font-size: 30px; color: #ffd477; }
+.tutorial-ghost { opacity: 0.5; }
+.tutorial-glow { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 227, 110, 0.9), rgba(255, 227, 110, 0)); }
+.tutorial-badge-wrap { position: relative; }
+.tutorial-badge {
+  position: absolute;
+  top: -4px;
+  right: -14px;
+  padding: 1px 7px;
+  border: 2px solid #5a3418;
+  border-radius: 999px;
+  background: #fff3db;
+  color: #5a3418;
+  font-family: var(--font-title);
+  font-size: 14px;
+}
+.tutorial-board { width: 120px; height: 120px; image-rendering: pixelated; }
+.tutorial-finish {
+  padding: 8px 14px;
+  border: 3px solid #5a1a10;
+  border-radius: 6px;
+  background: #b94d40;
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: #fff3db;
+}
+/* 낮은 휴대폰 가로 화면: 그림과 글을 조금 작게 */
+@media (max-height: 420px) {
+  .tutorial-dialog { gap: 4px; padding: 10px 18px 12px; }
+  .tutorial-dialog h2 { font-size: 20px; }
+  .tutorial-pic { min-height: 0; padding: 2px 0; }
+  .tutorial-pic .yut-area { width: 84px !important; height: 84px !important; }
+  .tutorial-pic .character-stand { transform: scale(0.8); }
+  .tutorial-board { width: 84px; height: 84px; }
+  .tutorial-lines p { font-size: 14px; }
+  .tutorial-buttons .settings-action, .tutorial-buttons .settings-close { min-height: 40px; font-size: 16px; }
+}
+/* PC: 조금 크게 */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .tutorial-dialog { width: min(680px, 90%); gap: 12px; padding: 24px 32px 28px; }
+  .tutorial-dialog h2 { font-size: 34px; }
+  .tutorial-lines p { font-size: 21px; }
+  .tutorial-pic { min-height: 160px; }
+}

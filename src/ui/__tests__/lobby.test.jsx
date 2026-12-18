@@ -132,7 +132,7 @@ test('로비는 픽셀 그림(배경과 같은 그림체)으로 그린다: 버�
 
 test('로비에는 버튼이 세 개(설명 글 없이)와 설정 버튼이 있다', () => {
   const html = draw(<EntranceScreen name="연진" />)
-  expect(labels(html)).toEqual(['설정', '빠른 대전', '방 만들기', '초대코드로 입장'])
+  expect(labels(html)).toEqual(['설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
   expect(html).not.toContain('lobby-button-sub')
 })
 
@@ -156,7 +156,7 @@ test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면
 
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
 test('마을로 돌아가기는 로비 화면이 아니라 설정 창 안에 있다', () => {
-  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['설정', '빠른 대전', '방 만들기', '초대코드로 입장'])
+  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
   expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).not.toContain('마을로')
   expect(draw(<SettingsDialog onClose={() => {}} onVillage={() => {}} />)).toContain('마을로 돌아가기')
 })
@@ -168,7 +168,7 @@ test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 설�
 
 test('방 만들기에서는 공개/비공개만 고르고 인원은 고르지 않는다', () => {
   const html = draw(<EntranceScreen name="연진" startMenu="create" />)
-  expect(labels(html)).toEqual(['설정', '공개방', '비공개방', '뒤로'])
+  expect(labels(html)).toEqual(['설정', '게임 방법', '공개방', '비공개방', '뒤로'])
   expect(html).not.toMatch(/[234]인/)
 })
 
