@@ -4,6 +4,7 @@
 //   (기록은 서버만 쓴다. 화면에는 공개 키만 들어간다)
 import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { pickMine } from '../ui/record.js'
 
 // 로그인 설정이 다 되어 있는지 (테스트하기 쉽게 env를 받는다)
 export function isAuthConfigured(env) {
@@ -27,6 +28,19 @@ export async function freshToken(client) {
 
 // 서버에 다시 접속할 때 쓰는 최신 표 (로그인 설정이 없으면 null)
 export const getFreshToken = () => (supabase ? freshToken(supabase) : Promise.resolve(null))
+
+// 내 윷놀이 승률 (로비 이름표에 보여 준다): 로그인했으면 { wins, losses }, 손님이면 { guest: true }, 모르면 null
+// 전적 표는 직접 못 읽으므로 마을 게시판과 같은 창구(sv_winrate)를 부르고, 그중 내 줄(me)을 고른다
+export async function myYutRecord() {
+  if (!supabase) return null // 로그인 기능이 꺼져 있다
+  if (!(await freshToken(supabase))) return { guest: true }
+  try {
+    const { data, error } = await supabase.rpc('sv_winrate', { p_game: 'yut' })
+    return error ? null : pickMine(data)
+  } catch {
+    return null
+  }
+}
 
 // Supabase의 로그인 정보 → 이 게임에 필요한 것만 ({ token, userId } 또는 null)
 const toSession = (s) => (s ? { token: s.access_token, userId: s.user.id } : null)

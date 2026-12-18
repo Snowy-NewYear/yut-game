@@ -1,15 +1,17 @@
 // 로비: 빠른 대전 · 방 만들기(공개/비공개) · 초대코드로 입장
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Fit } from './Plank.jsx'
 import { lobbyLayout } from './lobbyLayout.js'
 import CodeScreen from './CodeScreen.jsx'
 import LoginButtons from './LoginButtons.jsx'
 import YutSticks from './YutSticks.jsx'
-import { PixelFrame, PixelImage, RoomFrame } from './LobbyArt.jsx'
+import { PixelFrame, PixelImage } from './LobbyArt.jsx'
 import SettingsButton from './SettingsButton.jsx'
 import SettingsDialog from './SettingsDialog.jsx'
 import { asset } from './assets.js'
 import { myCharacter, characterImage } from './characters.js'
+import { myYutRecord } from '../net/auth.js'
+import { winRateLabel } from './record.js'
 
 // 현판 아래에 놓인 윷가락과 양옆 받침대 위의 캐릭터 (장식). 순서: 왼쪽 위·아래, 오른쪽 위·아래
 const DECO_STICKS = { faces: [true, false, true, true], out: [false, false, false, false] }
@@ -27,6 +29,15 @@ export default function EntranceScreen({ startMenu = null, onJoin, error, ...res
 
 function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut, onVillage, creating, setMenu }) {
   const [settings, setSettings] = useState(false) // 설정 창을 열었는지
+  const [record, setRecord] = useState(null) // 내 승률 (이름표 아래 작은 글자)
+  // 로그인 상태가 바뀔 때마다 내 승률을 다시 읽는다
+  useEffect(() => {
+    let alive = true
+    myYutRecord().then((r) => alive && setRecord(r))
+    return () => {
+      alive = false
+    }
+  }, [loggedIn])
   // 방 만들기를 누르면 같은 자리의 팻말이 공개방/비공개방으로 바뀐다. 인원은 대기실에서 방장이 컴퓨터로 조절한다
   const items = creating
     ? [
@@ -46,9 +57,10 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
         const at = lobbyLayout(fit)
         return (
           <>
-            <NamePlate box={at.name}>
+            <NamePlate box={at.name} k={plateScale(fit)}>
               <span className="name-text">
                 <span className="name-main">{name}</span>
+                {winRateLabel(record) && <span className="name-sub">{winRateLabel(record)}</span>}
               </span>
             </NamePlate>
             <SettingsButton box={at.settings} onClick={() => setSettings(true)} />
@@ -88,12 +100,28 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
   )
 }
 
-// 왼쪽 위 이름표: 내 캐릭터 + 이름. 가운데만 가로로 늘어나는 픽셀 이름표 (높이 44 고정, 칸 가운데에 둔다)
-function NamePlate({ box, children }) {
+// 이름표를 더 키우는 배율: 휴대폰은 그대로(1). PC는 크게 하되, 화면에 실제로 보이는 배율(전체 배율 × 이 배율)이
+// 정수가 되게 맞춘다 → 픽셀 그림의 도트 크기가 고르게 나와서 테두리가 선명하다
+// (사용자 피드백 2026-12-18: "로비 프로필 크기 키우기", "프레임 선명하게")
+export function plateScale({ phone, scale }) {
+  if (phone) return 1
+  return Math.max(1, Math.round(scale * 1.5)) / scale
+}
+
+// 왼쪽 위 이름표: 내 캐릭터 + 이름 (+ 승률). 가운데만 가로로 늘어나는 픽셀 이름표 (높이 44 고정, 칸 가운데에 둔다)
+// k: 이름표만 더 키우는 배율 (왼쪽 위 구석을 기준으로 키운다)
+function NamePlate({ box, k = 1, children }) {
+  const top = k === 1 ? box.top + Math.floor((box.height - 44) / 2) : box.top
   return (
     <div
       className="name-plate"
-      style={{ left: box.left, top: box.top + Math.floor((box.height - 44) / 2), width: box.width, borderImageSource: `url(${asset('lobby/nameplate.png')})` }}
+      style={{
+        left: box.left,
+        top,
+        width: box.width,
+        borderImageSource: `url(${asset('lobby/nameplate.png')})`,
+        transform: k === 1 ? undefined : `scale(${k})`,
+      }}
     >
       <img className="name-plate-char" src={characterImage(myCharacter())} width="30" height="30" alt="" />
       <img className="name-plate-tassel" src={asset('lobby/nameplate-tassel.png')} width="24" height="30" alt="" />
@@ -113,11 +141,12 @@ function Stand({ box, animal, color }) {
 }
 
 // 로비 버튼: 금테 두른 크림색 픽셀 판. icon: 작은 그림 이름, sub: 작은 설명 글
-// main: 가장 중요한 버튼(빠른 대전)은 윷 던지기·시작처럼 주황색 판에 눈이 쌓인 모양
+// main: 가장 중요한 버튼(빠른 대전)은 같은 판을 윷 던지기·시작처럼 주황색으로
 function LobbyButton({ box, label, sub, icon, main = false, onClick }) {
   return (
     <button type="button" aria-label={label} className={main ? 'lobby-button main' : 'lobby-button'} style={box} onClick={onClick}>
-      {main ? <RoomFrame name="main-button" /> : <PixelFrame name="button" />}
+      {/* 빠른 대전은 다른 버튼과 같은 그림을 주황으로 칠한 판 (scripts/make-main-button.py) */}
+      <PixelFrame name={main ? 'button-main' : 'button'} />
       {icon && <PixelImage name={`icon-${icon}`} drawn={[34, 34]} width={Math.round(box.height * 0.55)} />}
       <span className="lobby-button-text">
         <span className="lobby-button-label">{label}</span>

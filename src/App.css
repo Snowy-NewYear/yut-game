@@ -1575,6 +1575,7 @@ body {
 /* 왼쪽 위 이름표: 픽셀 이름표 그림(lobby/nameplate.png)의 왼쪽(동그란 자리)·오른쪽 끝은 그대로, 가운데만 가로로 늘린다 */
 .name-plate {
   position: absolute;
+  transform-origin: 0 0; /* PC에서 크게 할 때 왼쪽 위 구석을 기준으로 */
   box-sizing: border-box;
   height: 44px;
   display: flex;
@@ -1787,14 +1788,10 @@ body {
   image-rendering: pixelated;
 }
 
-/* 빠른 대전: 윷 던지기·시작과 같은 주황색 판(frames.js의 main-button, 위에 눈). 크림색 버튼 그림과 같은 크기로 보이게 조금 넓힌다 */
+/* 빠른 대전: 크림색 버튼과 같은 그림을 주황으로 칠한 판(lobby/button-main.png). 글씨는 크림색 */
 .lobby-button.main {
   color: #fff3db;
   text-shadow: 0 2px 0 #7a2a12;
-}
-
-.lobby-button.main > .room-frame {
-  inset: -9px -9px -11px;
 }
 
 /* 로비의 "← 마을로": 대기실 나가기와 같은 남색 판. 실제 화면 38px 높이 (누르는 범위는 44px) */
@@ -2684,4 +2681,19 @@ body {
   margin-top: 2px;
   padding: 0 14px;
   font-size: 14px;
+}
+
+/* PC(큰 화면) 설정 창: 크게 (사용자 피드백 2026-12-18: "설정창 크기 키우기") */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .settings-dialog { width: min(540px, 90%); gap: 16px; padding: 26px 34px 30px; }
+  .settings-dialog h2 { font-size: 36px; margin: 6px 0 6px; }
+  .settings-row { grid-template-columns: 84px 1fr 48px; gap: 16px; min-height: 60px; font-size: 23px; }
+  .settings-value { font-size: 21px; }
+  .settings-row input[type='range'] { height: 56px; }
+  .settings-row input[type='range']::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; }
+  .settings-row input[type='range']::-webkit-slider-thumb { width: 36px; height: 36px; margin-top: -11px; }
+  .settings-row input[type='range']::-moz-range-thumb { width: 28px; height: 28px; }
+  .settings-actions { gap: 14px; }
+  .settings-action, .settings-close { min-height: 64px; font-size: 23px; }
+  .settings-close { font-size: 27px; }
 }

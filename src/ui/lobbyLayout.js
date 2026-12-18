@@ -62,7 +62,7 @@ export function lobbyLayout(fit) {
   const top = T + Math.max(tapSize(scale), corner) // 맨 윗줄 아래부터 가운데 덩어리
   // 맨 윗줄: 이름표 · … · 로그인 · 설정
   const corners = {
-    name: box(L, T, 160, corner),
+    name: box(L, T, 196, corner), // 이름 아래 승률 글자(승률 62% · 8승 5패)가 들어가는 폭
     login: box(R - corner - GAP - 268, T, 268, corner),
     settings: box(R - corner, T, corner, corner),
   }
