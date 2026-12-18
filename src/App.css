@@ -2852,6 +2852,11 @@ body {
   image-rendering: pixelated;
 }
 
+/* 폭죽 불꽃에 밤하늘색 얇은 테두리 (그림처럼 또렷하게) */
+.win-firework {
+  filter: drop-shadow(1px 1px 0 rgba(28, 20, 80, 0.8));
+}
+
 .win-hero {
   position: absolute;
   z-index: 1;

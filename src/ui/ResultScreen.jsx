@@ -36,37 +36,42 @@ function Pixels({ rows, colors, className, style }) {
   )
 }
 
-// 폭죽 한 송이: 가운데에서 8방향으로 뻗는 점선 + 끝의 작은 점
+// 폭죽 한 송이 (25×25칸): 가운데에서 10갈래 불꽃이 뻗어 나가다가 끝이 살짝 아래로 처진다
+// C 안쪽(진한 색) → A 가운데 → B 끝(밝은 색), D 둘레에 흩어진 작은 불똥
 const BURST = (() => {
   const n = 25
-  const grid = Array.from({ length: n }, () => Array(n).fill('.'))
   const c = 12
+  const grid = Array.from({ length: n }, () => Array(n).fill('.'))
   const put = (x, y, ch) => {
     if (x >= 0 && y >= 0 && x < n && y < n) grid[y][x] = ch
   }
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-    const diag = dx !== 0 && dy !== 0
-    const far = diag ? 8 : 11
-    for (let d = 3; d <= far - 2; d++) if (d !== 6) put(c + dx * d, c + dy * d, 'A')
-    put(c + dx * far, c + dy * far, 'B')
-    put(c + dx * (far - 1), c + dy * (far - 1), 'B')
+  for (let i = 0; i < 10; i++) {
+    const angle = ((i * 36 + 10) * Math.PI) / 180
+    const far = i % 2 === 0 ? 10.5 : 8.5 // 긴 갈래와 짧은 갈래를 번갈아
+    for (let t = 4.2; t <= far; t += 0.2) {
+      const x = Math.round(c + Math.cos(angle) * t)
+      const y = Math.round(c + Math.sin(angle) * t + 0.03 * t * t) // 끝으로 갈수록 아래로 처짐
+      put(x, y, t > far - 1.6 ? 'B' : t < 5.6 ? 'C' : 'A')
+    }
   }
-  // 대각선 사이의 작은 불꽃
-  for (const [dx, dy] of [[2, 1], [1, 2], [-2, 1], [-1, 2], [2, -1], [1, -2], [-2, -1], [-1, -2]]) {
-    put(c + dx * 3, c + dy * 3, 'B')
-    put(c + dx * 4, c + dy * 4, 'A')
+  put(c, c, 'B') // 가운데 불씨
+  // 둘레의 불똥: 갈래 사이 바깥쪽에 하나씩
+  for (let i = 0; i < 10; i++) {
+    const angle = ((i * 36 + 28) * Math.PI) / 180
+    const r = i % 3 === 0 ? 11.5 : 9.5
+    if (i % 2 === 1) put(Math.round(c + Math.cos(angle) * r), Math.round(c + Math.sin(angle) * r + 2), 'D')
   }
   return grid.map((r) => r.join(''))
 })()
 
 const FIREWORKS = [
-  // 자리(화면 너비·높이에 대한 %), 크기(px), 색, 늦게 시작(초)
-  { x: 27, y: 22, size: 210, color: ['#ffd451', '#fff3a8'], delay: 0 },
-  { x: 74, y: 22, size: 190, color: ['#ff8a7a', '#ffd0c4'], delay: 0.8 },
-  { x: 11, y: 42, size: 140, color: ['#8fe3c4', '#e2fff2'], delay: 1.5 },
-  { x: 89, y: 40, size: 150, color: ['#c9a2ff', '#f0e4ff'], delay: 2.1 },
-  { x: 60, y: 9, size: 120, color: ['#ffd451', '#ffffff'], delay: 2.7 },
-  { x: 40, y: 8, size: 110, color: ['#ff8a7a', '#ffffff'], delay: 1.2 },
+  // 자리(화면 너비·높이에 대한 %), 크기(px), 색(가운데·끝·안쪽·불똥), 늦게 시작(초)
+  { x: 27, y: 22, size: 115, color: ['#ffc83d', '#fff09a', '#f08a1c', '#ffd9a0'], delay: 0 },
+  { x: 74, y: 22, size: 145, color: ['#ff7f6e', '#ffc2b5', '#e0483a', '#ffb3a6'], delay: 0.8 },
+  { x: 11, y: 42, size: 110, color: ['#6fdcb4', '#d6fff0', '#2fa883', '#c4f5e2'], delay: 1.5 },
+  { x: 89, y: 40, size: 160, color: ['#b98cff', '#eee0ff', '#7d54d6', '#e0ccff'], delay: 2.1 },
+  { x: 60, y: 9, size: 95, color: ['#ffc83d', '#ffffff', '#f08a1c', '#fff3c4'], delay: 2.7 },
+  { x: 40, y: 8, size: 90, color: ['#ff7f6e', '#ffffff', '#e0483a', '#ffd6cc'], delay: 1.2 },
 ]
 
 // 반짝이 (작은 십자 별)
@@ -111,7 +116,7 @@ export default function ResultScreen({ winner, pieces = 4, onBack }) {
                 <Pixels
                   key={i}
                   rows={BURST}
-                  colors={{ A: f.color[0], B: f.color[1] }}
+                  colors={{ A: f.color[0], B: f.color[1], C: f.color[2], D: f.color[3] }}
                   className="win-firework"
                   style={{ left: `${f.x}%`, top: `${f.y}%`, width: f.size, height: f.size, animationDelay: `${f.delay}s` }}
                 />
