@@ -7,7 +7,7 @@ import { gameLayout } from '../gameLayout.js'
 import PlayerBar from '../PlayerBar.jsx'
 import ResultScreen from '../ResultScreen.jsx'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
-import { AURA_COLORS } from '../aura.js'
+import { GLOW } from '../aura.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
 
 const count = (html, re) => (html.match(re) ?? []).length
@@ -136,11 +136,11 @@ test('플레이어 바와 출발 대기도 받침대 위 캐릭터로 보여 준
   expect(draw(<HomeDock state={s} />)).toContain('chars/dog.png')
 })
 
-test('출발 대기: 아우라 색은 받침대 색(대기실 자리 색)을 따른다', () => {
-  // 0번 플레이어가 대기실에서 초록 자리였던 경우
+test('출발 대기: 반짝임은 누구 말이든 같은 밝은 금빛이다', () => {
+  // 0번 플레이어가 대기실에서 초록 자리였던 경우에도
   const s = createGame(['가', '나'], [{ color: PLAYER_COLORS[2] }, { color: PLAYER_COLORS[0] }])
   const html = draw(<HomeDock state={s} clickablePieceIds={[0]} />)
-  expect(html).toContain(`--g:${AURA_COLORS[2]}`)
+  expect(html).toContain(`--g:${GLOW}`)
 })
 
 test('출발 대기: 말 3개 게임은 칸 3개를 한 줄로, "대기 말" 글자와 함께', () => {

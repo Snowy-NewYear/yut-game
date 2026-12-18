@@ -72,15 +72,24 @@ button {
 /* 말 */
 /* 업은 말 개수 배지 */
 .piece-count rect {
-  fill: #26221d;
-  shape-rendering: crispEdges;
+  fill: #fff3db;
+  stroke: #5a3418;
+  stroke-width: 3;
+}
+
+.piece-count .badge-shadow {
+  fill: #5a3418;
 }
 
 .piece-count text {
-  fill: #fff;
-  font-size: 30px;
-  font-weight: 700;
+  fill: #5a3418;
+  font-family: var(--font-title);
+  font-size: 24px;
   text-anchor: middle;
+}
+
+.piece-count .times {
+  font-size: 18px;
 }
 
 .piece.clickable {

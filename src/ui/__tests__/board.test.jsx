@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import Board, { BODY_CY, BODY_RY } from '../Board.jsx'
 import { BOARD_H, BOARD_W, POINTS, BOARD_ART } from '../boardLayout.js'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
-import { AURA_COLORS, auraOf } from '../aura.js'
+import { GLOW } from '../aura.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
 
 const draw = (props) => renderToStaticMarkup(<Board hitRadius={56} {...props} />)
@@ -121,15 +121,20 @@ test('세로로 붙어 있는 말: 앞 말의 누르는 영역이 뒤 말의 몸
   }
 })
 
-test('아우라 색은 받침대 색(대기실 자리 색)을 따른다: 차례 순서와 상관없이', () => {
-  // 0번 플레이어가 대기실에서 파란 자리였던 경우
+test('발밑 반짝임은 누구 말이든 같은 밝은 금빛이다', () => {
+  // 0번 플레이어가 대기실에서 파란 자리였던 경우에도
   const blue = PLAYER_COLORS[1]
   const s = setPiece(createGame(['가', '나'], [{ color: blue }, { color: PLAYER_COLORS[0] }]), 0, 'board', 5, [0, 5])
   const html = draw({ state: s, clickablePieceIds: [0] })
   const id = html.match(/class="aura"[^>]*fill="url\(#([^)]+)\)"/)[1]
   const grad = html.match(new RegExp(`<radialGradient id="${id}">.*?</radialGradient>`))[0]
-  expect(grad).toContain(`stop-color="${auraOf(blue)}"`)
-  expect(auraOf(blue)).toBe(AURA_COLORS[1])
+  expect(grad).toContain(`stop-color="${GLOW}"`)
+})
+
+test('갈 곳의 누르는 영역은 반투명한 말의 몸통 자리에 있다', () => {
+  const targets = [{ key: '0', to: 2, finishes: false, stacks: false, resultLabel: '개', label: '개: 2번 칸으로 이동' }]
+  const html = draw({ state: createGame(['가', '나']), targets })
+  expect(html).toMatch(new RegExp(`<ellipse rx="56" ry="${BODY_RY}" cy="${BODY_CY}" class="hit"`))
 })
 
 test('말을 고르면 갈 칸마다 그 말이 반투명하게 미리 서 있다', () => {

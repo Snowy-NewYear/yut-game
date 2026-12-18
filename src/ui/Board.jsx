@@ -2,7 +2,7 @@
 // 규칙 판단은 하지 않는다. 어떤 말을 누를 수 있고 어디로 갈 수 있는지는 GameScreen이 알려 준다.
 import { POINTS, BOARD_W, BOARD_H, BOARD_ART } from './boardLayout.js'
 import { getGroupAt } from '../rules/game.js'
-import { auraOf } from './aura.js'
+import { GLOW } from './aura.js'
 import { asset } from './assets.js'
 import { characterImage, CHARACTERS } from './characters.js'
 import { pedestalOf } from './CharacterStand.jsx'
@@ -63,14 +63,12 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
 
       {/* 발밑 빛 고리: 고를 수 있는 말은 은은하게 깜빡이고, 고른 말은 켜진 채로 있다. 다른 말을 가리지 않게 말보다 먼저 그린다 */}
       <defs>
-        {/* 아우라 색은 받침대 색(대기실 자리 색)을 따른다 */}
-        {state.players.map((player, owner) => (
-          <radialGradient key={owner} id={`aura-${owner}`}>
-            <stop offset="0.38" stopColor={auraOf(player.color)} stopOpacity="0.15" />
-            <stop offset="0.7" stopColor={auraOf(player.color)} stopOpacity="1" />
-            <stop offset="0.98" stopColor={auraOf(player.color)} stopOpacity="0" />
-          </radialGradient>
-        ))}
+        {/* 빛 색은 누구 말이든 같은 밝은 금빛 (aura.js의 GLOW) */}
+        <radialGradient id="aura-glow">
+          <stop offset="0.38" stopColor={GLOW} stopOpacity="0.15" />
+          <stop offset="0.7" stopColor={GLOW} stopOpacity="1" />
+          <stop offset="0.98" stopColor={GLOW} stopOpacity="0" />
+        </radialGradient>
       </defs>
       {BACK_TO_FRONT.map((pos) => {
         const leader = getGroupAt(state, pos)[0]
@@ -79,7 +77,7 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
         if (!selected && !clickablePieceIds.includes(leader.id)) return null
         return (
           <g key={`aura-${pos}`} transform={placeAt(POINTS[pos])}>
-            <ellipse className={selected ? 'aura on' : 'aura'} cy={8} rx={58} ry={26} fill={`url(#aura-${leader.owner})`} />
+            <ellipse className={selected ? 'aura on' : 'aura'} cy={8} rx={58} ry={26} fill="url(#aura-glow)" />
           </g>
         )
       })}
@@ -153,17 +151,13 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
               </g>
             )}
             {t.stacks && <text y={p.y < 100 ? 60 : -38} className="target-text stack-text">업기</text>}
-            <Hit radius={hitRadius} />
+            {/* 누르는 영역은 칸 자리가 아니라 반투명한 말의 몸통 (보이는 말을 누르면 된다. 사용자 피드백 2026-12-18) */}
+            <ellipse rx={hitRadius} ry={BODY_RY} cy={BODY_CY} className="hit" />
           </g>
         )
       })}
     </svg>
   )
-}
-
-// 손가락으로 누르기 쉽게 넓힌 투명한 영역. 위아래 칸이 촘촘하므로 납작하게 해서 옆 칸을 덮지 않는다
-function Hit({ radius }) {
-  return <ellipse rx={radius} ry={Math.round(radius * 0.7)} className="hit" />
 }
 
 // 한 칸씩 움직이는 말: 자리와 크기가 함께 부드럽게 바뀐다 (App.css)
@@ -179,7 +173,7 @@ function MovingPiece({ p, at, count, player }) {
 }
 
 // 윷판 위의 말 하나: 색 받침대(public/lobby/ped-*.png, 둘레 여백 12칸 빼고 40×17칸) 위에 선 캐릭터. 칸 가운데가 (0, 0)
-// 받침대 색으로 누구 말인지 구분한다. count: 업은 말 개수 (2개부터 오른쪽 위에 작은 배지)
+// 받침대 색으로 누구 말인지 구분한다. count: 업은 말 개수 (2개부터 오른쪽 위에 "×2" 동그란 배지)
 function BoardPiece({ player, count }) {
   const character = CHARACTERS.includes(player.character) ? player.character : 'rabbit'
   return (
@@ -189,9 +183,14 @@ function BoardPiece({ player, count }) {
       </svg>
       <image href={characterImage(character)} x={-38} y={-70} width="76" height="76" className="pixel-image-svg" />
       {count > 1 && (
+        // 크림색 동글 배지 + 갈색 테두리 (예전 검은 네모 "2"가 안 어울린다는 피드백 2026-12-18)
         <g className="piece-count">
-          <rect x="18" y="-70" width="32" height="32" />
-          <text x="34" y="-45">{count}</text>
+          <rect x="14" y="-74" width="44" height="30" rx="15" className="badge-shadow" />
+          <rect x="14" y="-78" width="44" height="30" rx="15" />
+          <text x="36" y="-55">
+            <tspan className="times">×</tspan>
+            {count}
+          </text>
         </g>
       )}
     </g>
