@@ -1,12 +1,13 @@
 // 오른쪽 조작부: 다섯 묶음을 위에서 아래로 같은 간격으로 놓는다 (높이는 gameLayout.js의 parts)
 //  ① 차례 + 남은 시간(숫자 + 막대)  ② 나무판(윷가락)  ③ 모인 결과 칸들  ④ 출발 대기 말  ⑤ 게이지 + 버튼(또는 안내 문구)
-// stage: 'throw'(던지기) | 'pick'(말 고르기) | 'target'(갈 곳 고르기) | 'wait'(기다림)
+// stage: 'throw'(던지기) | 'pick'(말 고르기) | 'target'(갈 곳 고르기) | 'wait'(기다림) | 'manual'(내 차례 자동 진행 중 → [자동 진행 끄기])
 // message: 규칙 안내(낙, 잡기 등). 바뀐 뒤 잠깐만 나무판 위에 보인다. messageKey가 바뀌면 같은 문구도 다시 보인다
 // sticksProps: YutSticks에 그대로 넘기는 값, matSize: 나무판 크기, buttonHeight: 버튼 높이 (px)
 // parts: 묶음별 높이 { head, timeBar, inner, pool, dock, gauge }
 // dock: 출발 대기 말 줄 (HomeDock)
 import { useEffect, useState } from 'react'
 import ThrowButton from './ThrowButton.jsx'
+import { RoomFrame } from './LobbyArt.jsx'
 import YutSticks from './YutSticks.jsx'
 import { RESULT_LABELS } from '../rules/yut.js'
 
@@ -16,7 +17,7 @@ const TURN_SECONDS = 15
 // parts를 받지 못했을 때(검사 등) 쓰는 높이
 const PARTS = { head: 22, timeBar: 6, inner: 4, pool: 30, dock: 36, gauge: 8 }
 
-export default function ThrowPanel({ title, seconds, auto, message, messageKey, pool, stage, sticksProps, matSize, buttonHeight, parts = PARTS, unit = 2, onThrow, waitingText, dock }) {
+export default function ThrowPanel({ title, seconds, auto, message, messageKey, pool, stage, sticksProps, matSize, buttonHeight, parts = PARTS, unit = 2, onThrow, onManual, waitingText, dock }) {
   const [holding, setHolding] = useState(false) // 던지기 버튼을 누르고 있는지
   const timed = seconds !== null && seconds !== undefined && !auto
   return (
@@ -80,6 +81,13 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
         </div>
         <div className="action" style={{ height: buttonHeight }}>
           {stage === 'throw' && <ThrowButton onHold={setHolding} onThrow={onThrow} unit={unit} />}
+          {stage === 'manual' && (
+            // 윷 던지기 버튼 자리에 같은 모양으로. 누르면 바로 내가 이어서 둔다
+            <button type="button" className="throw manual" onClick={onManual}>
+              <RoomFrame name="throw" unit={unit} />
+              <span className="room-text">자동 진행 끄기</span>
+            </button>
+          )}
           {stage === 'pick' && <p className="say">반짝이는 말을 누르세요</p>}
           {stage === 'target' && <p className="say">갈 곳을 누르세요. 판 밖을 누르면 취소돼요</p>}
           {stage === 'wait' && <p className="say">{waitingText}</p>}

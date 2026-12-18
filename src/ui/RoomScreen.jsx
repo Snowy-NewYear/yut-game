@@ -130,7 +130,8 @@ export default function RoomScreen({ view, onStart, onLeave, onVillage, onBot, o
   )
 }
 
-// 왼쪽 위 초대코드: [초대코드 4F7K ⧉]. 복사 버튼을 누르면 코드를 복사하고 잠깐 "복사했어요"를 보여 준다
+// 왼쪽 위 초대코드: [초대코드 4F7K ⧉]. 복사 버튼을 누르면 코드를 복사하고 잠깐 체크 표시(✓)로 바뀐다
+// (사용자 피드백 2026-12-18: "초대코드 복사 눌렀을 때 체크 표시로 바뀌도록". 예전에는 "복사했어요" 글자)
 // compact: 좁은 휴대폰에서는 "초대코드" 글자를 빼고 [4F7K ⧉]만 보여 준다
 function InviteCode({ box, code, compact = false }) {
   const [copied, setCopied] = useState(false)
@@ -152,8 +153,8 @@ function InviteCode({ box, code, compact = false }) {
       <span className="room-code-text" role="img" aria-label={`초대코드 ${code.split('').join(' ')}`}>
         {code}
       </span>
-      <button type="button" className="room-copy" aria-label="초대코드 복사" onClick={copy}>
-        {copied ? <span className="room-copied">복사했어요</span> : <CopyIcon />}
+      <button type="button" className={copied ? 'room-copy done' : 'room-copy'} aria-label={copied ? '복사했어요' : '초대코드 복사'} onClick={copy}>
+        {copied ? <CheckIcon /> : <CopyIcon />}
       </button>
     </div>
   )
@@ -164,6 +165,15 @@ function CopyIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 11 11" shapeRendering="crispEdges" aria-hidden="true">
       <path d="M3 0h8v8h-2v-1h1v-6h-6v1h-1z M0 3h8v8h-8z M1 4v6h6v-6z" fillRule="evenodd" />
+    </svg>
+  )
+}
+
+// 체크 그림 (도트): 복사했을 때
+function CheckIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 11 11" shapeRendering="crispEdges" aria-hidden="true">
+      <path d="M9 2h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-2h2v1h1v1h1v-1h1v-1h1v-1h1z" />
     </svg>
   )
 }

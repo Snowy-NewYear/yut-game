@@ -226,3 +226,28 @@ test('말 개수를 받아 게임을 만든다', () => {
   expect(pieceCount(match.view().state)).toBe(3)
   expect(match.view().state.pieces.length).toBe(6)
 })
+
+test('자동 진행 끄기: 시간 초과로 컴퓨터가 두던 내 차례를 다시 내가 둔다', () => {
+  const { match } = setup()
+  vi.advanceTimersByTime(15000)
+  expect(match.view().auto).toBe(true)
+  expect(match.takeBack('b')).toBe(false) // 내 차례가 아니면 안 된다
+  expect(match.takeBack('a')).toBe(true)
+  const v = match.view()
+  expect(v.auto).toBe(false)
+  expect(v.turnMsLeft).toBe(15000) // 다시 15초
+  vi.advanceTimersByTime(1000) // 컴퓨터는 더 이상 대신 던지지 않는다
+  expect(match.view().throwSeq).toBe(0)
+  expect(match.act('a', { type: 'throw' })).toBe(true)
+  expect(match.takeBack('a')).toBe(false) // 자동 진행 중이 아니면 할 것이 없다
+})
+
+test('자동 진행 끄기: 다시 접속한 뒤에도 그 차례를 바로 이어서 둘 수 있다', () => {
+  const { match } = setup()
+  match.setConnected('a', false)
+  expect(match.takeBack('a')).toBe(false) // 끊긴 동안에는 안 된다
+  match.setConnected('a', true)
+  expect(match.view().auto).toBe(true)
+  expect(match.takeBack('a')).toBe(true)
+  expect(match.act('a', { type: 'throw' })).toBe(true)
+})

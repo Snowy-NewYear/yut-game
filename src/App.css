@@ -2078,9 +2078,8 @@ body {
   fill: currentColor;
 }
 
-.room-copied {
-  font-size: 13px;
-  white-space: nowrap;
+/* 복사했으면 금빛 체크 */
+.room-copy.done {
   color: #ffd477;
 }
 

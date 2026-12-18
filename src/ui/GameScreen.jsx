@@ -42,9 +42,10 @@ const EFFECT_MS = 1100
 // - view: 서버가 보낸 게임 모습 { state, seats, auto, turnMsLeft, throwSeq }
 // - mySeat: 내 자리 번호
 // - onAction(action): { type: 'throw' } 또는 { type: 'move', move: { resultIndex, pieceId, route } }
+// - onManual(): 자동 진행 끄기 (컴퓨터가 대신 두던 내 차례를 내가 이어서 둔다)
 // - onLeave(): 게임 나가기 (로비로)
 // - onVillage(): 게임을 나가 마을로 돌아가기 (마을 안에서 열렸을 때만 있다)
-export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage }) {
+export default function GameScreen({ view, mySeat, onAction, onManual, onLeave, onVillage }) {
   const [shown, setShown] = useState(view) // 지금 화면에 그리는 모습 (굴러가는 동안은 이전 모습)
   const [rollingSticks, setRollingSticks] = useState(null) // 굴러가는 중이면 새 윷가락 모양
   const [rollKey, setRollKey] = useState(0)
@@ -193,8 +194,17 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
   const [leaving, setLeaving] = useState(null) // 정말 나갈지 묻는 중이면 어디로 나가는지 ('lobby' | 'village')
 
   // 버튼 자리에 무엇을 보여 줄지
-  const stage =
-    canAct && state.phase === 'throw' ? 'throw' : moves.length === 0 ? 'wait' : pickedPiece === null ? 'pick' : 'target'
+  // 내 차례인데 컴퓨터가 대신 두는 중(시간 초과, 다시 접속)이면 [자동 진행 끄기]
+  const autoMine = isMe && shown.auto && seats[mySeat]?.status === 'playing' && state.phase !== 'over'
+  const stage = autoMine
+    ? 'manual'
+    : canAct && state.phase === 'throw'
+      ? 'throw'
+      : moves.length === 0
+        ? 'wait'
+        : pickedPiece === null
+          ? 'pick'
+          : 'target'
   const waitingText = rolling ? '던지는 중…' : moving ? '말이 움직이는 중…' : isMe ? '' : `${player.name}의 차례를 기다리는 중…`
 
   return (
@@ -253,6 +263,7 @@ export default function GameScreen({ view, mySeat, onAction, onLeave, onVillage 
             />
           }
           onThrow={() => act({ type: 'throw' })}
+          onManual={onManual}
           waitingText={waitingText}
         />
       </aside>

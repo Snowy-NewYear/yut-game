@@ -164,6 +164,17 @@ export function createMatch({
       return true
     },
 
+    // 자동 진행 끄기: 컴퓨터가 대신 두던 내 차례를 지금부터 내가 직접 둔다. 받아들였으면 true
+    // (시간 초과나 다시 접속해서 자동 진행 중일 때 화면의 [자동 진행 끄기] 버튼. 사용자 피드백 2026-12-18)
+    // 컴퓨터가 지금 하던 동작(굴림·이동)은 연출이 끝날 때까지 기다린 뒤, 다시 15초를 준다
+    takeBack(playerId) {
+      const i = indexOf(playerId)
+      if (ended || i !== state.current || seatInfo[i].status !== 'playing' || !autoThisTurn) return false
+      autoThisTurn = false
+      afterChange(true)
+      return true
+    },
+
     // 접속이 끊기거나 다시 이어졌을 때
     setConnected(playerId, connected) {
       const i = indexOf(playerId)

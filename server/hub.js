@@ -310,6 +310,11 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       const entry = matches.get(person.matchId)
       if (entry && person.place === 'game') entry.match.act(person.playerId, action)
     })
+    // 자동 진행 끄기 (컴퓨터가 대신 두던 내 차례를 내가 이어서)
+    on('game:manual', () => {
+      const entry = matches.get(person.matchId)
+      if (entry && person.place === 'game') entry.match.takeBack(person.playerId)
+    })
     on('game:resume', () => {
       const entry = matches.get(person.matchId)
       if (!entry || !person.offer) return

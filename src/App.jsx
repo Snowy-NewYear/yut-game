@@ -108,6 +108,7 @@ function Online({ identity, auth }) {
         view={server.game}
         mySeat={server.game.mySeat}
         onAction={(action) => send('game:action', { action })}
+        onManual={() => send('game:manual')}
         onLeave={() => send('game:leave')}
         onVillage={
           inVillage
