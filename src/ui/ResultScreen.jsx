@@ -1,11 +1,12 @@
 // 결과 화면: 우승자를 보여 준다 (사람이 모두 나가 끝난 게임이면 winner가 null)
 // - 우승 캐릭터가 받침대 위에 크게 서고, 머리에 픽셀 왕관을 쓴다
-// - 뒤에서 픽셀 폭죽이 번갈아 터지고 반짝이가 깜빡인다 (움직임 줄이기를 켠 사람에게는 멈춘 그림)
+// - 양옆에서 픽셀 폭죽이 번갈아 터지고 반짝이가 깜빡인다 (움직임 줄이기를 켠 사람에게는 멈춘 그림)
 // pieces: 그 게임의 말 개수 (3 또는 4). 서버가 결과와 함께 알려 준다
 import NoticeScreen from './NoticeScreen.jsx'
 import CharacterStand from './CharacterStand.jsx'
 import { Fit, Plank, PlankButton } from './Plank.jsx'
 import { CHARACTERS } from './characters.js'
+import { asset } from './assets.js'
 
 // 왕관 그림 (한 글자 = 한 칸). G 금색, W 밝은 금색, D 진한 금색, R 빨간 보석
 const CROWN = [
@@ -36,51 +37,22 @@ function Pixels({ rows, colors, className, style }) {
   )
 }
 
-// 폭죽 한 송이 (25×25칸): 가운데에서 10갈래 불꽃이 뻗어 나가다가 끝이 살짝 아래로 처진다
-// C 안쪽(진한 색) → A 가운데 → B 끝(밝은 색), D 둘레에 흩어진 작은 불똥
-const BURST = (() => {
-  const n = 25
-  const c = 12
-  const grid = Array.from({ length: n }, () => Array(n).fill('.'))
-  const put = (x, y, ch) => {
-    if (x >= 0 && y >= 0 && x < n && y < n) grid[y][x] = ch
-  }
-  for (let i = 0; i < 10; i++) {
-    const angle = ((i * 36 + 10) * Math.PI) / 180
-    const far = i % 2 === 0 ? 10.5 : 8.5 // 긴 갈래와 짧은 갈래를 번갈아
-    for (let t = 4.2; t <= far; t += 0.2) {
-      const x = Math.round(c + Math.cos(angle) * t)
-      const y = Math.round(c + Math.sin(angle) * t + 0.03 * t * t) // 끝으로 갈수록 아래로 처짐
-      put(x, y, t > far - 1.6 ? 'B' : t < 5.6 ? 'C' : 'A')
-    }
-  }
-  put(c, c, 'B') // 가운데 불씨
-  // 둘레의 불똥: 갈래 사이 바깥쪽에 하나씩
-  for (let i = 0; i < 10; i++) {
-    const angle = ((i * 36 + 28) * Math.PI) / 180
-    const r = i % 3 === 0 ? 11.5 : 9.5
-    if (i % 2 === 1) put(Math.round(c + Math.cos(angle) * r), Math.round(c + Math.sin(angle) * r + 2), 'D')
-  }
-  return grid.map((r) => r.join(''))
-})()
-
+// 폭죽 그림 2장 (public/result/): 보내 준 그림의 폭죽을 한 칸씩 그대로 옮겨 그린 픽셀 그림
+// 자리는 보내 준 그림과 똑같이 맞춘다: 왕관 꼭대기 가운데에서 얼마나 떨어졌는지(dx, dy)와 너비(w)를
+// 그 그림 속 캐릭터 높이(258)를 기준으로 적어 두고, 화면의 캐릭터 크기에 맞춰 늘리거나 줄인다
+const REF_H = 258
 const FIREWORKS = [
-  // 자리(화면 너비·높이에 대한 %), 크기(px), 색(가운데·끝·안쪽·불똥), 늦게 시작(초)
-  { x: 27, y: 22, size: 115, color: ['#ffc83d', '#fff09a', '#f08a1c', '#ffd9a0'], delay: 0 },
-  { x: 74, y: 22, size: 145, color: ['#ff7f6e', '#ffc2b5', '#e0483a', '#ffb3a6'], delay: 0.8 },
-  { x: 11, y: 42, size: 110, color: ['#6fdcb4', '#d6fff0', '#2fa883', '#c4f5e2'], delay: 1.5 },
-  { x: 89, y: 40, size: 160, color: ['#b98cff', '#eee0ff', '#7d54d6', '#e0ccff'], delay: 2.1 },
-  { x: 60, y: 9, size: 95, color: ['#ffc83d', '#ffffff', '#f08a1c', '#fff3c4'], delay: 2.7 },
-  { x: 40, y: 8, size: 90, color: ['#ff7f6e', '#ffffff', '#e0483a', '#ffd6cc'], delay: 1.2 },
+  { src: 'result/firework-gold.png', dx: -302, dy: 121, w: 144, delay: 0 },
+  { src: 'result/firework-coral.png', dx: 305, dy: 137, w: 116, delay: 0.9 },
 ]
 
-// 반짝이 (작은 십자 별)
+// 반짝이 (작은 십자 별): 캐릭터 머리 양옆
 const SPARK = ['..W..', '..W..', 'WWWWW', '..W..', '..W..']
 const SPARKS = [
-  { x: 37, y: 14, size: 22, delay: 0 },
-  { x: 64, y: 26, size: 18, delay: 0.6 },
-  { x: 33, y: 33, size: 16, delay: 1.2 },
-  { x: 68, y: 12, size: 14, delay: 0.3 },
+  { dx: -109, dy: 48, w: 22, delay: 0 },
+  { dx: -143, dy: 171, w: 17, delay: 0.6 },
+  { dx: 139, dy: 163, w: 20, delay: 1.1 },
+  { dx: 112, dy: 190, w: 13, delay: 0.3 },
 ]
 
 export default function ResultScreen({ winner, pieces = 4, onBack }) {
@@ -108,26 +80,30 @@ export default function ResultScreen({ winner, pieces = 4, onBack }) {
         const crownH = 6 * u * 1.1
         const crownLeft = size / 2 - crownW / 2
         const crownTop = -0.02 * size + (HEAD_TOP[character] + 1) * u - crownH
+        // 폭죽·반짝이 자리의 기준점(왕관 꼭대기 가운데)과 크기 비율
+        const heroX = (L + R) / 2
+        const heroY = top + crownTop
+        const k = (size - crownTop) / REF_H
         return (
           <>
-            {/* 뒤에서 터지는 폭죽과 반짝이 */}
+            {/* 뒤에서 터지는 폭죽과 반짝이 (자리는 왕관 꼭대기 가운데 기준) */}
             <div className="win-sky" aria-hidden="true">
               {FIREWORKS.map((f, i) => (
-                <Pixels
+                <img
                   key={i}
-                  rows={BURST}
-                  colors={{ A: f.color[0], B: f.color[1], C: f.color[2], D: f.color[3] }}
+                  src={asset(f.src)}
+                  alt=""
                   className="win-firework"
-                  style={{ left: `${f.x}%`, top: `${f.y}%`, width: f.size, height: f.size, animationDelay: `${f.delay}s` }}
+                  style={{ left: heroX + f.dx * k, top: heroY + f.dy * k, width: f.w * k, animationDelay: `${f.delay}s` }}
                 />
               ))}
-              {SPARKS.map((s, i) => (
+              {SPARKS.map((sp, i) => (
                 <Pixels
                   key={i}
                   rows={SPARK}
                   colors={{ W: '#ffe36e' }}
                   className="win-spark"
-                  style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }}
+                  style={{ left: heroX + sp.dx * k, top: heroY + sp.dy * k, width: sp.w * k, height: sp.w * k, animationDelay: `${sp.delay}s` }}
                 />
               ))}
             </div>

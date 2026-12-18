@@ -2852,10 +2852,7 @@ body {
   image-rendering: pixelated;
 }
 
-/* 폭죽 불꽃에 밤하늘색 얇은 테두리 (그림처럼 또렷하게) */
-.win-firework {
-  filter: drop-shadow(1px 1px 0 rgba(28, 20, 80, 0.8));
-}
+
 
 .win-hero {
   position: absolute;
@@ -2885,7 +2882,7 @@ body {
   /* 폭죽: 작게 생겼다가 퍼지며 사라진다 (픽셀 느낌이 나게 끊어서) */
   .win-firework {
     opacity: 0;
-    animation: win-firework 3.4s steps(8, end) infinite;
+    animation: win-firework 2.8s steps(10, end) infinite;
   }
 
   .win-spark {
@@ -2898,11 +2895,12 @@ body {
 }
 
 @keyframes win-firework {
-  0% { opacity: 0; scale: 0.2; }
-  8% { opacity: 1; scale: 0.45; }
-  40% { opacity: 1; scale: 1; }
-  60% { opacity: 0; scale: 1.08; }
-  100% { opacity: 0; scale: 1.08; }
+  0% { opacity: 0; scale: 0.3; }
+  6% { opacity: 1; scale: 0.65; }
+  14% { opacity: 1; scale: 1; }
+  72% { opacity: 1; scale: 1; }
+  86% { opacity: 0; scale: 1.06; }
+  100% { opacity: 0; scale: 1.06; }
 }
 
 @keyframes win-spark {
