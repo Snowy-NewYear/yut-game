@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useUpright } from './Stage.jsx'
 import { CODE_LENGTH, cleanCode } from './code.js'
+import { asset } from './assets.js'
 
 // 서버가 보낸 에러 코드를 화면 문구로 바꾼다
 const ROOM_ERRORS = {
@@ -33,31 +34,35 @@ export default function CodeScreen({ error, onJoin, onBack }) {
 
   return (
     <div className="name-screen code-screen">
-      <form className="name-card" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onBack()}>
-        <h1 className="name-logo">초대코드</h1>
-        <input
-          className="code-input"
-          value={text}
-          autoFocus
-          aria-label="초대코드"
-          placeholder="4F7K"
-          inputMode="email" // 영어 키패드가 먼저 나오게
-          autoCapitalize="characters"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="go"
-          onChange={change}
-          onCompositionEnd={(e) => setText(cleanCode(e.currentTarget.value))}
-        />
+      {/* 남색 판: 위에 등불 + 제목, 닫기(✕), 안내 글, 코드 칸 + 입장 버튼 */}
+      <form className="code-card" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onBack()}>
+        <button type="button" aria-label="뒤로" className="code-close" onClick={onBack}>
+          ✕
+        </button>
+        <div className="code-title">
+          <img src={asset('lobby/lantern.png')} alt="" />
+          <h1>초대 코드</h1>
+        </div>
         <p className={showError ? 'code-message bad' : 'code-message'} role="status">
-          {showError ? ROOM_ERRORS[error] ?? '들어갈 수 없어요' : '친구가 알려준 네 글자를 넣어 주세요'}
+          {showError ? ROOM_ERRORS[error] ?? '들어갈 수 없어요' : '친구에게 받은 코드 4자리를 입력해 주세요'}
         </p>
-        <div className="code-buttons">
-          <button type="button" aria-label="뒤로" className="code-back" onClick={onBack}>
-            뒤로
-          </button>
-          <button type="submit" aria-label="입장" className="name-enter" disabled={!ready}>
+        <div className="code-row">
+          <input
+            className="code-input"
+            value={text}
+            autoFocus
+            aria-label="초대코드"
+            placeholder="4F7K"
+            inputMode="email" // 영어 키패드가 먼저 나오게
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            onChange={change}
+            onCompositionEnd={(e) => setText(cleanCode(e.currentTarget.value))}
+          />
+          <button type="submit" aria-label="입장" className="code-enter" disabled={!ready}>
             입장
           </button>
         </div>
