@@ -5,7 +5,7 @@ import { lobbyLayout, plateScale } from './lobbyLayout.js'
 import CodeScreen from './CodeScreen.jsx'
 import LoginButtons from './LoginButtons.jsx'
 import YutSticks from './YutSticks.jsx'
-import { PixelFrame, PixelImage } from './LobbyArt.jsx'
+import { PixelFrame, PixelImage, RoomFrame } from './LobbyArt.jsx'
 import SettingsButton from './SettingsButton.jsx'
 import SettingsDialog from './SettingsDialog.jsx'
 import TutorialDialog from './TutorialDialog.jsx'
@@ -122,10 +122,11 @@ function NamePlate({ box, k = 1, children }) {
         left: box.left,
         top,
         width: box.width,
-        borderImageSource: `url(${asset('lobby/nameplate.png')})`,
         transform: k === 1 ? undefined : `scale(${k})`,
       }}
     >
+      {/* 그림을 늘리지 않고 코드로 그린 금색 테두리 (로비·초대코드 버튼과 같은 모양) → 어느 크기에서도 선명하다 */}
+      <RoomFrame name="exit" />
       <img className="name-plate-char" src={characterImage(myCharacter())} width="30" height="30" alt="" />
       <img className="name-plate-tassel" src={asset('lobby/nameplate-tassel.png')} width="24" height="30" alt="" />
       {children}

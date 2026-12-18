@@ -1581,7 +1581,7 @@ body {
   shape-rendering: crispEdges;
 }
 
-/* 왼쪽 위 이름표: 픽셀 이름표 그림(lobby/nameplate.png)의 왼쪽(동그란 자리)·오른쪽 끝은 그대로, 가운데만 가로로 늘린다 */
+/* 왼쪽 위 이름표: 테두리는 코드로 그린 금색 틀(RoomFrame "exit")이라 크기가 바뀌어도 선명하다 */
 .name-plate {
   position: absolute;
   transform-origin: 0 0; /* PC에서 크게 할 때 왼쪽 위 구석을 기준으로 */
@@ -1589,31 +1589,27 @@ body {
   height: 44px;
   display: flex;
   align-items: center;
-  padding: 0 0 2px 4px;
-  border-style: solid;
-  border-width: 0 16px 0 44px;
-  border-image-slice: 0 8 0 22 fill;
-  border-image-width: 0 16px 0 44px;
-  image-rendering: pixelated;
+  padding: 0 14px 2px 44px; /* 왼쪽은 캐릭터 자리 */
   color: #fff3db;
 }
 
-/* 동그란 자리 안의 내 캐릭터, 이름표 아래로 늘어진 매듭 술 */
+/* 테두리 안 왼쪽의 내 캐릭터, 이름표 아래로 늘어진 매듭 술 */
 .name-plate-char {
   position: absolute;
-  left: -35px;
-  top: 5px;
+  left: 8px;
+  top: 7px;
   image-rendering: pixelated;
 }
 
 .name-plate-tassel {
   position: absolute;
-  left: -44px;
-  top: 44px;
+  left: 11px;
+  top: 42px;
   image-rendering: pixelated;
 }
 
 .name-text {
+  position: relative; /* 테두리 그림 위에 글자가 보이도록 */
   display: flex;
   flex-direction: column;
   min-width: 0;
