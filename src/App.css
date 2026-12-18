@@ -2674,37 +2674,53 @@ body {
     font-size: 22px;
   }
 
+  /* 휴대폰 가로: 판을 작게 (사용자 피드백 2026-12-18: 모바일에서 너무 크다) */
   .code-card {
+    max-width: 420px;
     margin: 0 auto auto;
-    padding: 12px 22px 16px;
-    gap: 6px;
+    padding: 10px 18px 13px;
+    gap: 5px;
+  }
+
+  .code-title {
+    gap: 10px;
   }
 
   .code-title h1 {
-    font-size: 26px;
+    padding-left: 10px;
+    font-size: 20px;
   }
 
   .code-title img {
-    width: 48px;
-    margin: -14px -12px -15px -10px;
+    width: 40px;
+    margin: -11px -10px -12px -8px;
   }
 
   .code-close {
-    top: 8px;
-    right: 12px;
+    top: 6px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    font-size: 22px;
   }
 
   .code-message {
     padding-left: 0;
-    font-size: 16px;
+    font-size: 14px;
+  }
+
+  .code-row {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 10px;
   }
 
   .code-input {
-    font-size: 28px;
+    font-size: 22px;
+    padding: 2px 8px;
   }
 
   .code-enter {
-    font-size: 24px;
+    font-size: 19px;
   }
 }
 
@@ -2766,6 +2782,10 @@ body {
   .name-card,
   .code-card {
     margin: 9vh auto auto;
+  }
+
+  .code-card {
+    max-width: 340px;
   }
 
   /* 세로 휴대폰은 폭이 좁아서 입장 버튼을 코드 칸 아래로 */
