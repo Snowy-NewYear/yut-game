@@ -3058,3 +3058,40 @@ body {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -2px; }
 }
+
+/* ── ? 버튼 알려 주기 (처음 게임 방법을 닫은 뒤 한 번): 화면을 어둡게, ? 버튼만 빛나게, 화살표가 위아래로 움직인다 ── */
+.fit .help-coach {
+  position: absolute;
+  inset: -200vmax; /* 로비 무대 밖(양옆 여백)까지 덮는다 */
+  z-index: 40;
+  background: rgba(10, 8, 24, 0.62);
+  cursor: pointer;
+}
+.fit .settings-button.help-lit { z-index: 41; animation: help-glow 1.2s ease-in-out infinite; }
+@keyframes help-glow {
+  0%, 100% { box-shadow: 0 3px 0 #221a48, 0 0 0 3px rgba(255, 233, 160, 0.9), 0 0 14px 4px rgba(255, 220, 120, 0.7); }
+  50% { box-shadow: 0 3px 0 #221a48, 0 0 0 5px rgba(255, 233, 160, 1), 0 0 26px 10px rgba(255, 220, 120, 0.9); }
+}
+.help-coach-arrow { position: absolute; z-index: 41; pointer-events: none; animation: help-bob 0.9s ease-in-out infinite; }
+@keyframes help-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.help-coach-text {
+  position: absolute;
+  z-index: 41;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.help-coach-text p {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff8ec;
+  border: 3px solid #e0c08a;
+  box-shadow: 0 4px 0 #b58a55;
+  color: #3f3392;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.help-coach-text b { font-family: var(--font-title); font-weight: 400; color: #d0453a; }
+.help-coach-text small { display: block; margin-top: 10px; text-align: center; color: #fff3d6; font-size: 13px; opacity: 0.85; }

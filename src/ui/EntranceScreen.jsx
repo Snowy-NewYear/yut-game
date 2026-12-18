@@ -34,9 +34,19 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
   const [record, setRecord] = useState(null) // 내 승률 (이름표 아래 작은 글자)
   // 게임 방법 창: 처음 온 사람에게는 로비에서 한 번 저절로 연다 (그 뒤로는 ? 버튼으로)
   const [tutorial, setTutorial] = useState(() => !tutorialSeen())
+  const [first, setFirst] = useState(tutorial) // 지금 열린 창이 처음 저절로 연 것인지
+  // ? 버튼 알려 주기: 처음 저절로 연 게임 방법을 닫으면 한 번, 화면을 어둡게 하고 ? 버튼을 화살표로 가리킨다
+  // (사용자 요청 2026-12-18: "검은화면 돼서 물음표 알려주는 걸 윷놀이 … 에도", 얼음썰매와 같은 안내)
+  const [coach, setCoach] = useState(false)
   const closeTutorial = () => {
     markTutorialSeen()
     setTutorial(false)
+    if (first) setCoach(true)
+    setFirst(false)
+  }
+  const openTutorial = () => {
+    setCoach(false)
+    setTutorial(true)
   }
   // 로그인 상태가 바뀔 때마다 내 승률을 다시 읽는다
   useEffect(() => {
@@ -73,7 +83,8 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
               </span>
             </NamePlate>
             <SettingsButton box={at.settings} onClick={() => setSettings(true)} />
-            <HelpButton box={at.help} onClick={() => setTutorial(true)} />
+            <HelpButton box={at.help} lit={coach} onClick={openTutorial} />
+            {coach && <HelpCoach box={at.help} onClose={() => setCoach(false)} />}
             <div className="login-corner" style={at.login}>
               {loggedIn ? (
                 onSignOut && <button type="button" className="login plain" aria-label="로그아웃" onClick={onSignOut}>
@@ -136,14 +147,45 @@ function NamePlate({ box, k = 1, children }) {
 
 // ? 버튼 (게임 방법): 설정 버튼과 같은 보라색 버튼에 도트 물음표
 const QUESTION = '..ooooo.. .oo...oo. .oo...oo. .....oo.. ....oo... ...oo.... ...oo.... ......... ...oo.... ...oo....'.split(' ')
-function HelpButton({ box, onClick }) {
+// lit: ? 버튼 알려 주기 중이면 어두운 화면 위로 올라와 빛난다
+function HelpButton({ box, lit = false, onClick }) {
   const icon = Math.round(box.width * 0.58)
   return (
-    <button type="button" className="settings-button" style={box} aria-label="게임 방법" title="게임 방법" onClick={onClick}>
+    <button type="button" className={lit ? 'settings-button help-lit' : 'settings-button'} style={box} aria-label="게임 방법" title="게임 방법" onClick={onClick}>
       <svg viewBox="0 0 9 10" width={icon} height={icon} aria-hidden="true" shapeRendering="crispEdges">
         {QUESTION.flatMap((row, y) => [...row].map((c, x) => (c === 'o' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
       </svg>
     </button>
+  )
+}
+
+// ? 버튼 알려 주기: 화면 전체를 반투명한 검은색으로 덮고(? 버튼만 위로 올라와 빛난다),
+// ? 버튼 아래에서 위아래로 살짝씩 움직이는 화살표가 ?를 가리키며 안내 글을 보여 준다. 아무 데나 누르면 닫힌다
+// box: ? 버튼 자리 (로비 무대 좌표)
+function HelpCoach({ box, onClose }) {
+  const mid = box.left + box.width / 2
+  return (
+    <>
+      <div className="help-coach" role="dialog" aria-label="게임 방법 다시 보기 안내" onClick={onClose} />
+      <svg
+        className="help-coach-arrow"
+        style={{ left: mid - 18, top: box.top + box.height + 8 }}
+        viewBox="-1 -1 12 13"
+        width="36"
+        height="44"
+        aria-hidden="true"
+      >
+        <polygon points="5,0 10,5 7,5 7,11 3,11 3,5 0,5" fill="#fff3d6" stroke="#3f3392" strokeWidth="1.2" strokeLinejoin="round" />
+      </svg>
+      <div className="help-coach-text" style={{ left: Math.max(8, box.left - 24), top: box.top + box.height + 62 }} onClick={onClose}>
+        <p>
+          왼쪽 위 <b>?</b> 버튼으로
+          <br />
+          언제든 게임 방법을 다시 볼 수 있어요
+        </p>
+        <small>화면을 누르면 닫혀요</small>
+      </div>
+    </>
   )
 }
 
