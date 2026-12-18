@@ -23,6 +23,7 @@ function setup({ seats = [human('a'), human('b')], result = 'do', ...rest } = {}
     stepMs: 0,
     moveEndMs: 0,
     overPauseMs: 0,
+    standInDelayMs: 1000, // 대부분의 검사는 컴퓨터 자리와 같은 1초로 (대신 두는 시간은 아래 검사에서 따로)
     ...rest,
   })
   match.start()
@@ -240,6 +241,22 @@ test('자동 진행 끄기: 시간 초과로 컴퓨터가 두던 내 차례를 �
   expect(match.view().throwSeq).toBe(0)
   expect(match.act('a', { type: 'throw' })).toBe(true)
   expect(match.takeBack('a')).toBe(false) // 자동 진행 중이 아니면 할 것이 없다
+})
+
+test('본인이 보고 있는 차례를 대신 둘 때는 컴퓨터가 3초 기다려서 [자동 진행 끄기]를 누를 틈을 준다', () => {
+  const { match } = setup({ standInDelayMs: 3000 })
+  vi.advanceTimersByTime(15000) // 시간 초과 → 자동 진행
+  vi.advanceTimersByTime(2900)
+  expect(match.view().throwSeq).toBe(0) // 아직 던지지 않았다
+  expect(match.takeBack('a')).toBe(true) // 그사이 누르면 바로 내가 던진다
+  expect(match.act('a', { type: 'throw' })).toBe(true)
+})
+
+test('끊긴 사람의 차례는 기다리지 않고 컴퓨터 자리처럼 1초 만에 둔다', () => {
+  const { match } = setup({ standInDelayMs: 3000 })
+  match.setConnected('a', false)
+  vi.advanceTimersByTime(1000)
+  expect(match.view().throwSeq).toBe(1)
 })
 
 test('자동 진행 끄기: 다시 접속한 뒤에도 그 차례를 바로 이어서 둘 수 있다', () => {

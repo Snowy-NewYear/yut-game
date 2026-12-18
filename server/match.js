@@ -24,6 +24,10 @@ export function createMatch({
   random = Math.random,
   turnMs = 15000, // 사람의 한 동작(던지기·말 고르기) 제한 시간. 동작할 때마다 다시 15초
   botDelayMs = 1000, // 컴퓨터가 "생각하는" 시간
+  // 접속해 있는 사람의 차례를 컴퓨터가 대신 둘 때(시간 초과, 다시 접속)의 "생각하는" 시간.
+  // 컴퓨터 자리보다 길게 기다려서, 그사이 [자동 진행 끄기]를 누르면 남은 동작을 본인이 바로 이어서 둘 수 있다
+  // (1초면 화면이 따라오기도 전에 컴퓨터가 그 차례를 다 끝내 버려서 버튼이 소용없었다. 사용자 피드백 2026-12-18)
+  standInDelayMs = 3000,
   rollMs = 1400, // 윷가락이 굴러가는 시간 (화면의 ROLL_MS와 같게)
   stepMs = STEP_MS, // 말이 한 칸 움직이는 시간 (화면과 같게)
   moveEndMs = MOVE_END_MS, // 도착한 뒤 잠깐
@@ -71,7 +75,9 @@ export function createMatch({
     deadline = null
     const wait = Math.max(0, animUntil - Date.now())
     if (botControls()) {
-      timer = setTimeout(runBot, wait + botDelayMs)
+      const seat = seatInfo[state.current]
+      const standIn = seat.kind === 'human' && seat.status === 'playing' // 본인이 보고 있어서 끄고 이어서 둘 수 있다
+      timer = setTimeout(runBot, wait + (standIn ? standInDelayMs : botDelayMs))
     } else {
       deadline = Date.now() + wait + turnMs
       timer = setTimeout(() => {

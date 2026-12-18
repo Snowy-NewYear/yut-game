@@ -17,7 +17,7 @@ function cleanName(name) {
 
 // store: 로그인 확인·닉네임·승패 기록을 다루는 저장소 (store.js). 없으면 로그인·기록이 꺼진다
 export function createHub(io, timing = {}, store = createNullStore()) {
-  const { turnMs, botDelayMs, rollMs, stepMs, moveEndMs, overPauseMs, emptyGraceMs } = timing
+  const { turnMs, botDelayMs, standInDelayMs, rollMs, stepMs, moveEndMs, overPauseMs, emptyGraceMs } = timing
   // playerId → { playerId, name, socket, place, matchId, offer, userId, record }
   //   playerId: 손님은 브라우저가 정한 아이디, 로그인한 사람은 'user:<계정 id>'
   //   place: 'entrance' | 'room' | 'game' (게임 화면을 보는 중) | 'away' (끊김)
@@ -76,6 +76,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       pieces,
       turnMs,
       botDelayMs,
+      standInDelayMs,
       rollMs,
       stepMs,
       moveEndMs,

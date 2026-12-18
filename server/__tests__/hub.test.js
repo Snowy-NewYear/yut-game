@@ -4,7 +4,7 @@ import { io as connect } from 'socket.io-client'
 import { createServer } from '../index.js'
 import { createMemoryStore } from '../store.js'
 
-const FAST = { turnMs: 200, botDelayMs: 10, rollMs: 10, stepMs: 0, moveEndMs: 0, overPauseMs: 0 }
+const FAST = { turnMs: 200, botDelayMs: 10, standInDelayMs: 10, rollMs: 10, stepMs: 0, moveEndMs: 0, overPauseMs: 0 }
 let server
 const sockets = []
 
@@ -175,7 +175,7 @@ test('게임 나가기 뒤 다시 접속하면 resume:offer 없이 입구이고,
 test('두 사람이 아무것도 안 해도 시간 초과로 컴퓨터가 끝까지 두고, 둘 다 game:over를 받은 뒤 다시 빠른 대전에 들어갈 수 있다', async () => {
   // 이 테스트만 timing { turnMs: 2, botDelayMs: 1, rollMs: 1 }
   await server.close()
-  await startServer({ turnMs: 2, botDelayMs: 1, rollMs: 1, stepMs: 0, moveEndMs: 0, overPauseMs: 0 })
+  await startServer({ turnMs: 2, botDelayMs: 1, standInDelayMs: 1, rollMs: 1, stepMs: 0, moveEndMs: 0, overPauseMs: 0 })
   const { a, b } = await friendlyGame()
   const overA = await waitFor(a, 'game:over', () => true, 25000)
   const overB = await waitFor(b, 'game:over', () => true, 25000)
@@ -295,7 +295,7 @@ async function loggedInFriendlyGame() {
 }
 
 test('로그인한 두 사람이 한 판을 끝내면 결과가 저장되고, 다시 만든 방의 records에 1승/1패가 실려 온다', async () => {
-  const store = await startWithLogin({ turnMs: 2, botDelayMs: 1, rollMs: 1, stepMs: 0, moveEndMs: 0, overPauseMs: 0 })
+  const store = await startWithLogin({ turnMs: 2, botDelayMs: 1, standInDelayMs: 1, rollMs: 1, stepMs: 0, moveEndMs: 0, overPauseMs: 0 })
   const { a, b } = await loggedInFriendlyGame()
   const over = await waitFor(a, 'game:over', () => true, 25000)
   await waitFor(b, 'game:over', () => true, 25000)
@@ -330,7 +330,7 @@ test('로그인한 사람이 컴퓨터랑 혼자 하다가 게임 나가기 하�
 })
 
 test('저장소가 결과 저장에 실패해도 두 사람 모두 game:over를 받는다', async () => {
-  const store = await startWithLogin({ turnMs: 2, botDelayMs: 1, rollMs: 1, stepMs: 0, moveEndMs: 0, overPauseMs: 0 })
+  const store = await startWithLogin({ turnMs: 2, botDelayMs: 1, standInDelayMs: 1, rollMs: 1, stepMs: 0, moveEndMs: 0, overPauseMs: 0 })
   store.addResults = async () => {
     throw new Error('네트워크 오류')
   }
