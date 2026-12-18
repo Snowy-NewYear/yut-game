@@ -271,7 +271,9 @@ test('닉네임 화면: 손님과 로그인한 사람', () => {
 
 test('결과 화면: 우승자, 우승자 없이 끝난 판', () => {
   const html = draw(<ResultScreen winner={{ name: '연진', color: '#1e88e5' }} onBack={() => {}} />)
-  expect(html).toContain('연진 우승!')
+  expect(html).toContain('연진 <em>우승!</em>')
+  expect(html).toContain('win-crown') // 우승자 머리 위 왕관
+  expect(html).toContain('win-firework') // 뒤에서 터지는 폭죽
   expect(labels(html)).toEqual(['로비로'])
   expect(draw(<ResultScreen winner={null} onBack={() => {}} />)).toContain('게임이 끝났습니다')
 })

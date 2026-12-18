@@ -2837,3 +2837,75 @@ body {
   .tutorial-lines p { font-size: 21px; }
   .tutorial-pic { min-height: 160px; }
 }
+
+/* ---------- 결과 화면 (우승) ---------- */
+.win-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.win-firework,
+.win-spark {
+  position: absolute;
+  translate: -50% -50%;
+  image-rendering: pixelated;
+}
+
+.win-hero {
+  position: absolute;
+  z-index: 1;
+}
+
+.win-crown {
+  position: absolute;
+  /* 진한 갈색 테두리 한 칸 */
+  filter: drop-shadow(1px 0 0 #5a3418) drop-shadow(-1px 0 0 #5a3418) drop-shadow(0 1px 0 #5a3418) drop-shadow(0 -1px 0 #5a3418);
+}
+
+.win-plank {
+  padding-top: 26px;
+}
+
+.win-plank h1 {
+  font-size: 46px;
+}
+
+.win-plank h1 em {
+  font-style: normal;
+  color: #b8322a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 폭죽: 작게 생겼다가 퍼지며 사라진다 (픽셀 느낌이 나게 끊어서) */
+  .win-firework {
+    opacity: 0;
+    animation: win-firework 3.4s steps(8, end) infinite;
+  }
+
+  .win-spark {
+    animation: win-spark 1.6s steps(4, end) infinite;
+  }
+
+  .win-crown {
+    animation: win-crown 1.2s steps(2, end) infinite;
+  }
+}
+
+@keyframes win-firework {
+  0% { opacity: 0; scale: 0.2; }
+  8% { opacity: 1; scale: 0.45; }
+  40% { opacity: 1; scale: 1; }
+  60% { opacity: 0; scale: 1.08; }
+  100% { opacity: 0; scale: 1.08; }
+}
+
+@keyframes win-spark {
+  0%, 100% { opacity: 1; scale: 1; }
+  50% { opacity: 0.2; scale: 0.6; }
+}
+
+@keyframes win-crown {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}

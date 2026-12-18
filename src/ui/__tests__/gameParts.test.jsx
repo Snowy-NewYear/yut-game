@@ -166,6 +166,6 @@ test('플레이어 바: 말 3개 게임은 완주 0/3', () => {
 
 test('우승 화면: 고른 말 개수로 문구', () => {
   const winner = { name: '가', color: '#e53935', character: 'rabbit' }
-  expect(draw(<ResultScreen winner={winner} pieces={3} onBack={() => {}} />)).toContain('말 3개를 가장 먼저 모두 완주시켰습니다')
-  expect(draw(<ResultScreen winner={winner} onBack={() => {}} />)).toContain('말 4개를 가장 먼저 모두 완주시켰습니다')
+  expect(draw(<ResultScreen winner={winner} pieces={3} onBack={() => {}} />)).toContain('말 3개를 가장 먼저 완주했어요!')
+  expect(draw(<ResultScreen winner={winner} onBack={() => {}} />)).toContain('말 4개를 가장 먼저 완주했어요!')
 })
