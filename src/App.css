@@ -1731,6 +1731,51 @@ body {
   z-index: 1;
   margin-bottom: -16%;
   image-rendering: pixelated;
+  transform-origin: 50% 100%; /* 웅크릴 때 발밑을 기준으로 */
+}
+
+/* 로비 장식 움직임: 캐릭터는 받침대 위에서 방방, 윷가락은 하나씩 통통 (움직임을 줄인 설정에서는 가만히) */
+@media (prefers-reduced-motion: no-preference) {
+  .stand > img {
+    animation: stand-hop 1.1s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.27s);
+  }
+
+  .lobby-art .stick-hop {
+    animation: stick-hop 2.4s ease-out infinite;
+    animation-delay: calc(var(--i) * 0.14s);
+  }
+}
+
+@keyframes stand-hop {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  8% {
+    transform: translateY(0) scaleY(0.92); /* 뛰기 전에 살짝 웅크린다 */
+  }
+  28% {
+    transform: translateY(-20%) scaleY(1.04);
+  }
+}
+
+@keyframes stick-hop {
+  0%,
+  45%,
+  100% {
+    transform: translateY(0);
+  }
+  14% {
+    transform: translateY(-16px);
+  }
+  26% {
+    transform: translateY(0);
+  }
+  34% {
+    transform: translateY(-5px);
+  }
 }
 
 /* 로비 버튼: 금테 두른 크림색 픽셀 판(lobby/button.png) 위에 아이콘과 진한 갈색 글씨 */

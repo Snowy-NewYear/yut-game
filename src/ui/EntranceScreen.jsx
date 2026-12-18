@@ -86,7 +86,7 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
               <YutSticks sticks={DECO_STICKS} rolling={false} rollKey={0} size={at.tray.width} />
             </div>
             {at.stands.map((box, i) => (
-              <Stand key={DECO_STANDS[i][0]} box={box} animal={DECO_STANDS[i][0]} color={DECO_STANDS[i][1]} />
+              <Stand key={DECO_STANDS[i][0]} box={box} animal={DECO_STANDS[i][0]} color={DECO_STANDS[i][1]} order={i} />
             ))}
             {items.map((item, i) => (
               <LobbyButton key={item.label} box={at.buttons[i]} {...item} />
@@ -130,10 +130,11 @@ function NamePlate({ box, k = 1, children }) {
   )
 }
 
-// 받침대 위에 선 캐릭터 (장식)
-function Stand({ box, animal, color }) {
+// 받침대 위에 선 캐릭터 (장식). 캐릭터는 받침대 위에서 방방 뛴다 (order: 뛰는 박자를 엇갈리게 하는 순서)
+// (사용자 피드백 2026-12-18: "시작 화면에 캐릭터 방방 뛰게 + 윷 튀어오르게")
+function Stand({ box, animal, color, order = 0 }) {
   return (
-    <span className="stand" style={box} aria-hidden="true">
+    <span className="stand" style={{ ...box, '--i': order }} aria-hidden="true">
       <img src={characterImage(animal)} width={Math.round(box.width * 0.81)} height={Math.round(box.width * 0.81)} alt="" />
       <PixelImage name={`ped-${color}`} drawn={[80, 34]} width={Math.round(box.width * 0.86)} />
     </span>

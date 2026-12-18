@@ -117,14 +117,17 @@ export default function YutSticks({ sticks, rolling, rollKey, resultLabel, rollM
 
         {drawOrder.map(({ i, x, y, tilt, pose, sprite }) => (
           <g key={i} transform={`translate(${x + pose.x} ${y + pose.y}) rotate(${tilt + pose.rotate} ${cx} ${cy})`}>
-            {/* 가락 가운데를 기준으로, 높이 뜬 만큼 크게(lift) 그린다 */}
-            <g
-              className={`stick${sticks ? '' : ' idle'}`}
-              transform={`translate(${cx} ${cy}) scale(${pose.lift}) translate(${(-sprite.w * PX) / 2} ${(-sprite.h * PX) / 2})`}
-            >
-              {sprite.pixels.map((p, n) => (
-                <rect key={n} x={p.x * PX} y={p.y * PX} width={p.w * PX} height={p.h * PX} className={p.c} />
-              ))}
+            {/* 로비 장식에서만 가락이 하나씩 통통 튀어 오른다 (App.css의 .lobby-art .stick-hop, --i: 가락 순서) */}
+            <g className="stick-hop" style={{ '--i': i }}>
+              {/* 가락 가운데를 기준으로, 높이 뜬 만큼 크게(lift) 그린다 */}
+              <g
+                className={`stick${sticks ? '' : ' idle'}`}
+                transform={`translate(${cx} ${cy}) scale(${pose.lift}) translate(${(-sprite.w * PX) / 2} ${(-sprite.h * PX) / 2})`}
+              >
+                {sprite.pixels.map((p, n) => (
+                  <rect key={n} x={p.x * PX} y={p.y * PX} width={p.w * PX} height={p.h * PX} className={p.c} />
+                ))}
+              </g>
             </g>
           </g>
         ))}

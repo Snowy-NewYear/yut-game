@@ -57,3 +57,14 @@ test('중앙에서는 두 길의 도착 칸이 모두 나온다', () => {
 test('길 이름 글', () => {
   expect(['shortcut', 'outer', 'exit', 'cross', null].map(routeText)).toEqual(['지름길로 ', '바깥길로 ', '출구 쪽으로 ', '왼쪽 아래 쪽으로 ', ''])
 })
+
+test('완주 대기 중인 말에 쓸 수 있는 결과가 여럿이면: 완주는 가장 작은 결과 하나, 빽도는 한 칸 뒤로 따로', () => {
+  // 바깥길로 와서 도착점에 정확히 멈춘 말 (완주 대기), 모인 결과 [개, 도, 빽도]
+  let s = setPiece(createGame(['가', '나']), 0, 'waiting', 0, [0, 1, 19, 0])
+  s = withPool(s, ['gae', 'do', 'backdo'])
+  const choices = pieceChoices(s, getLegalMoves(s), 0)
+  const finish = choices.filter((c) => c.move.finishes)
+  expect(finish.map((c) => c.result)).toEqual(['do']) // 완주 팻말은 하나: "완주! 도" (개는 다른 말에 쓸 수 있게 남긴다)
+  const back = choices.find((c) => c.result === 'backdo')
+  expect(back.move.to).toBe(19) // 빽도는 온 길로 한 칸 뒤
+})
