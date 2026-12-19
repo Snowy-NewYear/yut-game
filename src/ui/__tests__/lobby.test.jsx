@@ -152,16 +152,15 @@ test('빠른 대전만 주황색 판(눈이 쌓인 모양)이다', () => {
   expect(html).toMatch(/aria-label="빠른 대전" class="lobby-button main"/)
 })
 
-test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면 38px(PC는 화면 높이의 7%, 54~76px), 로그인은 그 왼쪽', (width, height, safe) => {
+test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면 38px(PC는 화면 높이의 7%, 54~76px)', (width, height, safe) => {
   const f = fitScreen({ width, height, safe })
-  const { settings, login } = lobbyLayout(f)
+  const { settings } = lobbyLayout(f)
   expect(right(settings)).toBe(f.R)
   expect(settings.top).toBe(f.T)
   expect(settings.width).toBe(settings.height)
   const px = f.phone ? 38 : Math.min(76, Math.max(54, Math.round(height * 0.07)))
   expect(settings.height * f.scale).toBeGreaterThanOrEqual(px)
   expect(settings.height * f.scale).toBeLessThan(px + 1.5)
-  expect(right(login)).toBeLessThan(settings.left)
 })
 
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
@@ -185,16 +184,12 @@ test('방 만들기에서는 공개/비공개만 고르고 인원은 고르지 �
   expect(html).not.toMatch(/[234]인/)
 })
 
-test('로그인 버튼은 로그인을 쓸 수 있을 때만, 로그인했으면 로그아웃', () => {
-  expect(draw(<EntranceScreen name="가" />)).not.toContain('카카오')
-  const guest = draw(<EntranceScreen name="가" onSignIn={() => {}} />)
-  expect(guest).toContain('카카오로 로그인')
-  expect(guest).toContain('구글로 로그인')
-  const mine = draw(<EntranceScreen name="가" loggedIn onSignIn={() => {}} onSignOut={() => {}} />)
-  expect(mine).toContain('로그아웃')
-  expect(mine).not.toContain('카카오')
-  // 맵 안에서는 로그아웃을 넘기지 않는다 → 버튼이 없다
-  expect(draw(<EntranceScreen name="가" loggedIn />)).not.toContain('로그아웃')
+test('로비에는 로그인·로그아웃 버튼이 없다 (로그인은 마을 입구에서)', () => {
+  for (const html of [draw(<EntranceScreen name="가" />), draw(<EntranceScreen name="가" loggedIn />)]) {
+    expect(html).not.toContain('카카오')
+    expect(html).not.toContain('구글')
+    expect(html).not.toContain('로그아웃')
+  }
 })
 
 // ---------- 초대코드 ----------

@@ -1635,12 +1635,6 @@ body {
   white-space: nowrap;
 }
 
-.login-corner {
-  position: absolute;
-  display: flex;
-  justify-content: flex-end;
-}
-
 .login-buttons {
   display: flex;
   gap: 8px;
@@ -2828,11 +2822,6 @@ body {
   scale: 0.8;
 }
 
-.phone .login-corner {
-  scale: 0.8;
-  transform-origin: 100% 0;
-}
-
 /* 닉네임·초대코드 카드와 확인 창의 버튼은 폭이 카드에 맞춰져 있어서 높이와 글씨만 줄인다 */
 .phone .name-enter,
 .phone .dialog-buttons button {
@@ -2870,10 +2859,6 @@ body {
   content: '';
   position: absolute;
   inset: -4px 0;
-}
-
-.phone .login-corner .login::after {
-  inset: -5px -4px;
 }
 
 /* ---------- 크기에 맞춰 그리는 판(frames.js)과 자리 카드의 작은 버튼 ---------- */

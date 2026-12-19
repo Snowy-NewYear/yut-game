@@ -118,8 +118,6 @@ function Online({ identity, auth }) {
     <EntranceScreen
       name={me?.loggedIn ? me.nickname : identity.name}
       loggedIn={Boolean(me?.loggedIn)}
-      onSignIn={canSignIn && me?.authEnabled ? auth.signIn : undefined}
-      onSignOut={inVillage ? undefined : auth.signOut}
       onVillage={onVillage}
       error={server.roomError}
       onQuick={() => send('quick:join')}

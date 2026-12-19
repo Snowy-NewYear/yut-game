@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { Fit } from './Plank.jsx'
 import { lobbyLayout, plateScale } from './lobbyLayout.js'
 import CodeScreen from './CodeScreen.jsx'
-import LoginButtons from './LoginButtons.jsx'
 import YutSticks from './YutSticks.jsx'
 import { PixelFrame, PixelImage, RoomFrame } from './LobbyArt.jsx'
 import SettingsButton from './SettingsButton.jsx'
@@ -20,7 +19,8 @@ const DECO_STICKS = { faces: [true, false, true, true], out: [false, false, fals
 const DECO_STANDS = [['chicken', 'blue'], ['tiger', 'red'], ['snake', 'green'], ['pig', 'yellow']]
 
 // onCreate(isPublic): 방 만들기, onQuick(): 빠른 대전, onJoin(code): 초대코드로 입장
-// loggedIn: 로그인했는지, onSignIn: 로그인 버튼(로그인을 쓸 수 있을 때만), onSignOut: 로그아웃 (없으면 버튼을 숨긴다: 맵 안)
+// loggedIn: 로그인했는지 (승률을 다시 읽는 데 쓴다). 로그인·로그아웃 버튼은 로비에 두지 않는다
+// (사용자 요청 2026-12-19: 윷놀이는 마을을 통해서만 들어오고, 로그인은 마을 입구에서 한다)
 // onVillage: 맵(눈꽃마을) 안에서 열렸을 때만 받는다. 있으면 왼쪽 위에 "← 마을" 버튼이 생긴다
 // startMenu: 처음에 펼쳐 둘 메뉴 (null이면 버튼 세 개, 'create' 방 만들기, 'code' 초대코드로 입장)
 export default function EntranceScreen({ startMenu = null, onJoin, error, ...rest }) {
@@ -29,7 +29,7 @@ export default function EntranceScreen({ startMenu = null, onJoin, error, ...res
   return <Lobby {...rest} creating={menu === 'create'} setMenu={setMenu} />
 }
 
-function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut, onVillage, creating, setMenu }) {
+function Lobby({ name, onQuick, onCreate, loggedIn = false, onVillage, creating, setMenu }) {
   const [settings, setSettings] = useState(false) // 설정 창을 열었는지
   const [record, setRecord] = useState(null) // 내 승률 (이름표 아래 작은 글자)
   // 게임 방법 창: 처음 온 사람에게는 로비에서 한 번 저절로 연다 (그 뒤로는 오른쪽 위 게임 방법 버튼으로)
@@ -92,15 +92,6 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut,
             <SettingsButton box={at.settings} onClick={() => setSettings(true)} />
             <HelpButton box={at.help} lit={coach} onClick={openTutorial} />
             {coach && <HelpCoach box={at.help} onClose={() => setCoach(false)} />}
-            <div className="login-corner" style={at.login}>
-              {loggedIn ? (
-                onSignOut && <button type="button" className="login plain" aria-label="로그아웃" onClick={onSignOut}>
-                  로그아웃
-                </button>
-              ) : (
-                onSignIn && <LoginButtons onSignIn={onSignIn} />
-              )}
-            </div>
             <div className="sign" style={{ ...at.logo, fontSize: Math.round(at.logo.height * 0.52) }}>
               <PixelFrame name="sign" />
               <h1>윷놀이</h1>

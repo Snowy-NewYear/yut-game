@@ -30,7 +30,7 @@ export function fitScreen({ width, height, safe = {} }) {
   return { scale, W, H, L, T: edge('top'), R, B: Math.floor(H - edge('bottom')), CL, CR, CH: CENTER.h, phone, corner: cornerPx(height) }
 }
 
-// 설정 버튼은 연날리기 등 다른 마을 게임과 같은 실제 화면 38px. 맨 윗줄(이름표·게임 방법·마을로·로그인)도 이 높이에 맞춘다
+// 설정 버튼은 연날리기 등 다른 마을 게임과 같은 실제 화면 38px. 맨 윗줄(이름표·게임 방법·마을로)도 이 높이에 맞춘다
 const CORNER = 38
 
 // 실제 화면에서 TAP(44px) 이상이 되는 높이 (그릴 크기 기준)
@@ -52,7 +52,7 @@ export function plateScale({ phone = true, scale }) {
 
 // 로비: 보내 주신 로비 시안의 배치와 비율을 따른다 (시안 크기 × 1.1, 휴대폰 844×390 기준 그릴 크기)
 // 왼쪽 무리(등불·현판·윷가락·캐릭터 네 마리)와 오른쪽 버튼 세 개를 한 덩어리로 화면 가운데에 둔다
-// 맨 윗줄: 왼쪽 위 구석에 마을로 나가기(맵 안일 때) 또는 로그인, 오른쪽 위 구석에 설정, 그 왼쪽에 게임 방법 버튼과 이름표
+// 맨 윗줄: 왼쪽 위 구석에 마을로 나가기(맵 안일 때), 오른쪽 위 구석에 설정, 그 왼쪽에 게임 방법 버튼과 이름표
 // 왼쪽 무리 안의 자리: 무리 가운데(gx)와 꼭대기(gy)에서 떨어진 [x, y, 폭, 높이]
 const GROUP = {
   logo: [-107, 0, 202, 87],
@@ -69,7 +69,7 @@ export function lobbyLayout(fit) {
   const { scale, L, T, R, B, CL, CR, phone = true, corner: px } = fit
   const corner = cornerSize(scale, px)
   const top = T + Math.max(tapSize(scale), corner) // 맨 윗줄 아래부터 가운데 덩어리
-  // 맨 윗줄: 마을로 · 로그인 · … · 이름표 · 게임 방법 · 설정
+  // 맨 윗줄: 마을로 · … · 이름표 · 게임 방법 · 설정 (로그인 버튼은 두지 않는다: 로그인은 마을 입구에서)
   // (사용자 요청 2026-12-19: 마을로 나가기를 설정 창에서 꺼내 왼쪽 위에 두고, 이름표와 ?는 오른쪽 위 설정 옆으로)
   const settings = box(R - corner, T, corner, corner)
   // 게임 방법 버튼(책 그림 + "게임 방법" 글자): 설정 버튼 바로 왼쪽. 높이는 설정 버튼과 같고 폭은 글자가 들어가게 3.2배
@@ -83,8 +83,6 @@ export function lobbyLayout(fit) {
     village: box(L, T, VILLAGE_W, corner), // ← 마을 (맵 안에서 열었을 때만 보인다)
     name,
     help,
-    // 로그인 (주소로 바로 열었을 때만 보인다): 좁은 화면에서는 이름표에 닿지 않게 줄인다
-    login: box(L + VILLAGE_W + GAP, T, Math.min(268, name.left - GAP - (L + VILLAGE_W + GAP)), corner),
     settings,
   }
   if (!phone) return { ...corners, ...pcLobby(fit, top) }
