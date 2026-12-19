@@ -136,8 +136,8 @@ function NamePlate({ box, k = 1, children }) {
         transform: k === 1 ? undefined : `scale(${k})`,
       }}
     >
-      {/* 이름표 아래로 늘어진 매듭 술: 테두리보다 먼저 그려서 위 고리가 테두리 뒤에 걸린 것처럼 보이게 한다 */}
-      <img className="name-plate-tassel" src={asset('lobby/nameplate-tassel.png')} width="22" height="64" alt="" />
+      {/* 이름표 아래에 매단 복주머니: 테두리보다 먼저 그려서 끈 끝이 테두리 뒤에 걸린 것처럼 보이게 한다 */}
+      <img className="name-plate-tassel" src={asset('lobby/nameplate-tassel.png')} width="24" height="48" alt="" />
       {/* 그림을 늘리지 않고 코드로 그린 금색 테두리 (로비·초대코드 버튼과 같은 모양) → 어느 크기에서도 선명하다 */}
       <RoomFrame name="exit" />
       <img className="name-plate-char" src={characterImage(myCharacter())} width="30" height="30" alt="" />
