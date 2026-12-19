@@ -32,10 +32,10 @@ export default function EntranceScreen({ startMenu = null, onJoin, error, ...res
 function Lobby({ name, onQuick, onCreate, loggedIn = false, onSignIn, onSignOut, onVillage, creating, setMenu }) {
   const [settings, setSettings] = useState(false) // 설정 창을 열었는지
   const [record, setRecord] = useState(null) // 내 승률 (이름표 아래 작은 글자)
-  // 게임 방법 창: 처음 온 사람에게는 로비에서 한 번 저절로 연다 (그 뒤로는 ? 버튼으로)
+  // 게임 방법 창: 처음 온 사람에게는 로비에서 한 번 저절로 연다 (그 뒤로는 오른쪽 위 게임 방법 버튼으로)
   const [tutorial, setTutorial] = useState(() => !tutorialSeen())
   const [first, setFirst] = useState(tutorial) // 지금 열린 창이 처음 저절로 연 것인지
-  // ? 버튼 알려 주기: 처음 저절로 연 게임 방법을 닫으면 한 번, 화면을 어둡게 하고 ? 버튼을 화살표로 가리킨다
+  // 게임 방법 버튼 알려 주기: 처음 저절로 연 게임 방법을 닫으면 한 번, 화면을 어둡게 하고 그 버튼을 화살표로 가리킨다
   // (사용자 요청 2026-12-18: "검은화면 돼서 물음표 알려주는 걸 윷놀이 … 에도", 얼음썰매와 같은 안내)
   const [coach, setCoach] = useState(false)
   const closeTutorial = () => {
@@ -153,23 +153,43 @@ function NamePlate({ box, k = 1, children }) {
   )
 }
 
-// ? 버튼 (게임 방법): 설정 버튼과 같은 보라색 버튼에 도트 물음표
-const QUESTION = '..ooooo.. .oo...oo. .oo...oo. .....oo.. ....oo... ...oo.... ...oo.... ......... ...oo.... ...oo....'.split(' ')
-// lit: ? 버튼 알려 주기 중이면 어두운 화면 위로 올라와 빛난다
+// 게임 방법 버튼: 펼친 책 그림(픽셀) + "게임 방법" 글자. 설정 버튼과 같은 보라색 판
+// 책 그림: o 크림색 종이, g 금색 책등, l 보라색 글줄
+const BOOK = [
+  '.ooo....ooo.',
+  'ooooo..ooooo',
+  'ollloggolllo',
+  'oooooggooooo',
+  'ollloggolllo',
+  'oooooggooooo',
+  'ollloggolllo',
+  'oooooggooooo',
+  '..oooggooo..',
+  '.....gg.....',
+]
+const BOOK_COLORS = { o: '#fff3d6', g: '#e8b44a', l: '#8a7cc8' }
+// lit: 게임 방법 버튼 알려 주기 중이면 어두운 화면 위로 올라와 빛난다
 function HelpButton({ box, lit = false, onClick }) {
-  const icon = Math.round(box.width * 0.58)
+  const icon = Math.round(box.height * 0.5) // 책 그림 높이
   return (
-    <button type="button" className={lit ? 'settings-button help-lit' : 'settings-button'} style={box} aria-label="게임 방법" title="게임 방법" onClick={onClick}>
-      <svg viewBox="0 0 9 10" width={icon} height={icon} aria-hidden="true" shapeRendering="crispEdges">
-        {QUESTION.flatMap((row, y) => [...row].map((c, x) => (c === 'o' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+    <button
+      type="button"
+      className={lit ? 'settings-button help-button help-lit' : 'settings-button help-button'}
+      style={{ ...box, fontSize: Math.round(box.height * 0.42) }}
+      aria-label="게임 방법"
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 12 10" width={Math.round(icon * 1.2)} height={icon} aria-hidden="true" shapeRendering="crispEdges">
+        {BOOK.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={BOOK_COLORS[c]} />)))}
       </svg>
+      <span className="help-button-text">게임 방법</span>
     </button>
   )
 }
 
-// ? 버튼 알려 주기: 화면 전체를 반투명한 검은색으로 덮고(? 버튼만 위로 올라와 빛난다),
-// ? 버튼 아래에서 위아래로 살짝씩 움직이는 화살표가 ?를 가리키며 안내 글을 보여 준다. 아무 데나 누르면 닫힌다
-// box: ? 버튼 자리 (로비 무대 좌표)
+// 처음 게임 방법을 닫은 뒤 한 번: 화면을 어둡게 하고 게임 방법 버튼을 화살표로 가리킨다
+// 버튼이 오른쪽 위에 있어서 안내 글은 버튼 오른쪽 끝에 맞춰 왼쪽으로 펼친다. 아무 데나 누르면 닫힌다
+// box: 게임 방법 버튼 자리 (로비 무대 좌표)
 function HelpCoach({ box, onClose }) {
   const mid = box.left + box.width / 2
   return (
@@ -185,9 +205,9 @@ function HelpCoach({ box, onClose }) {
       >
         <polygon points="5,0 10,5 7,5 7,11 3,11 3,5 0,5" fill="#fff3d6" stroke="#3f3392" strokeWidth="1.2" strokeLinejoin="round" />
       </svg>
-      <div className="help-coach-text" style={{ left: Math.max(8, box.left - 24), top: box.top + box.height + 62 }} onClick={onClose}>
+      <div className="help-coach-text" style={{ left: box.left + box.width, top: box.top + box.height + 62, transform: 'translateX(-100%)' }} onClick={onClose}>
         <p>
-          왼쪽 위 <b>?</b> 버튼으로
+          오른쪽 위 <b>게임 방법</b> 버튼으로
           <br />
           언제든 게임 방법을 다시 볼 수 있어요
         </p>

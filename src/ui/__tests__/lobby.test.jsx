@@ -142,6 +142,10 @@ test('로비에는 버튼이 세 개(설명 글 없이)와 설정 버튼이 있�
   expect(html).not.toContain('lobby-button-sub')
 })
 
+test('? 대신 글자가 보이는 게임 방법 버튼이 있다', () => {
+  expect(draw(<EntranceScreen name="연진" />)).toContain('<span class="help-button-text">게임 방법</span>')
+})
+
 test('빠른 대전만 주황색 판(눈이 쌓인 모양)이다', () => {
   const html = draw(<EntranceScreen name="연진" />)
   expect(html.match(/lobby-button main/g)).toHaveLength(1)

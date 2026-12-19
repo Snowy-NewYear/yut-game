@@ -1890,6 +1890,22 @@ body {
   fill: #fff3d6;
 }
 
+/* 게임 방법 버튼: 설정 버튼과 같은 보라색 판에 책 그림 + 글자 (글자 크기는 버튼 높이에 맞춰 코드에서 준다) */
+.settings-button.help-button,
+.fit .settings-button.help-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+}
+
+.help-button-text {
+  font-family: var(--font-title);
+  color: #fff3d6;
+  white-space: nowrap;
+  line-height: 1;
+}
+
 .settings-button:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #221a48;
@@ -3065,7 +3081,7 @@ body {
   50% { translate: 0 -2px; }
 }
 
-/* ── ? 버튼 알려 주기 (처음 게임 방법을 닫은 뒤 한 번): 화면을 어둡게, ? 버튼만 빛나게, 화살표가 위아래로 움직인다 ── */
+/* ── 게임 방법 버튼 알려 주기 (처음 게임 방법을 닫은 뒤 한 번): 화면을 어둡게, 게임 방법 버튼만 빛나게, 화살표가 위아래로 움직인다 ── */
 .fit .help-coach {
   position: absolute;
   inset: -200vmax; /* 로비 무대 밖(양옆 여백)까지 덮는다 */
