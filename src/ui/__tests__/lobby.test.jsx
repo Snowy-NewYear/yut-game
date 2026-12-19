@@ -128,8 +128,8 @@ test('로비는 픽셀 그림(배경과 같은 그림체)으로 그린다: 버�
     expect(html).toContain(name)
   }
   expect(draw(<EntranceScreen name="연진" startMenu="create" />)).toContain('lobby/icon-lock.png')
-  // 이름표 테두리는 그림을 늘리지 않고 코드로 그린다 (흐려지지 않게)
-  expect(html).toMatch(/class="name-plate"[^>]*><span class="room-frame/)
+  // 이름표 테두리는 그림을 늘리지 않고 코드로 그린다 (흐려지지 않게). 테두리 앞에는 뒤에 걸리는 매듭 술 그림만 온다
+  expect(html).toMatch(/class="name-plate"[^>]*>(<img class="name-plate-tassel"[^>]*>)?<span class="room-frame/)
   expect(html).not.toContain('lobby/nameplate.png')
 })
 
