@@ -294,7 +294,7 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
 
       {leaving && (
         <ConfirmDialog
-          text="정말 게임에서 나갈까요? 내 자리는 끝까지 컴퓨터가 둡니다"
+          text="게임에서 나갈까요? 나가면 패배로 처리돼요"
           yes="나가기"
           no="계속하기"
           onYes={onLeave}
