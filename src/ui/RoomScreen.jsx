@@ -1,6 +1,6 @@
 // 대기실(공개방, 비공개방): 초대코드와 자리 네 장. 방장은 빈자리에 컴퓨터를 넣거나 빼고,
 // 사람과 컴퓨터를 합쳐 2명 이상이면 시작한다. 내 자리를 누르면 캐릭터를 바꿀 수 있다.
-// 나가기는 오른쪽 위 설정 창 안에 있다 (로비로 나가기, 마을로 돌아가기).
+// 나가기는 왼쪽 위 ← 로비 버튼이다 (마을로는 로비의 ← 마을 버튼으로 간다).
 // 판·버튼·현판은 보내 주신 대기실 그림에서 잘라 만든 픽셀 그림(public/room)이다.
 import { useEffect, useState } from 'react'
 import { PLAYER_COLORS, PIECE_CHOICES } from '../rules/game.js'
@@ -52,8 +52,8 @@ function PieceChoice({ box, pieces, isHost, onPieces }) {
 }
 
 // onBot(add): 방장이 컴퓨터를 넣거나(true) 뺀다(false), onCharacter(이름): 내 캐릭터 바꾸기, onPieces(개수): 방장이 말 개수 고르기
-// onLeave: 로비로 나가기, onVillage: 마을로 돌아가기 (맵 안에서 열었을 때만)
-export default function RoomScreen({ view, onStart, onLeave, onVillage, onBot, onCharacter, onPieces }) {
+// onLeave: 로비로 나가기 (왼쪽 위 ← 로비 버튼. 마을로는 로비의 ← 마을 버튼으로 간다)
+export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter, onPieces }) {
   const [picking, setPicking] = useState(false)
   const [settings, setSettings] = useState(false) // 설정 창을 열었는지
   if (!view) return <NoticeScreen text="방에 들어가는 중…" />
@@ -125,7 +125,7 @@ export default function RoomScreen({ view, onStart, onLeave, onVillage, onBot, o
         )
       }}
     </Fit>
-    {settings && <SettingsDialog onClose={() => setSettings(false)} onLobby={onLeave} onVillage={onVillage} />}
+    {settings && <SettingsDialog onClose={() => setSettings(false)} />}
     </>
   )
 }

@@ -8,7 +8,7 @@ import CharacterPicker from '../CharacterPicker.jsx'
 import NameScreen from '../NameScreen.jsx'
 import ResultScreen from '../ResultScreen.jsx'
 import NoticeScreen from '../NoticeScreen.jsx'
-import { fitScreen, lobbyLayout, pickerBox, roomLayout } from '../lobbyLayout.js'
+import { fitScreen, lobbyLayout, pickerBox, plateScale, roomLayout } from '../lobbyLayout.js'
 import { cleanCode, CODE_CHARS } from '../code.js'
 import { plankPixels } from '../plankArt.js'
 import { CODE_LETTERS } from '../../../server/rooms.js'
@@ -76,8 +76,11 @@ test.each(VIEWS)('%i×%i: 가운데 내용은 폭 993 안에 모이고, 구석 �
     expect(b.left).toBeGreaterThanOrEqual(f.CL)
     expect(right(b)).toBeLessThanOrEqual(f.CR)
   }
-  expect(lobby.name.left).toBe(f.L)
+  expect(lobby.village.left).toBe(f.L)
   expect(right(lobby.settings)).toBe(f.R)
+  // 이름표 → ? → 설정 순서로 오른쪽 위에 붙는다
+  expect(right(lobby.help)).toBeLessThan(lobby.settings.left)
+  expect(lobby.name.left + Math.ceil(lobby.name.width * plateScale(f))).toBeLessThan(lobby.help.left)
   expect(room.leave.left).toBe(f.L)
   expect(room.code.left).toBeGreaterThan(right(room.leave))
   expect(right(room.settings)).toBe(f.R)
@@ -158,15 +161,18 @@ test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면
 })
 
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
-test('마을로 돌아가기는 로비 화면이 아니라 설정 창 안에 있다', () => {
-  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
-  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).not.toContain('마을로')
-  expect(draw(<SettingsDialog onClose={() => {}} onVillage={() => {}} />)).toContain('마을로 돌아가기')
+test('마을로 돌아가기는 설정 창이 아니라 로비 왼쪽 위 버튼이다', () => {
+  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['마을로 돌아가기', '설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
+  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).toContain('← 마을')
+  expect(draw(<SettingsDialog onClose={() => {}} />)).not.toContain('마을로')
 })
 
-test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 설정 창에도 마을로 버튼이 없다', () => {
-  expect(draw(<EntranceScreen name="연진" />)).not.toContain('마을로')
-  expect(draw(<SettingsDialog onClose={() => {}} />)).not.toContain('마을로')
+test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 로비에 마을 버튼이 없다', () => {
+  expect(draw(<EntranceScreen name="연진" />)).not.toContain('마을')
+})
+
+test('대기실 설정 창에는 나가기 버튼이 없다 (왼쪽 위 ← 로비로 나간다)', () => {
+  expect(draw(<RoomScreen view={view()} />)).not.toContain('마을로')
 })
 
 test('방 만들기에서는 공개/비공개만 고르고 인원은 고르지 않는다', () => {

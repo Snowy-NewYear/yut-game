@@ -12,7 +12,7 @@ import GameScreen from './ui/GameScreen.jsx'
 import YutTestScreen from './ui/YutTestScreen.jsx'
 import { isInVillage, exitToVillage } from './net/village.js'
 
-// 맵(눈꽃마을) 안에서 열렸으면 설정 창에 "마을로 돌아가기" 버튼을 단다 (주소로 바로 열면 없음)
+// 맵(눈꽃마을) 안에서 열렸으면 로비 왼쪽 위에 "← 마을" 버튼을 단다 (주소로 바로 열면 없음)
 const inVillage = isInVillage()
 const onVillage = inVillage ? () => exitToVillage() : undefined
 // 맵 안에서는 로그인을 맵 입구에서 하므로, 윷놀이 자체의 로그인·로그아웃 버튼을 숨긴다
@@ -87,14 +87,6 @@ function Online({ identity, auth }) {
         view={server.room}
         onStart={() => send('room:start')}
         onLeave={() => send('room:leave')}
-        onVillage={
-          inVillage
-            ? () => {
-                send('room:leave') // 방에서 먼저 나간 뒤 마을로
-                exitToVillage()
-              }
-            : undefined
-        }
         onBot={(add) => send('room:bot', { add })}
         onCharacter={(character) => send('room:character', { character })}
         onPieces={(pieces) => send('room:pieces', { pieces })}
