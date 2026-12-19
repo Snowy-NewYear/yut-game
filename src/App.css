@@ -1589,18 +1589,21 @@ body {
   height: 44px;
   display: flex;
   align-items: center;
-  padding: 0 14px 2px 44px; /* 왼쪽은 캐릭터 자리 */
+  /* 캐릭터 + 글자 묶음을 테두리 안 가운데에 (예전엔 왼쪽에 붙어 있었다. 사용자 피드백 2026-12-19) */
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px 2px;
   color: #fff3db;
 }
 
-/* 테두리 안 왼쪽의 내 캐릭터, 이름표 아래로 늘어진 매듭 술 */
+/* 테두리 안의 내 캐릭터 (글자 왼쪽) */
 .name-plate-char {
-  position: absolute;
-  left: 8px;
-  top: 7px;
+  position: relative; /* 테두리 그림 위에 보이도록 */
+  flex: none;
   image-rendering: pixelated;
 }
 
+/* 이름표 아래로 늘어진 매듭 술 (scripts/make-nameplate-tassel.py). 테두리 아래 끝에 걸린다 */
 .name-plate-tassel {
   position: absolute;
   left: 11px;
@@ -1612,19 +1615,22 @@ body {
   position: relative; /* 테두리 그림 위에 글자가 보이도록 */
   display: flex;
   flex-direction: column;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
+/* 글자는 테두리 안에 여유 있게 들어가는 크기로 (예전 17px·12px은 칸 밖으로 나갈 듯 커 보였다) */
 .name-main {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 17px;
-  line-height: 1.1;
+  font-size: 14px;
+  line-height: 1.15;
 }
 
 .name-sub {
-  font-size: 12px;
+  font-size: 10.5px;
+  line-height: 1.2;
   color: #cfc8ee;
   white-space: nowrap;
 }
