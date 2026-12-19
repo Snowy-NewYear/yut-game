@@ -62,7 +62,7 @@ const GROUP = {
   left: 151, // 왼쪽 등불 끝까지
   height: 300,
 }
-const VILLAGE_W = 84 // 로비의 ← 마을 버튼 폭 (대기실의 ← 로비 버튼과 같다)
+const VILLAGE_W = 100 // 로비의 ← 마을로 버튼 폭 (대기실의 ← 로비 버튼과 같은 판, 글자가 한 자 많아 조금 넓다)
 // 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
 const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
 export function lobbyLayout(fit) {
@@ -80,7 +80,7 @@ export function lobbyLayout(fit) {
   const NAME_W = 196
   const name = box(help.left - 10 - Math.ceil(NAME_W * plateScale(fit)), T, NAME_W, corner)
   const corners = {
-    village: box(L, T, VILLAGE_W, corner), // ← 마을 (맵 안에서 열었을 때만 보인다)
+    village: box(L, T, VILLAGE_W, corner), // ← 마을로 (맵 안에서 열었을 때만 보인다)
     name,
     help,
     settings,

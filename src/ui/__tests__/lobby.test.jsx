@@ -166,7 +166,7 @@ test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
 test('마을로 돌아가기는 설정 창이 아니라 로비 왼쪽 위 버튼이다', () => {
   expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['마을로 돌아가기', '설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
-  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).toContain('← 마을')
+  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).toContain('← 마을로')
   expect(draw(<SettingsDialog onClose={() => {}} />)).not.toContain('마을로')
 })
 
