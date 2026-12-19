@@ -226,12 +226,11 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
         <TurnToast current={state.current} phase={state.phase} auto={shown.auto} mySeat={mySeat} />
       </div>
 
-      {/* 설정 버튼: 왼쪽 위 구석 (오른쪽 윷 던지는 자리와 겹치지 않게) */}
-      {/* 왼쪽 위: 나가기 (대기실의 ← 로비 버튼과 같은 남색 판) */}
+      {/* 왼쪽 위: 나가기 (대기실의 ← 로비 버튼과 같은 남색 판). 글씨는 판 높이의 36%: 판에 꽉 차 보이지 않게 */}
       <button
         type="button"
         className="corner-button"
-        style={{ ...layout.leave, fontSize: Math.round(layout.leave.height * 0.42) }}
+        style={{ ...layout.leave, fontSize: Math.round(layout.leave.height * 0.36) }}
         aria-label="게임 나가기"
         onClick={() => setLeaving(true)}
       >

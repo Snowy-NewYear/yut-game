@@ -1857,7 +1857,7 @@ body {
   background: none;
   cursor: pointer;
   font-family: var(--font-title);
-  font-size: 18px;
+  font-size: 16px; /* 18px은 판에 꽉 차서 삐져나온 듯 보였다 (사용자 피드백 2026-12-19) */
   color: #fff3db;
 }
 
