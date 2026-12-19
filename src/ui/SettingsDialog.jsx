@@ -1,12 +1,12 @@
-// 설정 창: 효과음·배경음 크기(슬라이더) → 로비로 나가기 · 마을로 돌아가기 → 닫기
+// 설정 창: 효과음·배경음 크기(슬라이더) → 닫기
 // 크기를 바꾸면 바로 소리에 적용하고 브라우저에 저장한다 (다음에 들어와도 그대로)
-// onLobby: 대기실·게임에서만 (로비로 나가기), onVillage: 맵(눈꽃마을) 안에서 열었을 때만 (마을로 돌아가기)
+// 나가기 버튼은 설정 창 밖으로 꺼냈다 (사용자 결정 2026-12-19): 로비 ← 마을로, 대기실 ← 로비, 게임 ← 나가기
 import { useEffect, useRef, useState } from 'react'
 import { RoomFrame } from './LobbyArt.jsx'
 import { applySettings, loadSettings, saveSettings } from './settings.js'
 import { sound } from './sound.js'
 
-export default function SettingsDialog({ onClose, onLobby, onVillage }) {
+export default function SettingsDialog({ onClose }) {
   const [settings, setSettings] = useState(loadSettings)
   const closeRef = useRef(null)
   useEffect(() => closeRef.current?.focus(), [])
@@ -23,22 +23,6 @@ export default function SettingsDialog({ onClose, onLobby, onVillage }) {
         <h2>설정</h2>
         <VolumeRow label="효과음" value={settings.effects} onChange={(v) => change('effects', v)} />
         <VolumeRow label="배경음" value={settings.music} onChange={(v) => change('music', v)} />
-        {(onLobby || onVillage) && (
-          <div className="settings-actions">
-            {onLobby && (
-              <button type="button" className="settings-action" onClick={onLobby}>
-                <RoomFrame name="exit" />
-                <span className="room-text">로비로 나가기</span>
-              </button>
-            )}
-            {onVillage && (
-              <button type="button" className="settings-action" onClick={onVillage}>
-                <RoomFrame name="exit" />
-                <span className="room-text">마을로 돌아가기</span>
-              </button>
-            )}
-          </div>
-        )}
         <button type="button" ref={closeRef} className="settings-close" onClick={onClose}>
           <RoomFrame name="throw" />
           <span className="room-text">닫기</span>

@@ -1,5 +1,5 @@
 // 게임 화면의 자리 계산 (화면 크기 → 각 영역의 위치와 크기, px)
-// 배치: [설정 버튼] [정사각형 윷판] [조작부 (출발 대기 말은 윷 던지기 버튼 위)] / 맨 아래 플레이어 바
+// 배치: [← 나가기] [정사각형 윷판] [설정 버튼] [조작부 (출발 대기 말은 윷 던지기 버튼 위)] / 맨 아래 플레이어 바
 // 플레이어 바 높이를 먼저 빼고, 남은 자리에 윷판과 조작부를 맞춘다. 그래서 스크롤이 생기지 않는다.
 // 화면(React)도 브라우저도 모르는 순수한 계산이라 자동 검사로 확인한다.
 import { BOARD_W, BOARD_H, POINTS } from './boardLayout.js'
@@ -30,13 +30,16 @@ export function gameLayout({ width, height, safe = {} }) {
   const panelH = areaH
   const panel = { left: right - panelW, top, width: panelW, height: panelH }
 
-  // 설정 버튼: 왼쪽 위 구석 (오른쪽 윷 던지는 자리와 겹치지 않게). 로비·대기실과 같은 크기
+  // 위쪽 버튼 두 개 (사용자 결정 2026-12-19: 나가기를 설정 창에서 꺼내 예전 설정 자리에, 설정은 '내 차례' 판 왼쪽으로)
+  // - 나가기: 왼쪽 위 구석. 높이는 설정 버튼과 같고 폭은 "← 나가기" 글자가 들어가게
+  // - 설정: 오른쪽 조작부 바로 왼쪽 위. 로비·대기실과 같은 크기
   const size = cornerPx(height)
-  const settings = { left, top, width: size, height: size }
+  const leave = { left, top, width: Math.round(size * 2.3), height: size }
+  const settings = { left: panel.left - GAP - size, top, width: size, height: size }
 
-  // 윷판: 설정 버튼 오른쪽부터 조작부 왼쪽까지, 높이에 맞춘 정사각형. 남는 폭은 양쪽에 똑같이
-  const roomLeft = settings.left + settings.width + GAP
-  const roomRight = panel.left - GAP
+  // 윷판: 나가기 버튼 오른쪽부터 설정 버튼 왼쪽까지, 높이에 맞춘 정사각형. 남는 폭은 양쪽에 똑같이
+  const roomLeft = leave.left + leave.width + GAP
+  const roomRight = settings.left - GAP
   const boardH = Math.max(0, Math.floor(Math.min(areaH, ((roomRight - roomLeft) * BOARD_H) / BOARD_W)))
   const boardW = Math.floor((boardH * BOARD_W) / BOARD_H)
   const board = {
@@ -92,5 +95,5 @@ export function gameLayout({ width, height, safe = {} }) {
   }
 
   // waitingBelow: "완주 대기 중" 글자를 도착점 칸 바로 아래(판 테두리)에 작게 쓸지 (PC). 휴대폰은 지금처럼 판 안쪽에
-  return { bar, board, finish, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, parts, unit: dot, waitingBelow: !phone }
+  return { bar, board, finish, leave, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, parts, unit: dot, waitingBelow: !phone }
 }

@@ -20,7 +20,7 @@ test.each(SIZES)('%i×%i: 모두 화면 안, 겹침 없음, 윷판은 정사각�
   const g = gameLayout({ width, height, safe })
   const s = { left: 0, right: 0, top: 0, bottom: 0, ...safe }
   // 완주 팻말은 윷판 가장자리에 살짝 걸칠 수 있으므로 겹침 검사에서 뺀다 (자리는 아래에서 본다)
-  const boxes = [g.bar, g.board, g.panel, g.settings]
+  const boxes = [g.bar, g.board, g.panel, g.settings, g.leave]
   for (const b of [...boxes, g.finish]) {
     expect(b.left).toBeGreaterThanOrEqual(s.left)
     expect(b.top).toBeGreaterThanOrEqual(s.top)
@@ -37,9 +37,13 @@ test.each(SIZES)('%i×%i: 모두 화면 안, 겹침 없음, 윷판은 정사각�
   expect(g.matSize).toBeGreaterThanOrEqual(90)
 })
 
-test.each(SIZES)('%i×%i: 설정 버튼은 윷판 왼쪽 위 구석, 완주 팻말은 도착점 바로 옆에 작게 (조작부·바와 안 겹침)', (width, height, safe) => {
-  const { board, settings, finish, panel, bar } = gameLayout({ width, height, safe })
-  expect(settings.left + settings.width).toBeLessThanOrEqual(board.left)
+test.each(SIZES)('%i×%i: 나가기는 왼쪽 위 구석, 설정 버튼은 윷판과 조작부 사이 위, 완주 팻말은 도착점 바로 옆에 작게 (조작부·바와 안 겹침)', (width, height, safe) => {
+  const { board, leave, settings, finish, panel, bar } = gameLayout({ width, height, safe })
+  expect(leave.left + leave.width).toBeLessThanOrEqual(board.left)
+  expect(leave.height).toBe(settings.height)
+  expect(board.left + board.width).toBeLessThanOrEqual(settings.left)
+  expect(settings.left + settings.width).toBeLessThanOrEqual(panel.left)
+  expect(settings.top).toBe(leave.top)
   expect(hits(finish, panel)).toBe(false)
   expect(hits(finish, bar)).toBe(false)
   expect(finish.width).toBeLessThanOrEqual(104)
