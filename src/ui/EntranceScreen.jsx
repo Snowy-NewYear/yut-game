@@ -154,20 +154,20 @@ function NamePlate({ box, k = 1, children }) {
 }
 
 // 게임 방법 버튼: 펼친 책 그림(픽셀) + "게임 방법" 글자. 설정 버튼과 같은 보라색 판
-// 책 그림: o 크림색 종이, g 금색 책등, l 보라색 글줄
+// 책 그림 (사용자 선택 2026-12-19, 시안 3 "펼친 책"): b 갈색 표지, p 크림색 책장, s 접힌 가운데 그림자, l 글줄
 const BOOK = [
-  '.ooo....ooo.',
-  'ooooo..ooooo',
-  'ollloggolllo',
-  'oooooggooooo',
-  'ollloggolllo',
-  'oooooggooooo',
-  'ollloggolllo',
-  'oooooggooooo',
-  '..oooggooo..',
-  '.....gg.....',
+  '..ppp....ppp..',
+  '.pppppssppppp.',
+  'bpllllssllllpb',
+  'bpppppsspppppb',
+  'bpllllssllllpb',
+  'bpppppsspppppb',
+  'bplllpsslllppb',
+  'bpppppsspppppb',
+  'bbbbbbppbbbbbb',
+  '.bbbbbbbbbbbb.',
 ]
-const BOOK_COLORS = { o: '#fff3d6', g: '#e8b44a', l: '#8a7cc8' }
+const BOOK_COLORS = { b: '#8b4a22', p: '#fff3d6', s: '#d9b57a', l: '#b58a55' }
 // lit: 게임 방법 버튼 알려 주기 중이면 어두운 화면 위로 올라와 빛난다
 function HelpButton({ box, lit = false, onClick }) {
   const icon = Math.round(box.height * 0.5) // 책 그림 높이
@@ -179,7 +179,7 @@ function HelpButton({ box, lit = false, onClick }) {
       aria-label="게임 방법"
       onClick={onClick}
     >
-      <svg viewBox="0 0 12 10" width={Math.round(icon * 1.2)} height={icon} aria-hidden="true" shapeRendering="crispEdges">
+      <svg viewBox="0 0 14 10" width={Math.round(icon * 1.4)} height={icon} aria-hidden="true" shapeRendering="crispEdges">
         {BOOK.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={BOOK_COLORS[c]} />)))}
       </svg>
       <span className="help-button-text">게임 방법</span>
