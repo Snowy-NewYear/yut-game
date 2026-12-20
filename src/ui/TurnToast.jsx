@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { shouldAnnounce } from './turnToast.js'
 
 // 알림마다 보여 주는 시간 (밀리초)
-const SHOW_MS = { turn: 1300, result: 1000, message: 1800 }
+const SHOW_MS = { turn: 1300, result: 1000, ruleTip: 1800 }
 
 // current, phase, auto, mySeat: 차례 알림에 쓴다
 // result: { key, label } 마지막 윷 결과 (key가 바뀌면 새로 던진 것)
@@ -31,7 +31,7 @@ export default function TurnToast({ current, phase, auto, mySeat, result, messag
   useEffect(() => {
     if (!message || message.key === lastMessage.current) return
     lastMessage.current = message.key
-    if (message.text) push('message', message.text)
+    if (message.text) push('ruleTip', message.text) // 'message'·'notice'는 다른 CSS와 이름이 겹쳐 배경·글씨색이 바뀌어서 ruleTip으로
   }, [message?.key, message?.text])
 
   // 내 차례

@@ -693,8 +693,8 @@ button {
   color: var(--ui-gold);
 }
 
-/* 규칙 안내: 두 줄까지 */
-.turn-toast.message {
+/* 규칙 안내: 두 줄까지 (이름이 .message·.notice면 다른 규칙과 겹쳐 배경·글씨색이 바뀌어 안 보였다, 2026-12-20) */
+.turn-toast.ruleTip {
   font-size: clamp(14px, 2.9vh, 20px);
 }
 
