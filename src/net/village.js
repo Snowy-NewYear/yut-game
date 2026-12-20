@@ -16,7 +16,7 @@ export function isInVillage(win = window) {
 }
 
 // 맵에 신호를 보낸다. 맵 안이 아니면 아무것도 하지 않는다.
-// 받는 쪽 주소를 우리 주소로 정해서, 같은 사이트(snowy-newyear.github.io)의 맵에만 전달되게 한다
+// 받는 쪽 주소를 우리 주소로 정해서, 같은 사이트(newsnowyear.me)의 맵에만 전달되게 한다
 export function sendToVillage(message, win = window) {
   if (!isInVillage(win)) return
   win.parent.postMessage({ sv: 1, ...message }, win.location.origin)

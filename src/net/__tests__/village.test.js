@@ -5,7 +5,7 @@ import { isInVillage, sendToVillage, exitToVillage, askOrientation, pauseVillage
 // 가짜 창: inside가 true면 맵 안(부모 창이 따로 있음), false면 주소로 바로 연 창(부모 = 자기 자신)
 const fakeWin = (inside) => {
   const parent = { postMessage: vi.fn() }
-  const win = { location: { origin: 'https://snowy-newyear.github.io' } }
+  const win = { location: { origin: 'https://newsnowyear.me' } }
   win.parent = inside ? parent : win
   return { win, parent }
 }
@@ -18,13 +18,13 @@ test('맵 안(iframe)이면 true, 바로 열면 false', () => {
 test('나가기 신호는 sv:1 모양으로 같은 주소에만 보낸다', () => {
   const { win, parent } = fakeWin(true)
   exitToVillage(win)
-  expect(parent.postMessage).toHaveBeenCalledWith({ sv: 1, type: 'exit' }, 'https://snowy-newyear.github.io')
+  expect(parent.postMessage).toHaveBeenCalledWith({ sv: 1, type: 'exit' }, 'https://newsnowyear.me')
 })
 
 test('가로 신호', () => {
   const { win, parent } = fakeWin(true)
   askOrientation('landscape', win)
-  expect(parent.postMessage).toHaveBeenCalledWith({ sv: 1, type: 'orient', value: 'landscape' }, 'https://snowy-newyear.github.io')
+  expect(parent.postMessage).toHaveBeenCalledWith({ sv: 1, type: 'orient', value: 'landscape' }, 'https://newsnowyear.me')
 })
 
 test('맵 밖이면 아무 신호도 보내지 않는다', () => {
@@ -37,5 +37,5 @@ test('맵 밖이면 아무 신호도 보내지 않는다', () => {
 test('마을 음악 쉬기: 맵에게 bgm 신호를 보낸다 (윷놀이 배경음과 겹치지 않게)', () => {
   const { win, parent } = fakeWin(true)
   pauseVillageMusic(win)
-  expect(parent.postMessage).toHaveBeenCalledWith({ sv: 1, type: 'bgm' }, 'https://snowy-newyear.github.io')
+  expect(parent.postMessage).toHaveBeenCalledWith({ sv: 1, type: 'bgm' }, 'https://newsnowyear.me')
 })

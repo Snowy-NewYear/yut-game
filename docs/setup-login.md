@@ -37,8 +37,8 @@
 ## 4. 로그인 뒤 돌아올 주소 등록
 
 **Authentication** → **URL Configuration**
-- Site URL: `https://snowy-newyear.github.io/yut-game/`
-- Redirect URLs에 두 개 추가: `https://snowy-newyear.github.io/yut-game/`, `http://localhost:5173/`
+- Site URL: `https://newsnowyear.me/snow-village/` (로그인은 마을 입구에서 한다)
+- Redirect URLs에 추가: `https://newsnowyear.me/snow-village/`, `https://newsnowyear.me/yut-game/`, `http://localhost:5173/`
 
 그리고 **Authentication** → **Sign In / Providers** → **Kakao**를 펼치면 보이는
 **Callback URL** (`https://abcd1234.supabase.co/auth/v1/callback` 모양)을 복사해 둡니다. 카카오·구글 둘 다에 씁니다.
@@ -110,6 +110,6 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions → Variab
 2. **Realtime → Settings**에서 공개 채널을 허용합니다("Allow public access"가 켜짐, private channels only가 꺼짐).
    마을에서 다른 사람이 보이게 하는 데 씁니다.
 3. **Authentication → URL Configuration → Redirect URLs**에 아래 두 주소가 있는지 확인합니다.
-   - `https://snowy-newyear.github.io/snow-village/`
+   - `https://newsnowyear.me/snow-village/`
    - `http://localhost:8080/` (내 컴퓨터에서 맵을 시험할 때)
 4. 맵 저장소 `online/config.js`의 `url`, `anonKey`에 이 프로젝트의 주소와 **공개 키**를 넣습니다(8번과 같은 값).
