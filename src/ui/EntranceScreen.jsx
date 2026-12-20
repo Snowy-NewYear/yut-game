@@ -2,7 +2,7 @@
 import ExitIcon from './ExitIcon.jsx'
 import { useEffect, useState } from 'react'
 import { Fit } from './Plank.jsx'
-import { lobbyLayout, plateScale } from './lobbyLayout.js'
+import { cornerFont, lobbyLayout, plateScale } from './lobbyLayout.js'
 import CodeScreen from './CodeScreen.jsx'
 import YutSticks from './YutSticks.jsx'
 import { PixelFrame, PixelImage, RoomFrame } from './LobbyArt.jsx'
@@ -85,7 +85,7 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onVillage, creating,
             </NamePlate>
             {/* 오른쪽 위: 나가기 = 마을로 (대기실의 나가기 버튼과 같은 남색 판) */}
             {onVillage && (
-              <button type="button" className="corner-button" style={at.village} aria-label="나가기" onClick={onVillage}>
+              <button type="button" className="corner-button" style={{ ...at.village, fontSize: cornerFont(at.village.height) }} aria-label="나가기" onClick={onVillage}>
                 <RoomFrame name="exit" />
                 <span className="room-text"><ExitIcon />나가기</span>
               </button>
@@ -167,7 +167,7 @@ function HelpButton({ box, lit = false, onClick }) {
     <button
       type="button"
       className={lit ? 'settings-button help-button help-lit' : 'settings-button help-button'}
-      style={{ ...box, fontSize: Math.round(box.height * 0.42) }}
+      style={{ ...box, fontSize: cornerFont(box.height) }}
       aria-label="게임 방법"
       onClick={onClick}
     >

@@ -42,13 +42,15 @@ const cornerSize = (scale, px = CORNER) => Math.ceil(px / scale)
 
 const box = (left, top, width, height) => ({ left: Math.floor(left), top: Math.floor(top), width: Math.floor(width), height: Math.floor(height) })
 
-// 이름표를 더 키우는 배율: 휴대폰은 그대로(1). PC는 크게 하되, 화면에 실제로 보이는 배율(전체 배율 × 이 배율)이
-// 정수가 되게 맞춘다 → 픽셀 그림의 도트 크기가 고르게 나와서 테두리가 선명하다
-// (사용자 피드백 2026-12-18: "로비 프로필 크기 키우기", "프레임 선명하게")
-export function plateScale({ phone = true, scale }) {
-  if (phone) return 1
-  return Math.max(1, Math.round(scale * 1.5)) / scale
+// 이름표(기본 높이 44)를 키우는 배율: 휴대폰·PC 모두 이름표 높이가 맨 윗줄 버튼(설정·게임 방법·나가기) 높이와
+// 같아지게 한다 (예전엔 PC에서 더 크게 키워서 버튼보다 높았다 → 위쪽 줄 세로 길이 통일, 수정 요청 2026-12-21)
+const PLATE_H = 44
+export function plateScale({ scale, corner }) {
+  return cornerSize(scale, corner) / PLATE_H
 }
+
+// 맨 윗줄 버튼 글자 크기: 버튼 높이에 같은 비율로 (게임 방법·나가기 글자 크기를 맞춘다, 수정 요청 2026-12-21)
+export const cornerFont = (height) => Math.round(height * 0.36)
 
 // 로비: 보내 주신 로비 시안의 배치와 비율을 따른다 (시안 크기 × 1.1, 휴대폰 844×390 기준 그릴 크기)
 // 왼쪽 무리(등불·현판·윷가락·캐릭터 네 마리)와 오른쪽 버튼 세 개를 한 덩어리로 화면 가운데에 둔다
@@ -63,7 +65,8 @@ const GROUP = {
   left: 151, // 왼쪽 등불 끝까지
   height: 300,
 }
-const VILLAGE_W = 100 // 로비의 나가기 버튼 폭 (대기실의 나가기 버튼과 같은 판)
+// 로비의 나가기 버튼 폭: 버튼 높이의 2.2배 (휴대폰에서 100 정도. PC에서는 커진 글자가 들어가게 같이 넓어진다)
+const villageW = (corner) => Math.round(corner * 2.2)
 // 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
 const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
 // village: 마을로 나가기 버튼이 있는지 (맵 안에서 열었을 때). 없으면 게임 방법 버튼이 오른쪽 끝에 붙는다
@@ -74,7 +77,8 @@ export function lobbyLayout(fit, { village = true } = {}) {
   // 맨 윗줄: 설정 · … · 이름표 · 게임 방법 · 나가기 (로그인 버튼은 두지 않는다: 로그인은 마을 입구에서)
   // (사용자 결정 2026-12-20: 설정은 왼쪽 위, 나가기는 오른쪽 위. 게임 방법과 이름표는 나가기 왼쪽에 그대로)
   const settings = box(L, T, corner, corner)
-  const exit = box(R - VILLAGE_W, T, VILLAGE_W, corner)
+  const exitW = villageW(corner)
+  const exit = box(R - exitW, T, exitW, corner)
   // 게임 방법 버튼(책 그림 + "게임 방법" 글자): 나가기 버튼 바로 왼쪽(나가기가 없으면 오른쪽 끝). 높이는 설정 버튼과 같고 폭은 글자가 들어가게 3.2배
   const helpW = Math.round(corner * 3.2)
   const help = box((village ? exit.left - GAP : R) - helpW, T, helpW, corner)
