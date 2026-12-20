@@ -2,6 +2,7 @@
 // 자리는 gameLayout.js가 화면 크기에 맞춰 계산한다 (스크롤 없이 한 화면에)
 // 규칙 판단은 서버가 한다. 이 화면은 서버가 보낸 게임 모습(view)을 그리고,
 // 내 차례일 때 고른 행동(던지기, 이동)을 onAction으로 서버에 보낼 뿐이다.
+import ExitIcon from './ExitIcon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import Board from './Board.jsx'
 import { BOARD_W } from './boardLayout.js'
@@ -44,7 +45,7 @@ const EFFECT_MS = 1100
 // - mySeat: 내 자리 번호
 // - onAction(action): { type: 'throw' } 또는 { type: 'move', move: { resultIndex, pieceId, route } }
 // - onManual(): 자동 진행 끄기 (컴퓨터가 대신 두던 내 차례를 내가 이어서 둔다)
-// - onLeave(): 게임 나가기 (로비로). 왼쪽 위 ← 나가기 버튼에서 한 번 묻고 부른다 (마을로는 로비의 ← 마을로 버튼으로)
+// - onLeave(): 게임 나가기 (로비로). 오른쪽 위 [나가기] 버튼에서 한 번 묻고 부른다 (마을로는 로비의 [나가기] 버튼으로)
 export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }) {
   const [shown, setShown] = useState(view) // 지금 화면에 그리는 모습 (굴러가는 동안은 이전 모습)
   const [rollingSticks, setRollingSticks] = useState(null) // 굴러가는 중이면 새 윷가락 모양
@@ -236,7 +237,7 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
         />
       </div>
 
-      {/* 왼쪽 위: 나가기 (대기실의 ← 로비 버튼과 같은 남색 판). 글씨는 판 높이의 36%: 판에 꽉 차 보이지 않게 */}
+      {/* 오른쪽 조작부 바로 왼쪽 위: 나가기 (대기실의 나가기 버튼과 같은 남색 판). 글씨는 판 높이의 36%: 판에 꽉 차 보이지 않게 */}
       <button
         type="button"
         className="corner-button"
@@ -245,9 +246,9 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
         onClick={() => setLeaving(true)}
       >
         <RoomFrame name="exit" />
-        <span className="room-text">← 나가기</span>
+        <span className="room-text"><ExitIcon />나가기</span>
       </button>
-      {/* 설정: 오른쪽 조작부('내 차례' 판) 바로 왼쪽 */}
+      {/* 설정: 왼쪽 위 구석 */}
       <SettingsButton box={layout.settings} onClick={() => setSettingsOpen(true)} />
 
       <aside className="game-panel" style={{ ...layout.panel, gap: layout.parts.gap, paddingTop: layout.parts.padTop }}>

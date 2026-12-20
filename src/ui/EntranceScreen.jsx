@@ -1,4 +1,5 @@
 // 로비: 빠른 대전 · 방 만들기(공개/비공개) · 초대코드로 입장
+import ExitIcon from './ExitIcon.jsx'
 import { useEffect, useState } from 'react'
 import { Fit } from './Plank.jsx'
 import { lobbyLayout, plateScale } from './lobbyLayout.js'
@@ -21,7 +22,7 @@ const DECO_STANDS = [['chicken', 'blue'], ['tiger', 'red'], ['snake', 'green'], 
 // onCreate(isPublic): 방 만들기, onQuick(): 빠른 대전, onJoin(code): 초대코드로 입장
 // loggedIn: 로그인했는지 (승률을 다시 읽는 데 쓴다). 로그인·로그아웃 버튼은 로비에 두지 않는다
 // (사용자 요청 2026-12-19: 윷놀이는 마을을 통해서만 들어오고, 로그인은 마을 입구에서 한다)
-// onVillage: 맵(눈꽃마을) 안에서 열렸을 때만 받는다. 있으면 왼쪽 위에 "← 나가기" 버튼(마을로 간다)이 생긴다
+// onVillage: 맵(눈꽃마을) 안에서 열렸을 때만 받는다. 있으면 오른쪽 위에 [나가기] 버튼(마을로 간다)이 생긴다
 // startMenu: 처음에 펼쳐 둘 메뉴 (null이면 버튼 세 개, 'create' 방 만들기, 'code' 초대코드로 입장)
 export default function EntranceScreen({ startMenu = null, onJoin, error, ...rest }) {
   const [menu, setMenu] = useState(startMenu)
@@ -72,7 +73,7 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onVillage, creating,
     <>
     <Fit>
       {(fit) => {
-        const at = lobbyLayout(fit)
+        const at = lobbyLayout(fit, { village: Boolean(onVillage) })
         const k = plateScale(fit)
         return (
           <>
@@ -82,11 +83,11 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onVillage, creating,
                 {winRateLabel(record) && <span className="name-sub">{winRateLabel(record)}</span>}
               </span>
             </NamePlate>
-            {/* 왼쪽 위: ← 나가기 = 마을로 (대기실의 ← 나가기 버튼과 같은 남색 판) */}
+            {/* 오른쪽 위: 나가기 = 마을로 (대기실의 나가기 버튼과 같은 남색 판) */}
             {onVillage && (
               <button type="button" className="corner-button" style={at.village} aria-label="나가기" onClick={onVillage}>
                 <RoomFrame name="exit" />
-                <span className="room-text">← 나가기</span>
+                <span className="room-text"><ExitIcon />나가기</span>
               </button>
             )}
             <SettingsButton box={at.settings} onClick={() => setSettings(true)} />

@@ -76,14 +76,15 @@ test.each(VIEWS)('%i×%i: 가운데 내용은 폭 993 안에 모이고, 구석 �
     expect(b.left).toBeGreaterThanOrEqual(f.CL)
     expect(right(b)).toBeLessThanOrEqual(f.CR)
   }
-  expect(lobby.village.left).toBe(f.L)
-  expect(right(lobby.settings)).toBe(f.R)
-  // 이름표 → ? → 설정 순서로 오른쪽 위에 붙는다
-  expect(right(lobby.help)).toBeLessThan(lobby.settings.left)
+  // 설정은 왼쪽 위, 나가기는 오른쪽 위 (사용자 결정 2026-12-20)
+  expect(lobby.settings.left).toBe(f.L)
+  expect(right(lobby.village)).toBe(f.R)
+  // 이름표 → 게임 방법 → 나가기 순서로 오른쪽 위에 붙는다
+  expect(right(lobby.help)).toBeLessThan(lobby.village.left)
   expect(lobby.name.left + Math.ceil(lobby.name.width * plateScale(f))).toBeLessThan(lobby.help.left)
-  expect(room.leave.left).toBe(f.L)
-  expect(room.code.left).toBeGreaterThan(right(room.leave))
-  expect(right(room.settings)).toBe(f.R)
+  expect(room.settings.left).toBe(f.L)
+  expect(room.code.left).toBeGreaterThan(right(room.settings))
+  expect(right(room.leave)).toBe(f.R)
   expect(bottom(room.panel)).toBe(f.B)
 })
 
@@ -152,10 +153,10 @@ test('빠른 대전만 주황색 판(눈이 쌓인 모양)이다', () => {
   expect(html).toMatch(/aria-label="빠른 대전" class="lobby-button main"/)
 })
 
-test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면 38px(PC는 화면 높이의 7%, 54~76px)', (width, height, safe) => {
+test.each(VIEWS)('%i×%i: 설정 버튼은 왼쪽 위 구석에 실제 화면 38px(PC는 화면 높이의 7%, 54~76px)', (width, height, safe) => {
   const f = fitScreen({ width, height, safe })
   const { settings } = lobbyLayout(f)
-  expect(right(settings)).toBe(f.R)
+  expect(settings.left).toBe(f.L)
   expect(settings.top).toBe(f.T)
   expect(settings.width).toBe(settings.height)
   const px = f.phone ? 38 : Math.min(76, Math.max(54, Math.round(height * 0.07)))
@@ -164,9 +165,9 @@ test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면
 })
 
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
-test('마을로 가는 나가기는 설정 창이 아니라 로비 왼쪽 위 버튼이다', () => {
+test('마을로 가는 나가기는 설정 창이 아니라 로비 오른쪽 위 버튼이다', () => {
   expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['나가기', '설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
-  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).toContain('← 나가기')
+  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).toContain('exit-icon')
   expect(draw(<SettingsDialog onClose={() => {}} />)).not.toContain('마을로')
 })
 

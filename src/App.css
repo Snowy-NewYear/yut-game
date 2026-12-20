@@ -2121,6 +2121,9 @@ body {
   position: relative;
   white-space: nowrap;
 }
+/* 나가기 버튼의 문 그림: 글자 크기에 맞춰 글자 앞에 */
+.room-text:has(.exit-icon) { display: inline-flex; align-items: center; gap: 0.35em; }
+.exit-icon { width: 1.3em; height: auto; fill: currentColor; }
 
 .room-start,
 .room-pill,

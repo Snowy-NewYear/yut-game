@@ -37,12 +37,12 @@ test.each(SIZES)('%i×%i: 모두 화면 안, 겹침 없음, 윷판은 정사각�
   expect(g.matSize).toBeGreaterThanOrEqual(90)
 })
 
-test.each(SIZES)('%i×%i: 나가기는 왼쪽 위 구석, 설정 버튼은 윷판과 조작부 사이 위, 완주 팻말은 도착점 바로 옆에 작게 (조작부·바와 안 겹침)', (width, height, safe) => {
+test.each(SIZES)('%i×%i: 설정은 왼쪽 위 구석, 나가기 버튼은 윷판과 조작부 사이 위, 완주 팻말은 도착점 바로 옆에 작게 (조작부·바와 안 겹침)', (width, height, safe) => {
   const { board, leave, settings, finish, panel, bar } = gameLayout({ width, height, safe })
-  expect(leave.left + leave.width).toBeLessThanOrEqual(board.left)
+  expect(settings.left + settings.width).toBeLessThanOrEqual(board.left)
   expect(leave.height).toBe(settings.height)
-  expect(board.left + board.width).toBeLessThanOrEqual(settings.left)
-  expect(settings.left + settings.width).toBeLessThanOrEqual(panel.left)
+  expect(board.left + board.width).toBeLessThanOrEqual(leave.left)
+  expect(leave.left + leave.width).toBeLessThanOrEqual(panel.left)
   expect(settings.top).toBe(leave.top)
   expect(hits(finish, panel)).toBe(false)
   expect(hits(finish, bar)).toBe(false)

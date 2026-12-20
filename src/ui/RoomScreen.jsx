@@ -1,7 +1,8 @@
 // 대기실(공개방, 비공개방): 초대코드와 자리 네 장. 방장은 빈자리에 컴퓨터를 넣거나 빼고,
 // 사람과 컴퓨터를 합쳐 2명 이상이면 시작한다. 내 자리를 누르면 캐릭터를 바꿀 수 있다.
-// 나가기는 왼쪽 위 ← 나가기 버튼이다: 로비로 간다 (마을로는 로비의 ← 나가기 버튼으로 간다).
+// 나가기는 오른쪽 위 [나가기] 버튼이다: 로비로 간다 (마을로는 로비의 [나가기] 버튼으로 간다).
 // 판·버튼·현판은 보내 주신 대기실 그림에서 잘라 만든 픽셀 그림(public/room)이다.
+import ExitIcon from './ExitIcon.jsx'
 import { useEffect, useState } from 'react'
 import { PLAYER_COLORS, PIECE_CHOICES } from '../rules/game.js'
 import { Fit } from './Plank.jsx'
@@ -52,7 +53,7 @@ function PieceChoice({ box, pieces, isHost, onPieces }) {
 }
 
 // onBot(add): 방장이 컴퓨터를 넣거나(true) 뺀다(false), onCharacter(이름): 내 캐릭터 바꾸기, onPieces(개수): 방장이 말 개수 고르기
-// onLeave: 로비로 나가기 (왼쪽 위 ← 나가기 버튼. 마을로는 로비의 ← 나가기 버튼으로 간다)
+// onLeave: 로비로 나가기 (오른쪽 위 [나가기] 버튼. 마을로는 로비의 [나가기] 버튼으로 간다)
 export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter, onPieces }) {
   const [picking, setPicking] = useState(false)
   const [settings, setSettings] = useState(false) // 설정 창을 열었는지
@@ -69,10 +70,10 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
         const at = roomLayout(fit)
         return (
           <>
-            {/* 왼쪽 위: ← 나가기(로비로), 그 옆에 초대코드 */}
+            {/* 오른쪽 위: 나가기(로비로). 왼쪽 위는 설정, 그 옆에 초대코드 */}
             <button type="button" className="corner-button" style={at.leave} aria-label="나가기" onClick={onLeave}>
               <RoomFrame name="exit" />
-              <span className="room-text">← 나가기</span>
+              <span className="room-text"><ExitIcon />나가기</span>
             </button>
             <InviteCode box={at.code} code={view.code} compact={at.code.width < 185} />
             <div className="room-title" style={at.title}>

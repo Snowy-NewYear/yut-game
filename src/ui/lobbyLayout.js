@@ -52,7 +52,8 @@ export function plateScale({ phone = true, scale }) {
 
 // 로비: 보내 주신 로비 시안의 배치와 비율을 따른다 (시안 크기 × 1.1, 휴대폰 844×390 기준 그릴 크기)
 // 왼쪽 무리(등불·현판·윷가락·캐릭터 네 마리)와 오른쪽 버튼 세 개를 한 덩어리로 화면 가운데에 둔다
-// 맨 윗줄: 왼쪽 위 구석에 마을로 나가기(맵 안일 때), 오른쪽 위 구석에 설정, 그 왼쪽에 게임 방법 버튼과 이름표
+// 맨 윗줄: 왼쪽 위 구석에 설정, 오른쪽 위 구석에 마을로 나가기(맵 안일 때), 그 왼쪽에 게임 방법 버튼과 이름표
+// (사용자 결정 2026-12-20: 모든 게임에서 설정은 왼쪽 위, 나가기는 오른쪽 위)
 // 왼쪽 무리 안의 자리: 무리 가운데(gx)와 꼭대기(gy)에서 떨어진 [x, y, 폭, 높이]
 const GROUP = {
   logo: [-107, 0, 202, 87],
@@ -62,25 +63,26 @@ const GROUP = {
   left: 151, // 왼쪽 등불 끝까지
   height: 300,
 }
-const VILLAGE_W = 100 // 로비의 ← 나가기 버튼 폭 (대기실의 ← 로비 버튼과 같은 판, 글자가 한 자 많아 조금 넓다)
+const VILLAGE_W = 100 // 로비의 나가기 버튼 폭 (대기실의 나가기 버튼과 같은 판)
 // 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
 const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
-export function lobbyLayout(fit) {
+// village: 마을로 나가기 버튼이 있는지 (맵 안에서 열었을 때). 없으면 게임 방법 버튼이 오른쪽 끝에 붙는다
+export function lobbyLayout(fit, { village = true } = {}) {
   const { scale, L, T, R, B, CL, CR, phone = true, corner: px } = fit
   const corner = cornerSize(scale, px)
   const top = T + Math.max(tapSize(scale), corner) // 맨 윗줄 아래부터 가운데 덩어리
-  // 맨 윗줄: 마을로 · … · 이름표 · 게임 방법 · 설정 (로그인 버튼은 두지 않는다: 로그인은 마을 입구에서)
-  // (사용자 요청 2026-12-19: 마을로 나가기를 설정 창에서 꺼내 왼쪽 위에 두고, 이름표와 ?는 오른쪽 위 설정 옆으로)
-  const settings = box(R - corner, T, corner, corner)
-  // 게임 방법 버튼(책 그림 + "게임 방법" 글자): 설정 버튼 바로 왼쪽. 높이는 설정 버튼과 같고 폭은 글자가 들어가게 3.2배
-  // (사용자 결정 2026-12-19: ? 대신 "게임 방법" 글자 버튼, 자리는 오른쪽 위 그대로)
+  // 맨 윗줄: 설정 · … · 이름표 · 게임 방법 · 나가기 (로그인 버튼은 두지 않는다: 로그인은 마을 입구에서)
+  // (사용자 결정 2026-12-20: 설정은 왼쪽 위, 나가기는 오른쪽 위. 게임 방법과 이름표는 나가기 왼쪽에 그대로)
+  const settings = box(L, T, corner, corner)
+  const exit = box(R - VILLAGE_W, T, VILLAGE_W, corner)
+  // 게임 방법 버튼(책 그림 + "게임 방법" 글자): 나가기 버튼 바로 왼쪽(나가기가 없으면 오른쪽 끝). 높이는 설정 버튼과 같고 폭은 글자가 들어가게 3.2배
   const helpW = Math.round(corner * 3.2)
-  const help = box(settings.left - GAP - helpW, T, helpW, corner)
+  const help = box((village ? exit.left - GAP : R) - helpW, T, helpW, corner)
   // 이름표: 게임 방법 버튼 왼쪽. 폭은 이름 아래 승률 글자(승률 62% · 8승 5패)가 들어가는 만큼 (PC에서는 이름표가 커진 만큼 더 왼쪽에서 시작)
   const NAME_W = 196
   const name = box(help.left - 10 - Math.ceil(NAME_W * plateScale(fit)), T, NAME_W, corner)
   const corners = {
-    village: box(L, T, VILLAGE_W, corner), // ← 나가기(마을로) (맵 안에서 열었을 때만 보인다)
+    village: exit, // 나가기(마을로) (맵 안에서 열었을 때만 보인다)
     name,
     help,
     settings,
@@ -138,10 +140,10 @@ function pcLobby({ B, CL, CR, CH }, top) {
 }
 
 // 대기실: 화면을 세 칸으로 나눈다 (보내 주신 대기실 시안)
-// 위: 왼쪽 위 구석에 로비로 나가기와 초대코드(복사 버튼), 가운데 방 이름, 오른쪽 위 구석에 설정
+// 위: 왼쪽 위 구석에 설정과 초대코드(복사 버튼), 가운데 방 이름, 오른쪽 위 구석에 로비로 나가기 (사용자 결정 2026-12-20)
 // 가운데: 자리 네 장 / 아래: 패널 하나에 [안내 글 | 말 개수 고르기 | 시작]
 const ROOM = { titleW: 250, titleH: 66, codeW: 200, codeH: 46, panelH: 82, startW: 190, startH: 60, piecesW: 250, piecesH: 52, pad: 14, seatGap: 12 }
-const ROOM_LEAVE_W = 100 // ← 나가기 버튼 폭 (로비의 ← 나가기와 같은 폭, 글자 수가 같다)
+const ROOM_LEAVE_W = 100 // 나가기 버튼 폭 (로비의 나가기와 같은 폭)
 export function roomLayout({ scale, L, T, R, B, CL, CR, CH, corner: px }) {
   const corner = cornerSize(scale, px)
   const codeH = Math.max(ROOM.codeH, corner) // 로비로·초대코드 칸 높이: 설정 버튼보다 작지 않게
@@ -158,13 +160,13 @@ export function roomLayout({ scale, L, T, R, B, CL, CR, CH, corner: px }) {
   const pieces = box(start.left - 24 - ROOM.piecesW, midY - ROOM.piecesH / 2, ROOM.piecesW, ROOM.piecesH)
   const title = box((CL + CR - ROOM.titleW) / 2, rowMid - ROOM.titleH / 2, ROOM.titleW, ROOM.titleH)
   // 초대코드 칸: 좁은 휴대폰에서는 방 이름 간판에 닿지 않게 줄인다 (줄면 화면에서 "초대코드" 글자를 뺀다)
-  const codeLeft = L + ROOM_LEAVE_W + GAP
+  const codeLeft = L + corner + GAP
   const codeW = Math.min(ROOM.codeW, title.left - GAP - codeLeft)
   return {
-    leave: box(L, rowMid - codeH / 2, ROOM_LEAVE_W, codeH), // ← 나가기(로비로)
+    leave: box(R - ROOM_LEAVE_W, rowMid - codeH / 2, ROOM_LEAVE_W, codeH), // 나가기(로비로)
     code: box(codeLeft, rowMid - codeH / 2, codeW, codeH),
     title,
-    settings: box(R - corner, rowMid - corner / 2, corner, corner),
+    settings: box(L, rowMid - corner / 2, corner, corner),
     seats: [0, 1, 2, 3].map((i) => box(CL + i * (seatW + ROOM.seatGap), seatTop, seatW, seatH)),
     panel,
     hint: box(panel.left + ROOM.pad, panel.top + 6, pieces.left - 24 - panel.left - ROOM.pad, ROOM.panelH - 12),
