@@ -1,4 +1,5 @@
-// 게임 방법 창 (튜토리얼): 쪽마다 제목 · 작은 그림 · 설명 세 줄, 아래에 쪽 점과 [이전] [다음]
+// 게임 방법 창 (튜토리얼): 위에 '게임 방법' 이름표, 쪽마다 '① 제목' · 작은 그림 · 설명 세 줄, 아래에 [이전] [다음]
+// (수정 요청 2026-12-20: 쪽수 '1/5'와 쪽 점은 뺐다. 다른 마을 게임과 같은 짜임)
 // 마지막 쪽의 [다음] 자리는 [시작하기](창 닫기). 오른쪽 위 ✕, 창 밖을 누르거나 Esc로도 닫는다
 // 쪽 내용은 tutorial.js
 import { useEffect, useRef, useState } from 'react'
@@ -12,25 +13,29 @@ import { PLAYER_COLORS } from '../rules/game.js'
 // 그림 속 말: 빨강 = 나, 파랑 = 상대
 const ME = PLAYER_COLORS[0]
 const YOU = PLAYER_COLORS[1]
+// 쪽 번호 글자 (① ② ③ …)
+const NUMBERS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧']
 // 첫 쪽 윷가락 모양 (로비 장식과 같은 "개")
 const STICKS = { faces: [true, false, true, true], out: [false, false, false, false] }
 
 export default function TutorialDialog({ character, onClose }) {
   const [page, setPage] = useState(0)
-  const nextRef = useRef(null)
-  useEffect(() => nextRef.current?.focus(), [])
+  // 창이 열리면 창 자체에 초점을 둔다 (Esc로 닫을 수 있게). [다음]에 두면 노란 초점 테두리가 생겨서 뺐다
+  const boxRef = useRef(null)
+  useEffect(() => boxRef.current?.focus(), [])
   const { title, pic, lines } = TUTORIAL_PAGES[page]
   const last = page === TUTORIAL_PAGES.length - 1
   return (
     <div className="dialog-back" onClick={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <div className="tutorial-dialog" role="dialog" aria-modal="true" aria-label="게임 방법">
+      <div className="tutorial-dialog" ref={boxRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="게임 방법">
         <RoomFrame name="panel" />
         <button type="button" className="tutorial-x" aria-label="닫기" onClick={onClose}>
           ✕
         </button>
+        {/* 위 테두리에 걸친 '게임 방법' 이름표 */}
+        <span className="tutorial-tag">게임 방법</span>
         <h2>
-          <span className="tutorial-count">{page + 1}/{TUTORIAL_PAGES.length}</span>
-          {title}
+          {NUMBERS[page]} {title}
         </h2>
         <div className="tutorial-pic" aria-hidden="true">
           <Picture name={pic} character={character} />
@@ -40,17 +45,13 @@ export default function TutorialDialog({ character, onClose }) {
             <p key={line}>{line}</p>
           ))}
         </div>
-        <div className="tutorial-dots" aria-hidden="true">
-          {TUTORIAL_PAGES.map((_, i) => (
-            <i key={i} className={i === page ? 'on' : ''} />
-          ))}
-        </div>
         <div className="tutorial-buttons">
           <button type="button" className="settings-action" disabled={page === 0} onClick={() => setPage(turnPage(page, -1))}>
             <RoomFrame name="exit" />
             <span className="room-text">이전</span>
           </button>
-          <button type="button" ref={nextRef} className="settings-close" onClick={() => (last ? onClose() : setPage(turnPage(page, 1)))}>
+          {/* [다음]은 은은하게 반짝여서 눌러 넘기라고 알려 준다 */}
+          <button type="button" className="settings-close tutorial-next" onClick={() => (last ? onClose() : setPage(turnPage(page, 1)))}>
             <RoomFrame name="throw" />
             <span className="room-text">{last ? '시작하기' : '다음'}</span>
           </button>

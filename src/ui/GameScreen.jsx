@@ -205,6 +205,8 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
         : pickedPiece === null
           ? 'pick'
           : 'target'
+  // 게임 처음(내 말이 하나도 출발하지 않았을 때) 말을 골라야 하면 대기 말 줄을 화살표로 가리킨다
+  const pointDock = stage === 'pick' && state.pieces.every((p) => p.owner !== mySeat || p.status === 'home')
   const waitingText = rolling ? '던지는 중…' : moving ? '말이 움직이는 중…' : isMe ? '' : `${player.name}의 차례를 기다리는 중…`
 
   return (
@@ -223,7 +225,15 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
           onTargetClick={chooseTarget}
           effect={effect}
         />
-        <TurnToast current={state.current} phase={state.phase} auto={shown.auto} mySeat={mySeat} />
+        {/* 판 가운데 알림: 내 차례, 윷 결과, 규칙 안내 */}
+        <TurnToast
+          current={state.current}
+          phase={state.phase}
+          auto={shown.auto}
+          mySeat={mySeat}
+          result={{ key: shown.throwSeq, label: state.lastThrow ? RESULT_LABELS[state.lastThrow] : null }}
+          message={{ key: `${shown.throwSeq}-${state.current}-${state.pool.length}`, text: state.message }}
+        />
       </div>
 
       {/* 왼쪽 위: 나가기 (대기실의 ← 로비 버튼과 같은 남색 판). 글씨는 판 높이의 36%: 판에 꽉 차 보이지 않게 */}
@@ -246,9 +256,8 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
           title={isMe ? '내 차례' : `${player.name} 차례`}
           seconds={seconds}
           auto={shown.auto}
-          message={state.message}
-          messageKey={`${shown.throwSeq}-${state.current}-${state.pool.length}`}
           pool={state.pool}
+          pointDock={pointDock}
           stage={stage}
           sticksProps={{
             sticks: rollingSticks ?? state.lastSticks,
@@ -257,7 +266,7 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
             rollMs: ROLL_MS,
             wobbleIndex,
             wobbleMs: WOBBLE_MS,
-            resultLabel: state.lastThrow ? RESULT_LABELS[state.lastThrow] : null,
+            resultLabel: null, // 결과 글자는 판 가운데 알림으로 (TurnToast)
           }}
           matSize={layout.matSize}
           buttonHeight={layout.buttonHeight}

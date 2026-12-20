@@ -1,23 +1,22 @@
 // 오른쪽 조작부: 다섯 묶음을 위에서 아래로 같은 간격으로 놓는다 (높이는 gameLayout.js의 parts)
 //  ① 차례 + 남은 시간(숫자 + 막대)  ② 나무판(윷가락)  ③ 모인 결과 칸들  ④ 출발 대기 말  ⑤ 게이지 + 버튼(또는 안내 문구)
 // stage: 'throw'(던지기) | 'pick'(말 고르기) | 'target'(갈 곳 고르기) | 'wait'(기다림) | 'manual'(내 차례 자동 진행 중 → [자동 진행 끄기])
-// message: 규칙 안내(낙, 잡기 등). 바뀐 뒤 잠깐만 나무판 위에 보인다. messageKey가 바뀌면 같은 문구도 다시 보인다
+// 규칙 안내(낙, 잡기 등)와 윷 결과 글자는 윷판 가운데에 뜬다 (TurnToast.jsx, 수정 요청 2026-12-20)
 // sticksProps: YutSticks에 그대로 넘기는 값, matSize: 나무판 크기, buttonHeight: 버튼 높이 (px)
 // parts: 묶음별 높이 { head, timeBar, inner, pool, dock, gauge }
-// dock: 출발 대기 말 줄 (HomeDock)
-import { useEffect, useState } from 'react'
+// dock: 출발 대기 말 줄 (HomeDock), pointDock: 대기 말 줄 왼쪽에 화살표를 띄울지 (게임 처음에 어떤 말을 누를지 알려 준다)
+import { useState } from 'react'
 import ThrowButton from './ThrowButton.jsx'
 import { RoomFrame } from './LobbyArt.jsx'
 import YutSticks from './YutSticks.jsx'
 import { RESULT_LABELS } from '../rules/yut.js'
 
-const MESSAGE_MS = 2000
 // 한 동작(던지기·말 고르기)에 주는 시간 (초). 서버의 turnMs(server/match.js)와 맞춘다. 남은 시간 막대의 꽉 찬 길이
 const TURN_SECONDS = 15
 // parts를 받지 못했을 때(검사 등) 쓰는 높이
 const PARTS = { head: 22, timeBar: 6, inner: 4, pool: 30, dock: 36, gauge: 8 }
 
-export default function ThrowPanel({ title, seconds, auto, message, messageKey, pool, stage, sticksProps, matSize, buttonHeight, parts = PARTS, unit = 2, onThrow, onManual, waitingText, dock }) {
+export default function ThrowPanel({ title, seconds, auto, pool, pointDock = false, stage, sticksProps, matSize, buttonHeight, parts = PARTS, unit = 2, onThrow, onManual, waitingText, dock }) {
   const [holding, setHolding] = useState(false) // 던지기 버튼을 누르고 있는지
   const timed = seconds !== null && seconds !== undefined && !auto
   return (
@@ -43,12 +42,11 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
         </div>
       </div>
 
-      {/* ② 나무판: 윷가락과 결과 글자(잠깐 튀어나왔다 사라진다), 규칙 안내 */}
+      {/* ② 나무판: 윷가락. 자동 진행 중이면 그 표시 */}
       <div className="plate" style={{ width: matSize, height: matSize }}>
         <YutSticks {...sticksProps} size={matSize} look="game" />
         <div className="plate-notes">
           {auto && <span className="auto-note">자동 진행 중</span>}
-          {message && <Flash key={`${messageKey}-${message}`} text={message} />}
         </div>
       </div>
 
@@ -66,7 +64,12 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
       </div>
 
       {/* ④ 출발 대기 말 */}
-      {dock && <div className="panel-dock" style={{ height: parts.dock }}>{dock}</div>}
+      {dock && (
+        <div className="panel-dock" style={{ height: parts.dock }}>
+          {pointDock && <DockArrow />}
+          {dock}
+        </div>
+      )}
 
       {/* ⑤ 게이지 막대 + 큰 버튼 자리.
           게이지는 누르는 동안 늘었다 줄었다 한다 (연출일 뿐 결과와 상관없다).
@@ -97,16 +100,12 @@ export default function ThrowPanel({ title, seconds, auto, message, messageKey, 
   )
 }
 
-// 잠깐 보였다 사라지는 안내 문구
-function Flash({ text }) {
-  const [visible, setVisible] = useState(true)
-  useEffect(() => {
-    const id = setTimeout(() => setVisible(false), MESSAGE_MS)
-    return () => clearTimeout(id)
-  }, [])
+// 대기 말 줄을 가리키는 픽셀 화살표 (조작부 바깥 왼쪽에서 오른쪽을 향해 살랑살랑)
+const ARROW = ['....oo..', '....ooo.', 'oooooooo', 'oooooooo', '....ooo.', '....oo..']
+function DockArrow() {
   return (
-    <span className="message" role="status">
-      {visible ? text : ''}
-    </span>
+    <svg className="dock-arrow" viewBox="0 0 8 6" aria-hidden="true" shapeRendering="crispEdges">
+      {ARROW.flatMap((row, y) => [...row].map((ch, x) => (ch === 'o' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+    </svg>
   )
 }

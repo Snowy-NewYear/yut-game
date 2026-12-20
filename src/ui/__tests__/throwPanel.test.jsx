@@ -33,11 +33,16 @@ test('모인 결과가 많으면(4개 이상) 작게 해서 한 줄에 넣는다
   expect(draw({ pool: ['do'] })).not.toContain('many')
 })
 
-test('안내 문구와 자동 진행 표시는 나무판 위에 겹친다', () => {
-  const html = draw({ message: '낙!', auto: true })
+test('자동 진행 표시는 나무판 위에 겹친다 (규칙 안내는 윷판 가운데 알림으로 옮겼다)', () => {
+  const html = draw({ auto: true })
   const plate = html.slice(html.indexOf('class="plate"'), html.indexOf('gauge-space'))
-  expect(plate).toContain('낙!')
   expect(plate).toContain('자동 진행 중')
+})
+
+test('게임 처음에는 대기 말 줄 왼쪽에 화살표가 뜬다', () => {
+  const dock = <span>대기 말</span>
+  expect(draw({ stage: 'pick', dock, pointDock: true })).toContain('dock-arrow')
+  expect(draw({ stage: 'pick', dock })).not.toContain('dock-arrow')
 })
 
 test('남은 시간이 5초 이하면 강조한다', () => {

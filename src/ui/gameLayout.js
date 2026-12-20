@@ -38,13 +38,16 @@ export function gameLayout({ width, height, safe = {} }) {
   const settings = { left: panel.left - GAP - size, top, width: size, height: size }
 
   // 윷판: 나가기 버튼 오른쪽부터 설정 버튼 왼쪽까지, 높이에 맞춘 정사각형. 남는 폭은 양쪽에 똑같이
+  // 맨 윗줄 칸의 말은 칸보다 위로 솟아 있어서, 판 위쪽에 말 머리가 들어갈 자리(headroom)를 남긴다
+  // (수정 요청 2026-12-20: 맨 위 칸의 말이 화면 위에서 잘림)
   const roomLeft = leave.left + leave.width + GAP
   const roomRight = settings.left - GAP
-  const boardH = Math.max(0, Math.floor(Math.min(areaH, ((roomRight - roomLeft) * BOARD_H) / BOARD_W)))
+  const headroom = Math.round(areaH * 0.07)
+  const boardH = Math.max(0, Math.floor(Math.min(areaH - headroom, ((roomRight - roomLeft) * BOARD_H) / BOARD_W)))
   const boardW = Math.floor((boardH * BOARD_W) / BOARD_H)
   const board = {
     left: roomLeft + Math.floor((roomRight - roomLeft - boardW) / 2),
-    top: top + Math.floor((areaH - boardH) / 2),
+    top: top + headroom + Math.floor((areaH - headroom - boardH) / 2),
     width: boardW,
     height: boardH,
   }
