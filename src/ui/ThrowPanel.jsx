@@ -1,7 +1,7 @@
 // 오른쪽 조작부: 다섯 묶음을 위에서 아래로 같은 간격으로 놓는다 (높이는 gameLayout.js의 parts)
 //  ① 차례 + 남은 시간(숫자 + 막대)  ② 나무판(윷가락)  ③ 모인 결과 칸들  ④ 출발 대기 말  ⑤ 게이지 + 버튼(또는 안내 문구)
 // stage: 'throw'(던지기) | 'pick'(말 고르기) | 'target'(갈 곳 고르기) | 'wait'(기다림) | 'manual'(내 차례 자동 진행 중 → [자동 진행 끄기])
-// 규칙 안내(낙, 잡기 등)와 윷 결과 글자는 윷판 가운데에 뜬다 (TurnToast.jsx, 수정 요청 2026-12-20)
+// 규칙 안내(낙, 잡기 등)는 윷판 가운데에 뜬다 (TurnToast.jsx). 윷 결과는 resultToast로 받아 나무판(윷가락) 위에 겹친다 (사용자 요청 2026-12-21)
 // sticksProps: YutSticks에 그대로 넘기는 값, matSize: 나무판 크기, buttonHeight: 버튼 높이 (px)
 // parts: 묶음별 높이 { head, timeBar, inner, pool, dock, gauge }
 // dock: 출발 대기 말 줄 (HomeDock), pointDock: 대기 말 줄 왼쪽에 화살표를 띄울지 (게임 처음에 어떤 말을 누를지 알려 준다)
@@ -16,7 +16,7 @@ const TURN_SECONDS = 15
 // parts를 받지 못했을 때(검사 등) 쓰는 높이
 const PARTS = { head: 22, timeBar: 6, inner: 4, pool: 30, dock: 36, gauge: 8 }
 
-export default function ThrowPanel({ title, seconds, auto, pool, pointDock = false, stage, sticksProps, matSize, buttonHeight, parts = PARTS, unit = 2, onThrow, onManual, waitingText, dock }) {
+export default function ThrowPanel({ title, seconds, auto, pool, pointDock = false, stage, sticksProps, resultToast, matSize, buttonHeight, parts = PARTS, unit = 2, onThrow, onManual, waitingText, dock }) {
   const [holding, setHolding] = useState(false) // 던지기 버튼을 누르고 있는지
   const timed = seconds !== null && seconds !== undefined && !auto
   return (
@@ -48,6 +48,7 @@ export default function ThrowPanel({ title, seconds, auto, pool, pointDock = fal
         <div className="plate-notes">
           {auto && <span className="auto-note">자동 진행 중</span>}
         </div>
+        {resultToast}
       </div>
 
       {/* ③ 모인 결과: 작은 칸으로 하나씩. 보여 주기만 한다 (어떤 결과를 쓸지는 갈 자리를 누르면 정해진다) */}

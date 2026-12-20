@@ -12,3 +12,12 @@ test('자동 진행 중이거나 게임이 끝났으면 띄우지 않는다', ()
   expect(shouldAnnounce(0, at(1, { auto: true }), 1)).toBe(false)
   expect(shouldAnnounce(0, at(1, { phase: 'over' }), 1)).toBe(false)
 })
+
+test('윷 결과는 판 가운데 알림이 아니라 윷가락 위 알림(ResultToast)으로 보인다', async () => {
+  const { default: TurnToast, ResultToast } = await import('../TurnToast.jsx')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { createElement } = await import('react')
+  expect(typeof ResultToast).toBe('function')
+  // 판 가운데 알림은 결과를 받지 않는다
+  expect(renderToStaticMarkup(createElement(TurnToast, { current: 0, phase: 'throw', auto: false, mySeat: 1, message: { key: 'a', text: '' } }))).not.toContain('result')
+})

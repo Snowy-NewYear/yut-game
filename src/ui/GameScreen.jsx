@@ -14,7 +14,7 @@ import { takeNext, hidePieces, sameMoment } from './playback.js'
 import { gameLayout } from './gameLayout.js'
 import { useStage } from './Stage.jsx'
 import { sound } from './sound.js'
-import TurnToast from './TurnToast.jsx'
+import TurnToast, { ResultToast } from './TurnToast.jsx'
 import ThrowPanel from './ThrowPanel.jsx'
 import HomeDock from './HomeDock.jsx'
 import FinishSpot from './FinishSpot.jsx'
@@ -226,13 +226,12 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
           onTargetClick={chooseTarget}
           effect={effect}
         />
-        {/* 판 가운데 알림: 내 차례, 윷 결과, 규칙 안내 */}
+        {/* 판 가운데 알림: 내 차례, 규칙 안내 (윷 결과는 오른쪽 윷가락 위에) */}
         <TurnToast
           current={state.current}
           phase={state.phase}
           auto={shown.auto}
           mySeat={mySeat}
-          result={{ key: shown.throwSeq, label: state.lastThrow ? RESULT_LABELS[state.lastThrow] : null }}
           message={{ key: `${shown.throwSeq}-${state.current}-${state.pool.length}`, text: state.message }}
         />
       </div>
@@ -267,8 +266,9 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
             rollMs: ROLL_MS,
             wobbleIndex,
             wobbleMs: WOBBLE_MS,
-            resultLabel: null, // 결과 글자는 판 가운데 알림으로 (TurnToast)
+            resultLabel: null, // 결과 글자는 아래 resultToast로 (남색 상자)
           }}
+          resultToast={<ResultToast result={{ key: shown.throwSeq, label: state.lastThrow ? RESULT_LABELS[state.lastThrow] : null }} />}
           matSize={layout.matSize}
           buttonHeight={layout.buttonHeight}
           parts={layout.parts}

@@ -66,3 +66,9 @@ test('게이지 막대는 던질 수 있을 때만 버튼 바로 위에 보인�
 test('누르지 않았을 때 게이지는 비어 있다', () => {
   expect(draw({ stage: 'throw' })).toContain('class="gauge-fill"')
 })
+
+test('윷 결과 알림은 나무판(윷가락) 위에 겹친다 (사용자 요청 2026-12-21)', () => {
+  const html = draw({ resultToast: <span className="turn-toast result">개</span> })
+  const plate = html.slice(html.indexOf('class="plate"'), html.indexOf('pool-line'))
+  expect(plate).toContain('turn-toast result')
+})
