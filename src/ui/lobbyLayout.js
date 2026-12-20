@@ -62,7 +62,7 @@ const GROUP = {
   left: 151, // 왼쪽 등불 끝까지
   height: 300,
 }
-const VILLAGE_W = 100 // 로비의 ← 마을로 버튼 폭 (대기실의 ← 로비 버튼과 같은 판, 글자가 한 자 많아 조금 넓다)
+const VILLAGE_W = 100 // 로비의 ← 나가기 버튼 폭 (대기실의 ← 로비 버튼과 같은 판, 글자가 한 자 많아 조금 넓다)
 // 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
 const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
 export function lobbyLayout(fit) {
@@ -80,7 +80,7 @@ export function lobbyLayout(fit) {
   const NAME_W = 196
   const name = box(help.left - 10 - Math.ceil(NAME_W * plateScale(fit)), T, NAME_W, corner)
   const corners = {
-    village: box(L, T, VILLAGE_W, corner), // ← 마을로 (맵 안에서 열었을 때만 보인다)
+    village: box(L, T, VILLAGE_W, corner), // ← 나가기(마을로) (맵 안에서 열었을 때만 보인다)
     name,
     help,
     settings,
@@ -141,7 +141,7 @@ function pcLobby({ B, CL, CR, CH }, top) {
 // 위: 왼쪽 위 구석에 로비로 나가기와 초대코드(복사 버튼), 가운데 방 이름, 오른쪽 위 구석에 설정
 // 가운데: 자리 네 장 / 아래: 패널 하나에 [안내 글 | 말 개수 고르기 | 시작]
 const ROOM = { titleW: 250, titleH: 66, codeW: 200, codeH: 46, panelH: 82, startW: 190, startH: 60, piecesW: 250, piecesH: 52, pad: 14, seatGap: 12 }
-const ROOM_LEAVE_W = 84 // 로비로 나가기 버튼 폭
+const ROOM_LEAVE_W = 100 // ← 나가기 버튼 폭 (로비의 ← 나가기와 같은 폭, 글자 수가 같다)
 export function roomLayout({ scale, L, T, R, B, CL, CR, CH, corner: px }) {
   const corner = cornerSize(scale, px)
   const codeH = Math.max(ROOM.codeH, corner) // 로비로·초대코드 칸 높이: 설정 버튼보다 작지 않게
@@ -161,7 +161,7 @@ export function roomLayout({ scale, L, T, R, B, CL, CR, CH, corner: px }) {
   const codeLeft = L + ROOM_LEAVE_W + GAP
   const codeW = Math.min(ROOM.codeW, title.left - GAP - codeLeft)
   return {
-    leave: box(L, rowMid - codeH / 2, ROOM_LEAVE_W, codeH), // 로비로 나가기
+    leave: box(L, rowMid - codeH / 2, ROOM_LEAVE_W, codeH), // ← 나가기(로비로)
     code: box(codeLeft, rowMid - codeH / 2, codeW, codeH),
     title,
     settings: box(R - corner, rowMid - corner / 2, corner, corner),

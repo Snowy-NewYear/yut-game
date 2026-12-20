@@ -1,6 +1,6 @@
 // 설정 창: 효과음·배경음 크기(슬라이더) → 닫기
 // 크기를 바꾸면 바로 소리에 적용하고 브라우저에 저장한다 (다음에 들어와도 그대로)
-// 나가기 버튼은 설정 창 밖으로 꺼냈다 (사용자 결정 2026-12-19): 로비 ← 마을로, 대기실 ← 로비, 게임 ← 나가기
+// 나가기 버튼은 설정 창 밖으로 꺼냈다 (사용자 결정 2026-12-19): 로비·대기실·게임 모두 왼쪽 위 ← 나가기 (문구 통일 2026-12-20)
 import { useEffect, useRef, useState } from 'react'
 import { RoomFrame } from './LobbyArt.jsx'
 import { applySettings, loadSettings, saveSettings } from './settings.js'

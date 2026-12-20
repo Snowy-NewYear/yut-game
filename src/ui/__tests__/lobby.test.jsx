@@ -164,9 +164,9 @@ test.each(VIEWS)('%i×%i: 설정 버튼은 오른쪽 위 구석에 실제 화면
 })
 
 // ---------- 맵(눈꽃마을) 안에서 열렸을 때 ----------
-test('마을로 돌아가기는 설정 창이 아니라 로비 왼쪽 위 버튼이다', () => {
-  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['마을로 돌아가기', '설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
-  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).toContain('← 마을로')
+test('마을로 가는 나가기는 설정 창이 아니라 로비 왼쪽 위 버튼이다', () => {
+  expect(labels(draw(<EntranceScreen name="연진" onVillage={() => {}} />))).toEqual(['나가기', '설정', '게임 방법', '빠른 대전', '방 만들기', '초대코드로 입장'])
+  expect(draw(<EntranceScreen name="연진" onVillage={() => {}} />)).toContain('← 나가기')
   expect(draw(<SettingsDialog onClose={() => {}} />)).not.toContain('마을로')
 })
 
@@ -174,7 +174,7 @@ test('주소로 바로 열어서 마을로 돌아가는 함수가 없으면 로�
   expect(draw(<EntranceScreen name="연진" />)).not.toContain('마을')
 })
 
-test('대기실 설정 창에는 나가기 버튼이 없다 (왼쪽 위 ← 로비로 나간다)', () => {
+test('대기실 설정 창에는 나가기 버튼이 없다 (왼쪽 위 ← 나가기로 나간다)', () => {
   expect(draw(<RoomScreen view={view()} />)).not.toContain('마을로')
 })
 
@@ -230,9 +230,9 @@ test('대기실: 공개/비공개, 초대코드, 들어오는 방법, 승률', (
 })
 
 test('대기실: 방장만 컴퓨터를 넣고 빼고 시작한다', () => {
-  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['로비로 나가기', '초대코드 복사', '설정', '캐릭터 바꾸기', '컴퓨터1 빼기', '컴퓨터 추가', '시작'])
+  expect(labels(draw(<RoomScreen view={view({ bots: 1 })} />))).toEqual(['나가기', '초대코드 복사', '설정', '캐릭터 바꾸기', '컴퓨터1 빼기', '컴퓨터 추가', '시작'])
   const guest = draw(<RoomScreen view={view({ bots: 1, myIndex: 1 })} />)
-  expect(labels(guest)).toEqual(['로비로 나가기', '초대코드 복사', '설정', '캐릭터 바꾸기'])
+  expect(labels(guest)).toEqual(['나가기', '초대코드 복사', '설정', '캐릭터 바꾸기'])
   expect(guest).toContain('방장이 시작하기를')
 })
 
@@ -282,7 +282,7 @@ test('결과 화면: 우승자, 우승자 없이 끝난 판', () => {
   expect(html).toContain('연진 <em>우승!</em>')
   expect(html).toContain('win-crown') // 우승자 머리 위 왕관
   expect(html).toContain('win-firework') // 뒤에서 터지는 폭죽
-  expect(labels(html)).toEqual(['로비로'])
+  expect(labels(html)).toEqual(['나가기'])
   expect(draw(<ResultScreen winner={null} onBack={() => {}} />)).toContain('게임이 끝났습니다')
 })
 
@@ -318,9 +318,9 @@ test('대기실: 방장이 아니면 말 개수는 글자로만 보인다', () =
   expect(html).not.toContain('aria-pressed')
 })
 
-test('대기실: 나가기 버튼은 없고(설정 창 안에 있다) 문구는 짧게', () => {
+test('대기실: 나가기 버튼은 왼쪽 위 하나뿐이고 문구는 짧게', () => {
   const html = draw(<RoomScreen view={view({ players: ['연진'] })} />)
-  expect(labels(html)).not.toContain('나가기')
+  expect(labels(html).filter((l) => l === '나가기')).toHaveLength(1)
   expect(html).toContain('한 명 더 있으면 시작할 수 있어요')
   expect(html).toContain('+ 컴퓨터 추가')
   expect(html).toContain('캐릭터 변경')

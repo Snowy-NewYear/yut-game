@@ -56,13 +56,13 @@ const SPARKS = [
 ]
 
 export default function ResultScreen({ winner, pieces = 4, onBack }) {
-  const actions = [['로비로', onBack]]
+  const actions = [['나가기', onBack]] // 나가기 = 로비로
   if (!winner) return <NoticeScreen text="게임이 끝났습니다" actions={actions} />
   const character = CHARACTERS.includes(winner.character) ? winner.character : 'rabbit'
   return (
     <Fit>
       {({ L, R, T, B }) => {
-        // 위에서부터: 캐릭터(아래 일부가 팻말에 걸침) → 우승 팻말 → 로비로 버튼
+        // 위에서부터: 캐릭터(아래 일부가 팻말에 걸침) → 우승 팻말 → 나가기 버튼(로비로)
         const w = Math.min(540, R - L)
         const plankH = 150
         const buttonH = 60
@@ -121,7 +121,7 @@ export default function ResultScreen({ winner, pieces = 4, onBack }) {
               <Pixels rows={CROWN} colors={CROWN_COLORS} className="win-crown" style={{ left: crownLeft, top: crownTop, width: crownW, height: crownH }} />
             </div>
 
-            <PlankButton box={{ left: Math.floor((L + R - bw) / 2), top: plankTop + plankH + 12, width: bw, height: buttonH }} tone="red" label="로비로" onClick={onBack} />
+            <PlankButton box={{ left: Math.floor((L + R - bw) / 2), top: plankTop + plankH + 12, width: bw, height: buttonH }} tone="red" label="나가기" onClick={onBack} />
           </>
         )
       }}
