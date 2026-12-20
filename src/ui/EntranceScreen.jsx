@@ -145,7 +145,7 @@ function NamePlate({ box, k = 1, children }) {
   )
 }
 
-// 게임 방법 버튼: 펼친 책 그림(픽셀) + "게임 방법" 글자. 설정 버튼과 같은 보라색 판
+// 게임 방법 버튼: 펼친 책 그림(픽셀) + "게임 방법" 글자. 설정·나가기 버튼과 같은 금색 테두리 판
 // 책 그림 (사용자 선택 2026-12-19, 시안 3 "펼친 책"): b 갈색 표지, p 크림색 책장, s 접힌 가운데 그림자, l 글줄
 const BOOK = [
   '..ppp....ppp..',
@@ -171,6 +171,7 @@ function HelpButton({ box, lit = false, onClick }) {
       aria-label="게임 방법"
       onClick={onClick}
     >
+      <RoomFrame name="exit" />
       <svg viewBox="0 0 14 10" width={Math.round(icon * 1.4)} height={icon} aria-hidden="true" shapeRendering="crispEdges">
         {BOOK.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={BOOK_COLORS[c]} />)))}
       </svg>

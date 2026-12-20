@@ -31,12 +31,8 @@ export default function PlayerBar({ state, seats = [], mySeat = null, height = 4
             <span className="pl-avatar" style={{ width: avatar }}>
               <PieceIcon color={player.color} character={player.character} size={avatar} />
             </span>
+            {/* 컴퓨터도 이름만 (이름이 '컴퓨터1'이라 CPU 표시는 뺐다, 수정 요청 2026-12-21) */}
             <span className="pl-who">
-              {seats[owner]?.kind === 'bot' && (
-                <span className="pl-cpu" aria-label="컴퓨터">
-                  CPU
-                </span>
-              )}
               <span className="nm">{player.name}</span>
               {owner === mySeat && <span className="me">(나)</span>}
             </span>

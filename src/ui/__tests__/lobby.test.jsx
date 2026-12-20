@@ -358,3 +358,20 @@ test.each(VIEWS)('%i×%i: 캐릭터 고르기 창은 내용이 다 들어갈 만
   expect(b.left).toBeGreaterThanOrEqual(f.L)
   expect(right(b)).toBeLessThanOrEqual(f.R)
 })
+
+// 수정 요청 2026-12-21: 위쪽 버튼은 모두 나가기 버튼과 같은 남색 판 + 금색 테두리
+test('설정·게임 방법 버튼도 나가기 버튼과 같은 금색 테두리 판이다', () => {
+  const lobby = draw(<EntranceScreen onVillage={() => {}} />)
+  for (const name of ['설정', '게임 방법']) {
+    expect(lobby).toMatch(new RegExp(`<button[^>]*aria-label="${name}"[^>]*>\\s*<span class="room-frame"`))
+  }
+  expect(draw(<RoomScreen view={view()} />)).toMatch(/<button[^>]*aria-label="설정"[^>]*>\s*<span class="room-frame"/)
+})
+
+// 수정 요청 2026-12-21: 내 자리만 '캐릭터 변경' 버튼 때문에 캐릭터가 올라가 있었다 → 다른 자리에도 같은 크기 빈칸
+test('대기실: 사람·컴퓨터 자리 모두 캐릭터 변경 버튼 자리가 있어서 캐릭터 높이가 같다', () => {
+  const html = draw(<RoomScreen view={view({ bots: 1 })} />)
+  expect(html.match(/class="room-pill"/g)).toHaveLength(1) // 보이는 버튼은 내 자리에만
+  expect(html.match(/class="room-pill blank"/g)).toHaveLength(2) // 민수, 컴퓨터1 자리에는 보이지 않는 빈칸
+  expect(html).toContain('캐릭터 변경')
+})

@@ -73,9 +73,11 @@ test('플레이어 바: 완주 수, 완주 대기, 자동 진행, 나감', () =>
   expect(html).toContain('나감')
 })
 
+// 컴퓨터 이름 앞의 CPU 표시는 뺐다 (이름이 '컴퓨터1'이라 따로 알릴 필요 없음, 수정 요청 2026-12-21)
 test('플레이어 바: 컴퓨터와 나', () => {
   const html = draw(<PlayerBar state={createGame(['가', '컴퓨터1'])} seats={[{ kind: 'human', status: 'playing' }, { kind: 'bot', status: 'bot' }]} mySeat={0} />)
-  expect(html).toContain('CPU')
+  expect(html).not.toContain('CPU')
+  expect(html).toContain('컴퓨터1')
   expect(html).toContain('(나)')
 })
 

@@ -221,9 +221,14 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
       <CharacterStand character={character} color={PLAYER_COLORS[index]} size={standSize(box.height)} className="seat-character" />
       <span className="seat-name">{bot ? `컴퓨터${botNumber}` : person}</span>
       <span className="seat-record">{bot ? '컴퓨터' : recordLabel(view.records?.[index])}</span>
-      {me && (
+      {me ? (
         <span className="room-pill">
           <RoomFrame name="badge" />
+          <span className="room-text">캐릭터 변경</span>
+        </span>
+      ) : (
+        // 다른 자리에도 같은 크기의 보이지 않는 빈칸: 그래야 모든 캐릭터가 같은 높이에 선다 (수정 요청 2026-12-21)
+        <span className="room-pill blank" aria-hidden="true">
           <span className="room-text">캐릭터 변경</span>
         </span>
       )}
