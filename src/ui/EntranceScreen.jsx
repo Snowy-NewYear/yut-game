@@ -230,7 +230,8 @@ function LobbyButton({ box, label, sub, icon, main = false, onClick }) {
       <PixelFrame name={main ? 'button-main' : 'button'} />
       {icon && <PixelImage name={`icon-${icon}`} drawn={[34, 34]} width={Math.round(box.height * 0.55)} />}
       <span className="lobby-button-text">
-        <span className="lobby-button-label">{label}</span>
+        {/* 글자 크기는 버튼 높이에 비례 (버튼이 작아진 만큼 글자도 같이 줄인다) */}
+        <span className="lobby-button-label" style={{ fontSize: Math.round(box.height * 0.42) }}>{label}</span>
         {sub && <span className="lobby-button-sub">{sub}</span>}
       </span>
     </button>

@@ -1845,9 +1845,10 @@ body {
   position: absolute;
   display: flex;
   align-items: center;
-  justify-content: center;
+  /* 아이콘을 왼쪽 같은 자리에 두어 세 버튼의 아이콘이 한 줄로 맞는다 (수정 요청 2026-12-22) */
+  justify-content: flex-start;
   gap: 14px;
-  padding: 6px 18px 0;
+  padding: 6px 30px 0;
   border: 0;
   background: none;
   font-family: var(--font-title);
@@ -1868,6 +1869,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  flex: 1;
   white-space: nowrap;
 }
 

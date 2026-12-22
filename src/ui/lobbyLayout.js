@@ -68,7 +68,9 @@ const GROUP = {
 // 로비의 나가기 버튼 폭: 버튼 높이의 2.2배 (휴대폰에서 100 정도. PC에서는 커진 글자가 들어가게 같이 넓어진다)
 const villageW = (corner) => Math.round(corner * 2.2)
 // 오른쪽 버튼 세 개: 무리 가운데에서 dx만큼 오른쪽에서 시작한다
-const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 }
+// 버튼은 예전(328×68)보다 15%쯤 작게, 예전 버튼 자리의 가운데에 둔다 (수정 요청 2026-12-22: 메뉴 버튼 크기 축소)
+const BUTTONS = { w: 328, h: 68, gap: 32, dx: 234 } // 예전 버튼 자리 (왼쪽 무리와의 배치 기준)
+const SMALL = { w: 280, h: 58 } // 실제로 그리는 버튼 크기
 // village: 마을로 나가기 버튼이 있는지 (맵 안에서 열었을 때). 없으면 게임 방법 버튼이 오른쪽 끝에 붙는다
 export function lobbyLayout(fit, { village = true } = {}) {
   const { scale, L, T, R, B, CL, CR, phone = true, corner: px } = fit
@@ -97,14 +99,17 @@ export function lobbyLayout(fit, { village = true } = {}) {
   const gx = (CL + CR) / 2 - span / 2 + GROUP.left
   const gy = midY - GROUP.height / 2
   const at = ([x, y, w, h]) => box(gx + x, gy + y, w, h)
-  const stackH = BUTTONS.h * 3 + BUTTONS.gap * 2
+  // 버튼 높이는 줄여도 누르는 크기(실제 화면 44px)보다 작아지지 않게
+  const bh = Math.max(SMALL.h, tapSize(scale))
+  const stackH = bh * 3 + BUTTONS.gap * 2
+  const bx = gx + BUTTONS.dx + (BUTTONS.w - SMALL.w) / 2 // 예전 버튼 자리의 가로 가운데
   return {
     ...corners,
     logo: at(GROUP.logo),
     lanterns: GROUP.lanterns.map(at),
     tray: at(GROUP.tray),
     stands: GROUP.stands.map(at),
-    buttons: [0, 1, 2].map((i) => box(gx + BUTTONS.dx, midY - stackH / 2 + i * (BUTTONS.h + BUTTONS.gap), BUTTONS.w, BUTTONS.h)),
+    buttons: [0, 1, 2].map((i) => box(bx, midY - stackH / 2 + i * (bh + BUTTONS.gap), SMALL.w, bh)),
   }
 }
 
@@ -115,9 +120,16 @@ function pcLobby({ B, CL, CR, CH }, top) {
   // 가운데 덩어리: 너무 길어지지 않게 높이를 정하고 위아래 가운데에 둔다
   const area = Math.min(B - top, CH - 70)
   const y = top + Math.floor((B - top - area) / 2)
+  // 예전 버튼 자리(폭 330·높이 80까지): 왼쪽 무리의 배치는 이 자리를 기준으로 그대로 둔다
   const bw = Math.min(330, (CR - CL) * 0.4)
   const bh = Math.min(80, (area - 8 - BUTTON_GAP * 2) / 3)
   const bx = CR - Math.floor(bw)
+  // 실제 버튼은 15%쯤 작게(폭 280·높이 64까지) 해서 예전 자리의 가운데에 둔다 (수정 요청 2026-12-22: 메뉴 버튼 크기 축소)
+  const sw = Math.min(280, bw)
+  const sh = Math.min(64, bh)
+  const stackMid = y + 8 + (Math.floor(bh) * 3 + BUTTON_GAP * 2) / 2
+  const sTop = stackMid - (Math.floor(sh) * 3 + BUTTON_GAP * 2) / 2
+  const sx = bx + (bw - sw) / 2
   const leftW = bx - CL - 24
   const leftMid = CL + leftW / 2
   const logoW = Math.min(400, leftW - 2 * (LANTERN.w + LANTERN.gap))
@@ -139,7 +151,7 @@ function pcLobby({ B, CL, CR, CH }, top) {
     lanterns: [box(logoX - LANTERN.gap - lanternW, lanternY, lanternW, lanternH), box(logoX + logoW + LANTERN.gap + 1, lanternY, lanternW, lanternH)],
     tray: box(trayX, trayY, tray, tray),
     stands: [stand(0, 0), stand(0, 1), stand(1, 0), stand(1, 1)],
-    buttons: [0, 1, 2].map((i) => box(bx, y + 8 + i * (Math.floor(bh) + BUTTON_GAP), bw, bh)),
+    buttons: [0, 1, 2].map((i) => box(sx, sTop + i * (Math.floor(sh) + BUTTON_GAP), sw, sh)),
   }
 }
 
