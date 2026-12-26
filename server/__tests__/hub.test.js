@@ -553,3 +553,79 @@ test('옷: 대기실과 게임에서 자리마다 입은 옷을 모두에게 알
     expect(wears).toEqual(state.players.map((p) => (p.name === '가' ? wear : ''))) // 차례 순서와 같은 순서, 컴퓨터는 빈 글자
   }
 })
+
+// ---------------- 다시 하기 ----------------
+
+// 두 사람이 비공개방(말 4개, 컴퓨터 1명)에서 한 판을 끝낸다. 시간 초과로 컴퓨터가 끝까지 둔다
+async function finishedGame() {
+  const a = connectAs('a')
+  await waitFor(a, 'where', place('entrance'))
+  a.emit('room:create', { isPublic: false })
+  const { code } = await waitFor(a, 'room')
+  const b = connectAs('b')
+  await waitFor(b, 'where', place('entrance'))
+  b.emit('room:join', { code })
+  await waitFor(a, 'room', (v) => v.players.length === 2)
+  a.emit('room:pieces', { pieces: 4 })
+  a.emit('room:bot', { add: true })
+  await waitFor(a, 'room', (v) => v.bots === 1 && v.pieces === 4)
+  a.emit('room:start')
+  const over = await Promise.all([a, b].map((s) => waitFor(s, 'game:over', undefined, 20000)))
+  await Promise.all([a, b].map((s) => waitFor(s, 'where', place('entrance'))))
+  for (const s of [a, b]) s.log.filter((e) => e.event === 'room').forEach((e) => (e.used = true)) // 지난 방 소식은 치운다
+  return { a, b, code, over }
+}
+const QUICK = { ...FAST, turnMs: 5, botDelayMs: 1, standInDelayMs: 1, rollMs: 1 }
+async function restart(timing) {
+  await server.close()
+  await startServer(timing)
+}
+
+test('다시 하기: 먼저 누른 사람이 방장이 되어 지난 판 그대로의 방이 열리고, 뒤에 누른 사람이 같은 방으로 들어와 또 시작할 수 있다', async () => {
+  await restart(QUICK)
+  const { a, b, code, over } = await finishedGame()
+  expect(over.map((o) => o.rematch)).toEqual([true, true])
+  b.emit('room:again')
+  await waitFor(b, 'where', place('room'))
+  expect(await waitFor(b, 'room')).toMatchObject({ code, players: ['b'], myIndex: 0, isPublic: false, pieces: 4, bots: 1 })
+  a.emit('room:again')
+  await waitFor(a, 'where', place('room'))
+  expect(await waitFor(a, 'room')).toMatchObject({ code, players: ['b', 'a'], myIndex: 1 })
+  b.emit('room:start')
+  await waitFor(a, 'where', place('game'))
+}, 30000)
+
+test('다시 하기: 이미 시작했으면 again:error STARTED, 모두 나가 방이 사라졌으면 다시 연다', async () => {
+  await restart(QUICK)
+  const { a, b, code } = await finishedGame()
+  a.emit('room:again')
+  await waitFor(a, 'room')
+  a.emit('room:leave')
+  await waitFor(a, 'where', place('entrance'))
+  b.emit('room:again') // 방이 사라진 뒤
+  expect(await waitFor(b, 'room')).toMatchObject({ code, players: ['b'], myIndex: 0, bots: 1 })
+  b.emit('room:start')
+  await waitFor(b, 'where', place('game'))
+  a.emit('room:again')
+  expect(await waitFor(a, 'again:error')).toEqual({ error: 'STARTED' })
+}, 30000)
+
+test('다시 하기: 정한 시간이 지나면 again:error EXPIRED, 그 판에 없던 사람이나 중간에 나간 사람은 아무 일도 없다', async () => {
+  await restart({ ...QUICK, rematchMs: 0 })
+  const { a } = await finishedGame()
+  await sleep(10)
+  a.emit('room:again')
+  expect(await waitFor(a, 'again:error')).toEqual({ error: 'EXPIRED' })
+  const c = connectAs('c')
+  await waitFor(c, 'where', place('entrance'))
+  c.emit('room:create', { isPublic: false })
+  await waitFor(c, 'where', place('room'))
+  c.emit('room:bot', { add: true })
+  c.emit('room:start')
+  await waitFor(c, 'where', place('game'))
+  c.emit('game:leave')
+  await waitFor(c, 'where', place('entrance'))
+  c.emit('room:again')
+  await sleep(100)
+  expect(c.log.filter((e) => !e.used && (e.event === 'again:error' || (e.event === 'where' && e.data.place === 'room')))).toEqual([])
+}, 30000)

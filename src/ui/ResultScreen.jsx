@@ -1,6 +1,7 @@
 // 결과 화면: 우승자를 보여 준다 (사람이 모두 나가 끝난 게임이면 winner가 null)
 // - 우승 캐릭터가 받침대 위에 크게 서고, 머리에 픽셀 왕관을 쓴다
 // - 양옆에서 픽셀 폭죽이 번갈아 터지고 반짝이가 깜빡인다 (움직임 줄이기를 켠 사람에게는 멈춘 그림)
+// onAgain: [다시 하기] (같은 사람들이 같은 방에 다시 모인다). 없으면 버튼을 그리지 않는다 (예전 서버)
 // pieces: 그 게임의 말 개수 (3 또는 4). 서버가 결과와 함께 알려 준다
 import { useHatTop } from '../net/look.js'
 import NoticeScreen from './NoticeScreen.jsx'
@@ -56,7 +57,7 @@ const SPARKS = [
   { dx: 112, dy: 190, w: 13, delay: 0.3 },
 ]
 
-export default function ResultScreen({ winner, pieces = 4, onBack }) {
+export default function ResultScreen({ winner, pieces = 4, onBack, onAgain }) {
   const hatTop = useHatTop(winner?.character, winner?.wear)
   const actions = [['나가기', onBack]] // 나가기 = 로비로
   if (!winner) return <NoticeScreen text="게임이 끝났습니다" actions={actions} />
@@ -75,7 +76,10 @@ export default function ResultScreen({ winner, pieces = 4, onBack }) {
         const top = Math.floor((T + B - total) / 2)
         const left = Math.floor((L + R - w) / 2)
         const plankTop = Math.floor(top + size * (1 - overlap))
-        const bw = Math.min(300, w)
+        // 버튼: [다시 하기]와 [나가기]를 팻말 너비에 나란히. 하나뿐이면 가운데
+        const gap = 12
+        const bw = onAgain ? Math.floor((w - gap) / 2) : Math.min(300, w)
+        const buttonTop = plankTop + plankH + 12
         // 왕관 자리: 캐릭터 그림은 받침대 상자 안에서 왼쪽 10%, 위 -2%, 크기 80%로 그려진다
         const u = (size * 0.8) / 32 // 캐릭터 그림 한 칸의 크기
         const crownW = 11 * u * 1.1
@@ -123,7 +127,14 @@ export default function ResultScreen({ winner, pieces = 4, onBack }) {
               <Pixels rows={CROWN} colors={CROWN_COLORS} className="win-crown" style={{ left: crownLeft, top: crownTop, width: crownW, height: crownH }} />
             </div>
 
-            <PlankButton box={{ left: Math.floor((L + R - bw) / 2), top: plankTop + plankH + 12, width: bw, height: buttonH }} tone="red" label="나가기" onClick={onBack} />
+            {onAgain && <PlankButton box={{ left, top: buttonTop, width: bw, height: buttonH }} tone="red" label="다시 하기" onClick={onAgain} />}
+            <PlankButton
+              box={{ left: onAgain ? left + bw + gap : Math.floor((L + R - bw) / 2), top: buttonTop, width: bw, height: buttonH }}
+              tone={onAgain ? 'wood' : 'red'}
+              seed={onAgain ? 4 : 1}
+              label="나가기"
+              onClick={onBack}
+            />
           </>
         )
       }}

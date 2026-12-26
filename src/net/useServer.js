@@ -22,6 +22,7 @@ export function useServer(identity, session = null) {
   const [roomError, setRoomError] = useState(null)
   const [game, setGame] = useState(null)
   const [gameOver, setGameOver] = useState(null)
+  const [againError, setAgainError] = useState(null) // [다시 하기]가 안 된 까닭 (없으면 null)
   const [resumeOffer, setResumeOffer] = useState(false)
   const [me, setMe] = useState(null) // 서버가 알려 준 나: { loggedIn, nickname, authEnabled }
   const [emojis, setEmojis] = useState({}) // 지금 떠 있는 이모지 { 자리 번호: { emoji, key } }
@@ -65,6 +66,7 @@ export function useServer(identity, session = null) {
       if (place !== 'room') setRoom(null)
       if (place !== 'game') setGame(null)
       clearEmojis() // 지난 게임의 이모지가 남지 않게
+      if (place === 'room') setGameOver(null) // [다시 하기]로 방에 들어왔다
       if (place === 'game') {
         setResumeOffer(false)
         setGameOver(null)
@@ -83,6 +85,10 @@ export function useServer(identity, session = null) {
       inGameRef.current = false
       setResumeOffer(false) // 이어할지 묻던 게임이 끝났으면 더 묻지 않는다
       setGameOver(result)
+    })
+    socket.on('again:error', ({ error }) => {
+      setGameOver(null)
+      setAgainError(error)
     })
     socket.on('resume:offer', () => setResumeOffer(true))
     socket.on('me', setMe)
@@ -112,10 +118,12 @@ export function useServer(identity, session = null) {
     roomError,
     game,
     gameOver,
+    againError,
     resumeOffer,
     emojis,
     me,
     send,
     clearGameOver: () => setGameOver(null),
+    clearAgainError: () => setAgainError(null),
   }
 }

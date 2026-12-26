@@ -376,3 +376,13 @@ test('대기실: 사람·컴퓨터 자리 모두 캐릭터 변경 버튼 자리�
   expect(html.match(/class="room-pill blank"/g)).toHaveLength(2) // 민수, 컴퓨터1 자리에는 보이지 않는 빈칸
   expect(html).toContain('캐릭터 변경')
 })
+
+test('결과 화면: 다시 모일 수 있으면 [다시 하기]와 [나가기]가 나란히, 예전 서버면 [나가기]만', () => {
+  const winner = { name: '연진', color: '#1e88e5' }
+  const both = draw(<ResultScreen winner={winner} onBack={() => {}} onAgain={() => {}} />)
+  expect(both.indexOf('aria-label="다시 하기"')).toBeGreaterThan(-1)
+  expect(both.indexOf('aria-label="다시 하기"')).toBeLessThan(both.indexOf('aria-label="나가기"'))
+  const one = draw(<ResultScreen winner={winner} onBack={() => {}} />)
+  expect(one).not.toContain('다시 하기')
+  expect(one).toContain('aria-label="나가기"')
+})

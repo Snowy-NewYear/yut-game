@@ -138,9 +138,18 @@ export function createRooms({ startMatch, random = Math.random }) {
       return room.code
     },
 
-    // 게임이 끝나면 방을 지운다
+    // 게임이 끝나면 방을 지운다. 같은 사람들이 다시 모일 때 쓰게 방 설정을 돌려준다 (reopen)
     end(code) {
+      const room = rooms.get(code)
       rooms.delete(code)
+      return room ? { code, isPublic: room.isPublic, pieces: room.pieces, bots: room.bots } : null
+    },
+
+    // 다시 하기: 지난 방이 이미 다시 열렸으면 들어가고, 없으면 같은 코드와 설정으로 열어 방장이 된다
+    reopen(old, person) {
+      if (rooms.has(old.code)) return this.join(old.code, person)
+      rooms.set(old.code, { ...old, bots: [...old.bots], players: [seatOf(person)], started: false })
+      return { ok: true }
     },
 
     codeOf,

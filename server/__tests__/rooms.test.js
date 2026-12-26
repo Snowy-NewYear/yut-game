@@ -320,3 +320,19 @@ test('시작하면 고른 말 개수를 게임에 넘긴다', () => {
   rooms.start('a')
   expect(started[0].options).toEqual({ pieces: 4 })
 })
+
+test('reopen: 끝난 방의 설정으로 같은 코드의 방을 다시 열고, 자리가 다 찬 방이면 FULL', () => {
+  const rooms = createRooms({ startMatch: () => {} })
+  const code = rooms.create({ playerId: 'p1', name: '가' }, { isPublic: true })
+  rooms.addBot('p1')
+  rooms.setPieces('p1', 4)
+  rooms.start('p1')
+  const old = rooms.end(code)
+  expect(rooms.view(code)).toBe(null)
+  expect(rooms.reopen(old, { playerId: 'p2', name: '나' })).toEqual({ ok: true })
+  expect(rooms.view(code)).toMatchObject({ code, players: ['나'], bots: 1, pieces: 4, isPublic: true, started: false })
+  for (const id of ['p3', 'p4', 'p5']) expect(rooms.reopen(old, { playerId: id, name: id })).toEqual({ ok: true })
+  expect(rooms.view(code).bots).toBe(0) // 사람이 우선
+  expect(rooms.reopen(old, { playerId: 'p6', name: 'p6' })).toEqual({ ok: false, error: 'FULL' })
+  expect(rooms.members(code)).toEqual(['p2', 'p3', 'p4', 'p5'])
+})

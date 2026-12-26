@@ -22,6 +22,8 @@ export function createHub(io, timing = {}, store = createNullStore()) {
   const { turnMs, botDelayMs, standInDelayMs, rollMs, stepMs, moveEndMs, overPauseMs, emptyGraceMs } = timing
   // 이모지를 다시 보낼 수 있을 때까지의 시간. 인터넷이 들쭉날쭉해도 화면에서 풀린 버튼이 막히지 않게 화면보다 조금 짧게
   const { emojiCooldownMs = EMOJI_COOLDOWN_MS - 200 } = timing
+  // 게임이 끝난 뒤 [다시 하기]로 같은 방에 모일 수 있는 시간
+  const { rematchMs = 10 * 60 * 1000 } = timing
   // playerId → { playerId, name, socket, place, matchId, offer, userId, record }
   //   playerId: 손님은 브라우저가 정한 아이디, 로그인한 사람은 'user:<계정 id>'
   //   place: 'entrance' | 'room' | 'game' (게임 화면을 보는 중) | 'away' (끊김)
@@ -30,6 +32,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
   //   nameTooLong: 계정 닉네임이 8글자보다 길어서 다시 정해야 하는지
   //   wear: 맵에서 입은 옷 (rules/wear.js 모양의 글자, 없으면 빈 글자)
   //   emojiAt: 마지막으로 이모지를 보낸 때 (도배 막기)
+  //   rematch: 끝까지 한 마지막 게임의 방 { room: 방 설정(rooms.end), until: 다시 모일 수 있는 때 }, 없으면 null
   //   record: 대기실에 보여 줄 승률 정보. 손님 { guest: true }, 로그인 { wins, losses }, 모르면 null
   const people = new Map()
   const matches = new Map() // matchId → { match, players: [playerId], code }
@@ -112,6 +115,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     for (const playerId of players) {
       const person = people.get(playerId)
       person.matchId = id
+      person.rematch = null // 새 게임을 시작하면 지난 방으로는 돌아가지 않는다
       moveTo(person, 'game')
     }
     entry.match.start()
@@ -122,7 +126,9 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     const entry = matches.get(id)
     if (!entry) return
     const { state } = entry.match.view()
+    const room = entry.code ? rooms.end(entry.code) : null
     const result = {
+      rematch: Boolean(room), // 결과 화면에 [다시 하기]를 보여 줄지
       winner: winner === null ? null : { name: state.players[winner].name, color: state.players[winner].color, character: state.players[winner].character, wear: entry.wears[winner] },
       pieces: pieceCount(state), // 결과 화면 문구("말 3개를 가장 먼저…")에 쓴다
     }
@@ -131,10 +137,10 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       if (person?.matchId !== id) continue
       person.matchId = null
       person.offer = false
+      person.rematch = room && { room, until: Date.now() + rematchMs }
       person.socket?.emit('game:over', result)
       if (person.place !== 'away') moveTo(person, 'entrance')
     }
-    if (entry.code) rooms.end(entry.code)
     matches.delete(id)
     saveResults(id, entry, winner)
   }
@@ -222,7 +228,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
         old.disconnect(true)
       }
       if (!person) {
-        person = { playerId, name: '', character: DEFAULT_CHARACTER, wear: '', socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false, emojiAt: 0 }
+        person = { playerId, name: '', character: DEFAULT_CHARACTER, wear: '', socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false, emojiAt: 0, rematch: null }
         people.set(playerId, person)
       }
       person.socket = socket
@@ -303,6 +309,15 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       if (!result.ok) return socket.emit('room:error', { error: result.error })
       moveTo(person, 'room')
       sendRoom(rooms.codeOf(person.playerId))
+    })
+    // 다시 하기: 방금 끝난 게임의 사람들이 초대코드 없이 같은 방에 모인다 (먼저 누른 사람이 방장)
+    on('room:again', () => {
+      if (!isFree(person) || !person.rematch) return
+      const { room, until } = person.rematch
+      const result = Date.now() < until ? rooms.reopen(room, seatInfo(person)) : { ok: false, error: 'EXPIRED' }
+      if (!result.ok) return socket.emit('again:error', { error: result.error })
+      moveTo(person, 'room')
+      sendRoom(room.code)
     })
     on('room:leave', () => {
       if (person.place !== 'room') return

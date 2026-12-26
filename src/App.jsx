@@ -19,6 +19,12 @@ const onVillage = inVillage ? () => exitToVillage() : undefined
 const canSignIn = authEnabled && !inVillage
 // 저장된 이름이 규칙(8글자)보다 길 때 띄우는 안내
 const TOO_LONG = '8글자까지만 돼요, 다시 정해 주세요'
+// [다시 하기]를 눌렀는데 방에 들어갈 수 없을 때
+const AGAIN_ERRORS = {
+  STARTED: '친구들이 이미 시작했어요',
+  FULL: '방이 꽉 찼어요 (4명)',
+  EXPIRED: '다시 모일 수 있는 시간이 지났어요',
+}
 
 export default function App() {
   // 맵 안이면 맵에서 정한 손님 이름을 이어받는다
@@ -67,7 +73,13 @@ function Online({ identity, auth }) {
     )
   }
 
-  if (server.gameOver) return <ResultScreen winner={server.gameOver.winner} pieces={server.gameOver.pieces} onBack={server.clearGameOver} />
+  if (server.gameOver) {
+    const { winner, pieces, rematch } = server.gameOver
+    return <ResultScreen winner={winner} pieces={pieces} onBack={server.clearGameOver} onAgain={rematch ? () => send('room:again') : undefined} />
+  }
+
+  // [다시 하기]가 안 됐다: 까닭을 알려 주고 로비로
+  if (server.againError) return <NoticeScreen text={AGAIN_ERRORS[server.againError] ?? '다시 모일 수 없어요'} actions={[['로비로', server.clearAgainError]]} />
 
   if (server.resumeOffer) {
     return (
