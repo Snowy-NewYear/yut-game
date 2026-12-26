@@ -39,7 +39,8 @@ button {
 }
 
 /* 손가락으로 누르기 쉽게 넓힌 투명한 영역 */
-.hit {
+.hit,
+.arrow-hit {
   fill: transparent;
   stroke: none;
 }
@@ -92,11 +93,12 @@ button {
   font-size: 18px;
 }
 
-.piece.clickable {
+.piece.clickable,
+.arrow-hit {
   cursor: pointer;
 }
 
-/* 말 그림은 누름을 받지 않고, 몸통의 투명한 영역(.hit)만 받는다: 앞 말이 뒤 말을 가로채지 않게 */
+/* 말 그림은 누름을 받지 않고, 투명한 영역(.hit)만 받는다: 앞 말이 뒤 말을 가로채지 않게 */
 .board-piece {
   pointer-events: none;
 }

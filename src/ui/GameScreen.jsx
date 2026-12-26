@@ -149,8 +149,8 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave, 
 
   const moves = canAct ? getLegalMoves(state) : []
   // 고를 수 있는 말: 모인 결과 중 하나라도 써서 움직일 수 있는 말
-  // (말을 고른 동안에는 다른 말을 바로 고르지 않는다. 판 밖을 눌러 취소한 뒤 고른다)
-  const clickableIds = pickedPiece === null ? [...new Set(moves.map((m) => m.pieceId))] : []
+  // (말을 고른 동안에도 다른 내 말이나 대기 말을 누르면 그 말로 바로 바꾼다. 사용자 피드백 2026-12-26)
+  const clickableIds = [...new Set(moves.map((m) => m.pieceId))].filter((id) => id !== pickedPiece)
   // 고른 말이 갈 수 있는 자리들 (자리마다 어떤 결과를 쓰는지 붙어 있다)
   const choices = pickedPiece === null ? [] : pieceChoices(state, moves, pickedPiece)
 

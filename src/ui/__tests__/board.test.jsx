@@ -1,7 +1,7 @@
 // 윷판 화면 부품(Board.jsx) 자동 검사
 import { test, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import Board, { BODY_CY, BODY_RY } from '../Board.jsx'
+import Board, { HIT } from '../Board.jsx'
 import { BOARD_H, BOARD_W, POINTS, BOARD_ART } from '../boardLayout.js'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
 import { GLOW } from '../aura.js'
@@ -30,8 +30,8 @@ test('판 그림 속 칸(22~294, 가운데 158)이 윷판 좌표의 칸(50~650, 
 test('고를 수 있는 말에는 누르는 영역이 있다', () => {
   const state = setPiece(createGame(['가', '나']), 0, 'board', 5, [0, 5])
   const html = draw({ state, clickablePieceIds: [0] })
-  expect(count(html, /<ellipse[^>]*class="hit"/g)).toBe(1)
-  expect(html).toMatch(/<ellipse rx="56"[^>]*class="hit"/)
+  expect(count(html, /<rect[^>]*class="hit"/g)).toBe(1)
+  expect(html).toMatch(/<rect x="-56"[^>]*width="112"[^>]*class="hit"/)
 })
 
 test('고를 수 없는 말에는 누르는 영역이 없다', () => {
@@ -114,11 +114,15 @@ test('29칸이 모두 윷판 그림 안에 있고 서로 겹치지 않는다', (
   all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(48)))
 })
 
-test('세로로 붙어 있는 말: 앞 말의 누르는 영역이 뒤 말의 몸통 가운데를 덮지 않는다', () => {
+test('누르는 영역은 눈에 보이는 말 전체(머리 끝부터 받침대까지)를 덮는다', () => {
+  expect(HIT.top).toBeLessThanOrEqual(-70) // 캐릭터 그림의 위
+  expect(HIT.bottom).toBeGreaterThanOrEqual(22) // 받침대의 아래
+  expect(HIT.half).toBeGreaterThanOrEqual(38) // 받침대 너비의 절반
+})
+
+test('세로로 붙어 있는 말: 앞 말의 누르는 영역이 뒤 말의 영역과 겹치지 않는다', () => {
   for (const [front, back] of [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [15, 14], [14, 13], [13, 12], [12, 11], [11, 10]]) {
-    const frontTop = POINTS[front].y + BODY_CY - BODY_RY
-    const backMiddle = POINTS[back].y + BODY_CY
-    expect(backMiddle).toBeLessThan(frontTop)
+    expect(POINTS[back].y + HIT.bottom).toBeLessThan(POINTS[front].y + HIT.top)
   }
 })
 
@@ -132,10 +136,10 @@ test('발밑 반짝임은 누구 말이든 같은 밝은 금빛이다', () => {
   expect(grad).toContain(`stop-color="${GLOW}"`)
 })
 
-test('갈 곳의 누르는 영역은 반투명한 말의 몸통 자리에 있다', () => {
+test('갈 곳의 누르는 영역은 반투명한 말 전체다', () => {
   const targets = [{ key: '0', to: 2, finishes: false, stacks: false, resultLabel: '개', label: '개: 2번 칸으로 이동' }]
   const html = draw({ state: createGame(['가', '나']), targets })
-  expect(html).toMatch(new RegExp(`<ellipse rx="56" ry="${BODY_RY}" cy="${BODY_CY}" class="hit"`))
+  expect(html).toMatch(new RegExp(`<rect x="-56" y="${HIT.top}" width="112" height="${HIT.bottom - HIT.top}" class="hit"`))
 })
 
 test('말을 고르면 갈 칸마다 그 말이 반투명하게 미리 서 있다', () => {
@@ -169,4 +173,20 @@ test('높은 모자를 쓰면 화살표가 조금 올라가지만, 맨 윗줄에
   expect(arrowTip(-4, 290)).toBeLessThan(-66)
   expect(arrowTip(-14, 290)).toBe(-86) // 뒤 칸의 말을 가리지 않을 만큼만
   expect(arrowTip(-14, 50)).toBe(-66)
+})
+
+test('화살표를 눌러도 그 말이 골라진다. 화살표의 누르는 영역은 말들보다 뒤에 있어 다른 말을 가로채지 않는다', () => {
+  const s = setPiece(createGame(['가', '나']), 0, 'board', 3, [0, 1, 2, 3])
+  const html = draw({ state: s, clickablePieceIds: [0] })
+  expect(count(html, /class="arrow-hit"/g)).toBe(1)
+  expect(html.indexOf('class="arrow-hit"')).toBeLessThan(html.indexOf('class="piece clickable"'))
+})
+
+test('말을 고른 뒤에도 다른 내 말을 바로 누를 수 있다 (화살표와 반짝임은 없이)', () => {
+  const s = setPiece(setPiece(createGame(['가', '나']), 0, 'board', 5, [0, 5]), 1, 'board', 9, [0, 9])
+  const html = draw({ state: s, selectedPieceId: 0, clickablePieceIds: [1] })
+  expect(count(html, /class="hit"/g)).toBe(1)
+  expect(html).not.toContain('piece-arrow')
+  expect(html).not.toContain('arrow-hit')
+  expect(count(html, /class="aura"/g)).toBe(0)
 })

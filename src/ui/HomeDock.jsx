@@ -11,14 +11,16 @@ export default function HomeDock({ state, clickablePieceIds = [], selectedPieceI
   const home = state.pieces.filter((p) => p.owner === owner && p.status === 'home')
   const leader = home.find((p) => clickablePieceIds.includes(p.id))
   const selected = home.some((p) => p.id === selectedPieceId)
+  // 윷판 위의 말을 고른 동안에는 누르면 이 말로 바꿀 수 있지만, 반짝이지는 않는다
+  const inviting = leader && selectedPieceId === null
   // 아우라는 말 하나에만: 꺼낼 수 있으면 깜빡이고, 골랐으면 켜진 채로 있다
-  const aura = selected ? 'dock-aura on' : leader ? 'dock-aura' : null
+  const aura = selected ? 'dock-aura on' : inviting ? 'dock-aura' : null
   const cell = Math.max(20, height - 10) // 말 한 칸의 크기 (줄 높이에서 위아래 여백을 뺀 만큼)
   const total = pieceCount(state) // 이 게임의 말 개수 (3 또는 4)
   return (
     <button
       type="button"
-      className={`home-dock row panel-row${leader ? ' clickable' : ''}`}
+      className={`home-dock row panel-row${inviting ? ' clickable' : ''}`}
       style={{ height }}
       disabled={!leader}
       aria-label={leader ? `${player.name}의 새 말 꺼내기` : `${player.name}의 출발 전 말 ${home.length}개`}

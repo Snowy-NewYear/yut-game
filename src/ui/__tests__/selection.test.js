@@ -47,6 +47,7 @@ test('판 밖을 누르면 취소, 판 안·완주 자리·나가기·확인 창
   expect(isCancelTap(fake('.game'))).toBe(true) // 배경
   for (const cls of ['.game-panel', '.game-bar', '.game-home']) expect(isCancelTap(fake('.game', cls))).toBe(true)
   for (const cls of ['.game-board', '.finish-spot', '.leave', '.dialog-back', '.emoji-box']) expect(isCancelTap(fake('.game', cls))).toBe(false)
+  expect(isCancelTap(fake('.game', '.game-panel', '.home-dock:enabled'))).toBe(false) // 꺼낼 수 있는 대기 말: 그 말로 바꾼다
 })
 
 test('중앙에서는 두 길의 도착 칸이 모두 나온다', () => {

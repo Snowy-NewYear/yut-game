@@ -15,9 +15,14 @@ const BACK_TO_FRONT = Object.keys(POINTS).map(Number).sort((a, b) => POINTS[a].y
 // 자리: 그 칸에 놓는다 (안쪽은 칸 가운데가 0,0인 좌표로 그린다)
 const placeAt = (p) => `translate(${p.x} ${p.y})`
 
-// 말의 몸통 가운데 높이와, 누르는 영역의 세로 반지름 (칸 가운데가 0)
-export const BODY_CY = -24
-export const BODY_RY = 34
+// 누르는 영역 (칸 가운데가 0,0): 눈에 보이는 말 전체, 머리 끝부터 받침대 아래까지. half는 너비의 절반(최소)
+// 예전에는 얼굴과 몸 가운데만 눌려서 귀나 받침대를 누르면 반응이 없었다 (사용자 피드백 2026-12-26)
+// 세로로 붙은 칸 사이가 120이라, 높이가 이보다 작아야 앞뒤 말의 영역이 겹치지 않는다
+export const HIT = { top: -76, bottom: 28, half: 46 }
+const hitBox = (hitRadius) => {
+  const half = Math.max(HIT.half, hitRadius)
+  return { x: -half, y: HIT.top, width: half * 2, height: HIT.bottom - HIT.top, className: 'hit' }
+}
 
 // 키보드(Enter, 스페이스)로도 누를 수 있게 해 주는 도우미
 const onEnter = (fn) => (e) => {
@@ -29,13 +34,13 @@ const onEnter = (fn) => (e) => {
 
 // props
 // - state: 게임 상태
-// - clickablePieceIds: 지금 누를 수 있는 말(묶음 대표) id 목록
+// - clickablePieceIds: 지금 누를 수 있는 말(묶음 대표) id 목록. 말을 고른 동안에는 바꿔 고를 수 있는 다른 말들
 // - selectedPieceId: 지금 고른 말 id (없으면 null)
 // - targets: 고른 말이 갈 수 있는 곳 [{ key, to, finishes, stacks, resultLabel, label }]
 //   칸 위에는 결과 이름을 적지 않는다 (반투명한 말이 미리 서 있으므로). 결과 이름은 label(화면 읽기용)에만 들어간다
 //   finishes(완주)는 판 밖의 완주 자리(FinishSpot.jsx)에 그리므로 여기서는 그리지 않는다
 // - moving: 한 칸씩 움직이는 중인 말 { owner, count(업힌 개수), at(지금 칸 또는 'exit') } (없으면 null)
-// - hitRadius: 손가락으로 누르기 쉽게 만든 투명한 누르는 영역의 반지름 (윷판 좌표 단위)
+// - hitRadius: 손가락으로 누르기 쉽게 만든 투명한 누르는 영역의 너비 절반 (윷판 좌표 단위)
 // - exit: 완주한 말이 나가는 곳 { x, y } (완주 팻말 자리, gameLayout.js)
 // - effect: 잡기·업기·완주 직후의 짧은 연출 (effects.js의 moveEffect, 없으면 null)
 // - waitingBelow: true면 "완주 대기 중"을 도착점 칸 바로 아래(판 테두리)에 작게 쓴다 (PC). false면 판 안쪽에 크게 (휴대폰)
@@ -43,6 +48,8 @@ const onEnter = (fn) => (e) => {
 export default function Board({ state, waitingBelow = false, clickablePieceIds = [], selectedPieceId = null, targets = [], moving = null, hitRadius = 46, exit = { x: 800, y: 560 }, effect = null, onPieceClick, onTargetClick }) {
   const waitingHere = getGroupAt(state, 0).some((p) => p.status === 'waiting')
   // 고른 말: 갈 수 있는 칸마다 이 말이 반투명하게 미리 서 있는다 (업힌 말이면 같은 개수로)
+  // 화살표와 반짝임은 아직 고르지 않았을 때만 (고른 뒤에는 갈 곳이 눈에 띄게)
+  const inviting = selectedPieceId === null ? clickablePieceIds : []
   const picked = state.pieces.find((p) => p.id === selectedPieceId)
   const ghost = picked && {
     player: state.players[picked.owner],
@@ -76,12 +83,19 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
         const leader = getGroupAt(state, pos)[0]
         if (!leader) return null
         const selected = selectedPieceId === leader.id
-        if (!selected && !clickablePieceIds.includes(leader.id)) return null
+        if (!selected && !inviting.includes(leader.id)) return null
         return (
           <g key={`aura-${pos}`} transform={placeAt(POINTS[pos])}>
             <ellipse className={selected ? 'aura on' : 'aura'} cy={8} rx={58} ry={26} fill="url(#aura-glow)" />
           </g>
         )
+      })}
+
+      {/* 화살표를 눌러도 그 말이 골라진다. 말보다 먼저(뒤에) 놓아서, 뒤 칸의 내 말을 누르는 것을 가로채지 않는다 */}
+      {BACK_TO_FRONT.map((pos) => {
+        const leader = getGroupAt(state, pos)[0]
+        if (!leader || !inviting.includes(leader.id)) return null
+        return <rect key={`arrow-hit-${pos}`} className="arrow-hit" x={POINTS[pos].x - 30} y={POINTS[pos].y + HIT.top - 52} width={60} height={52} onClick={() => onPieceClick?.(leader.id)} />
       })}
 
       {/* 말 (같은 칸의 내 말들은 하나로 그리고 개수를 적는다) */}
@@ -110,8 +124,8 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
             ) : (
               <BoardPiece player={owner} count={group.length} />
             )}
-            {/* 누르는 영역은 캐릭터 몸통에. 바로 뒤 칸의 말 몸통은 덮지 않을 만큼만 (그림 자체는 누름을 받지 않는다) */}
-            {clickable && <ellipse rx={hitRadius} ry={BODY_RY} cy={BODY_CY} className="hit" />}
+            {/* 누르는 영역은 보이는 말 전체. 바로 뒤 칸의 말은 덮지 않을 만큼만 (그림 자체는 누름을 받지 않는다) */}
+            {clickable && <rect {...hitBox(hitRadius)} />}
           </g>
         )
       })}
@@ -120,7 +134,7 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
           말에 가려지지 않게 말 다음에 그리고, 누름은 받지 않는다 (App.css) */}
       {BACK_TO_FRONT.map((pos) => {
         const leader = getGroupAt(state, pos)[0]
-        if (!leader || !clickablePieceIds.includes(leader.id)) return null
+        if (!leader || !inviting.includes(leader.id)) return null
         return <PieceArrow key={`arrow-${pos}`} p={POINTS[pos]} player={state.players[leader.owner]} />
       })}
 
@@ -161,8 +175,8 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
               </g>
             )}
             {t.stacks && <text y={p.y < 100 ? 60 : -38} className="target-text stack-text">업기</text>}
-            {/* 누르는 영역은 칸 자리가 아니라 반투명한 말의 몸통 (보이는 말을 누르면 된다. 사용자 피드백 2026-12-18) */}
-            <ellipse rx={hitRadius} ry={BODY_RY} cy={BODY_CY} className="hit" />
+            {/* 누르는 영역은 칸 자리가 아니라 반투명한 말 전체 (보이는 말을 누르면 된다. 사용자 피드백 2026-12-18) */}
+            <rect {...hitBox(hitRadius)} />
           </g>
         )
       })}
