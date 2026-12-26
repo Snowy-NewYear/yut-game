@@ -481,3 +481,53 @@ test('게임에는 대기실 자리 색과 캐릭터가 그대로 들어간다',
   expect(me).toMatchObject({ name: 'a', character: 'pig', color: '#e53935' }) // 방장 자리 = 빨강
   expect(game.state.players[1 - game.mySeat].color).toBe('#1e88e5')
 })
+
+// ---------- 이모지 ----------
+const SLOW = { ...FAST, turnMs: 60000 } // 검사하는 동안 게임이 끝나지 않게
+async function slowGame(timing = {}) {
+  await server.close()
+  await startServer({ ...SLOW, ...timing })
+  return friendlyGame()
+}
+const emojiCount = (socket) => socket.log.filter((e) => e.event === 'emoji').length
+
+test('이모지: 보낸 사람과 상대 모두에게 보낸 사람의 자리 번호와 함께 간다', async () => {
+  const { a, b } = await slowGame()
+  const { mySeat } = await waitFor(a, 'game')
+  a.emit('game:emoji', { emoji: 'heart' })
+  expect(await waitFor(a, 'emoji')).toEqual({ seat: mySeat, emoji: 'heart' })
+  expect(await waitFor(b, 'emoji')).toEqual({ seat: mySeat, emoji: 'heart' })
+})
+
+test('이모지: 목록에 없는 것은 전하지 않는다', async () => {
+  const { a, b } = await slowGame()
+  for (const emoji of ['poop', null, { id: 'heart' }]) a.emit('game:emoji', { emoji })
+  a.emit('game:emoji')
+  a.emit('game:emoji', { emoji: 'party' }) // 잘못 보낸 것은 쉬는 시간에도 들어가지 않는다
+  expect((await waitFor(b, 'emoji')).emoji).toBe('party')
+  expect(emojiCount(b)).toBe(1)
+})
+
+test('이모지: 연달아 보내면 처음 것만 가고, 쉬는 시간이 지나면 다시 간다. 다른 사람은 기다리지 않는다', async () => {
+  const { a, b } = await slowGame({ emojiCooldownMs: 300 })
+  a.emit('game:emoji', { emoji: 'heart' })
+  a.emit('game:emoji', { emoji: 'angry' })
+  await waitFor(b, 'emoji', (e) => e.emoji === 'heart')
+  b.emit('game:emoji', { emoji: 'please' })
+  await waitFor(a, 'emoji', (e) => e.emoji === 'please')
+  await sleep(350)
+  a.emit('game:emoji', { emoji: 'party' })
+  await waitFor(b, 'emoji', (e) => e.emoji === 'party')
+  expect(b.log.filter((e) => e.event === 'emoji').map((e) => e.data.emoji)).toEqual(['heart', 'please', 'party'])
+})
+
+test('이모지: 게임을 나간 사람은 보내지도 받지도 않는다', async () => {
+  const { a, b } = await slowGame()
+  b.emit('game:leave')
+  await waitFor(b, 'where', place('entrance'))
+  b.emit('game:emoji', { emoji: 'angry' })
+  a.emit('game:emoji', { emoji: 'heart' })
+  await sleep(100)
+  expect(emojiCount(b)).toBe(0)
+  expect(a.log.filter((e) => e.event === 'emoji' && e.data.emoji === 'angry')).toHaveLength(0)
+})

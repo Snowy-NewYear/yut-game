@@ -8,6 +8,7 @@ import { createNullStore } from './store.js'
 import { validNickname } from '../src/rules/nickname.js'
 import { validCharacter, DEFAULT_CHARACTER } from '../src/rules/characters.js'
 import { pieceCount } from '../src/rules/game.js'
+import { isEmoji, EMOJI_COOLDOWN_MS } from '../src/rules/emojis.js'
 
 // 손님 닉네임: 규칙(1~8글자)에 맞으면 그대로, 아니면 기본 이름 (긴 이름을 잘라 쓰지 않는다.
 // 화면이 미리 막으므로 여기는 마지막 방어다)
@@ -18,12 +19,15 @@ function cleanName(name) {
 // store: 로그인 확인·닉네임·승패 기록을 다루는 저장소 (store.js). 없으면 로그인·기록이 꺼진다
 export function createHub(io, timing = {}, store = createNullStore()) {
   const { turnMs, botDelayMs, standInDelayMs, rollMs, stepMs, moveEndMs, overPauseMs, emptyGraceMs } = timing
+  // 이모지를 다시 보낼 수 있을 때까지의 시간. 인터넷이 들쭉날쭉해도 화면에서 풀린 버튼이 막히지 않게 화면보다 조금 짧게
+  const { emojiCooldownMs = EMOJI_COOLDOWN_MS - 200 } = timing
   // playerId → { playerId, name, socket, place, matchId, offer, userId, record }
   //   playerId: 손님은 브라우저가 정한 아이디, 로그인한 사람은 'user:<계정 id>'
   //   place: 'entrance' | 'room' | 'game' (게임 화면을 보는 중) | 'away' (끊김)
   //   matchId: 나가지 않은 게임이 있으면 그 번호, offer: "이어하기/나가기"를 묻는 중인지
   //   userId: 로그인한 계정 id (손님은 null)
   //   nameTooLong: 계정 닉네임이 8글자보다 길어서 다시 정해야 하는지
+  //   emojiAt: 마지막으로 이모지를 보낸 때 (도배 막기)
   //   record: 대기실에 보여 줄 승률 정보. 손님 { guest: true }, 로그인 { wins, losses }, 모르면 null
   const people = new Map()
   const matches = new Map() // matchId → { match, players: [playerId], code }
@@ -59,6 +63,20 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       if (person?.matchId === id && person.place === 'game') {
         person.socket?.emit('game', { ...view, mySeat: entry.match.seatOf(playerId) })
       }
+    }
+  }
+
+  // 이모지를 그 게임을 보는 모두에게(보낸 사람도) 보낸다. 게임 모습과 따로 보내서 윷 굴림이나 말 움직임에 끼어들지 않는다
+  function sendEmoji(person, emoji) {
+    const entry = matches.get(person.matchId)
+    if (!entry || person.place !== 'game' || !isEmoji(emoji)) return
+    const seat = entry.match.seatOf(person.playerId)
+    const now = Date.now()
+    if (seat < 0 || now - person.emojiAt < emojiCooldownMs) return
+    person.emojiAt = now
+    for (const playerId of entry.players) {
+      const other = people.get(playerId)
+      if (other?.matchId === person.matchId && other.place === 'game') other.socket?.emit('emoji', { seat, emoji })
     }
   }
 
@@ -198,7 +216,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
         old.disconnect(true)
       }
       if (!person) {
-        person = { playerId, name: '', character: DEFAULT_CHARACTER, socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false }
+        person = { playerId, name: '', character: DEFAULT_CHARACTER, socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false, emojiAt: 0 }
         people.set(playerId, person)
       }
       person.socket = socket
@@ -316,6 +334,8 @@ export function createHub(io, timing = {}, store = createNullStore()) {
       const entry = matches.get(person.matchId)
       if (entry && person.place === 'game') entry.match.takeBack(person.playerId)
     })
+    // 이모지 보내기 (내 차례가 아니어도 된다)
+    on('game:emoji', ({ emoji }) => sendEmoji(person, emoji))
     on('game:resume', () => {
       const entry = matches.get(person.matchId)
       if (!entry || !person.offer) return
