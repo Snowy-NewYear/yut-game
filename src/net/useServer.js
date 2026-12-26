@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { getFreshToken } from './auth.js'
 import { myCharacter } from '../ui/characters.js'
+import { dressGame, myWear } from './look.js'
 import { isEmoji, EMOJI_SHOW_MS } from '../rules/emojis.js'
 
 // 접속할 서버 주소: 빌드할 때 VITE_SERVER_URL로 정한다. 없으면 내 컴퓨터의 서버.
@@ -26,6 +27,7 @@ export function useServer(identity, session = null) {
   const [emojis, setEmojis] = useState({}) // 지금 떠 있는 이모지 { 자리 번호: { emoji, key } }
   const socketRef = useRef(null)
   const inGameRef = useRef(false) // 이 페이지에서 방금까지 게임을 하던 중인지 (잠깐 끊겼다 이어지면 바로 이어하기)
+  const myColorRef = useRef(null) // 이 게임에서 내 말 색 (우승자가 나인지 알아보는 데 쓴다. 색은 사람마다 다르다)
   // 로그인 표는 약 1시간마다 새로 받는다. 표가 바뀔 때마다 다시 접속하지 않도록, 접속할 때 가장 최근 표를 꺼내 쓴다
   const tokenRef = useRef(session?.token)
   tokenRef.current = session?.token
@@ -71,7 +73,10 @@ export function useServer(identity, session = null) {
     })
     socket.on('room', setRoom)
     socket.on('room:error', ({ error }) => setRoomError(error))
-    socket.on('game', setGame)
+    socket.on('game', (view) => {
+      myColorRef.current = view?.state?.players?.[view.mySeat]?.color ?? null
+      setGame(dressGame(view, myWear())) // 내 말에는 맵에서 입은 옷을 입힌다
+    })
     socket.on('emoji', ({ seat, emoji }) => {
       if (!isEmoji(emoji)) return
       clearTimeout(emojiTimers[seat])
@@ -81,7 +86,8 @@ export function useServer(identity, session = null) {
     socket.on('game:over', (result) => {
       inGameRef.current = false
       setResumeOffer(false) // 이어할지 묻던 게임이 끝났으면 더 묻지 않는다
-      setGameOver(result)
+      const mine = result?.winner && result.winner.color === myColorRef.current
+      setGameOver(mine ? { ...result, winner: { ...result.winner, wear: myWear() } } : result)
     })
     socket.on('resume:offer', () => setResumeOffer(true))
     socket.on('me', setMe)

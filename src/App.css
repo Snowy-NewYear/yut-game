@@ -2533,11 +2533,23 @@ body {
   bottom: 0;
 }
 
-.character-stand > img {
+.character-art {
+  position: relative;
+  display: inline-block;
+  image-rendering: pixelated;
+}
+
+/* 맵에서 꾸민 모습: 모자·날개가 상자 밖으로 조금 나온다 */
+.character-look {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.character-stand > .character-art {
   position: absolute;
   left: 10%;
   top: -2%;
-  image-rendering: pixelated;
 }
 
 /* 캐릭터 고르기 창 */

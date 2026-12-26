@@ -12,6 +12,8 @@ import TutorialDialog from './TutorialDialog.jsx'
 import { markTutorialSeen, tutorialSeen } from './tutorial.js'
 import { asset } from './assets.js'
 import { myCharacter, characterImage } from './characters.js'
+import CharacterArt from './CharacterArt.jsx'
+import { myWear } from '../net/look.js'
 import { myYutRecord } from '../net/auth.js'
 import { winRateLabel } from './record.js'
 
@@ -116,7 +118,7 @@ function Lobby({ name, onQuick, onCreate, loggedIn = false, onVillage, creating,
       }}
     </Fit>
     {settings && <SettingsDialog onClose={() => setSettings(false)} />}
-    {tutorial && <TutorialDialog character={myCharacter()} onClose={closeTutorial} />}
+    {tutorial && <TutorialDialog character={myCharacter()} wear={myWear()} onClose={closeTutorial} />}
     </>
   )
 }
@@ -139,7 +141,7 @@ function NamePlate({ box, k = 1, children }) {
       <img className="name-plate-tassel" src={asset('lobby/nameplate-tassel.png')} width="16" height="32" alt="" />
       {/* 그림을 늘리지 않고 코드로 그린 금색 테두리 (로비·초대코드 버튼과 같은 모양) → 어느 크기에서도 선명하다 */}
       <RoomFrame name="exit" />
-      <img className="name-plate-char" src={characterImage(myCharacter())} width="30" height="30" alt="" />
+      <CharacterArt className="name-plate-char" character={myCharacter()} wear={myWear()} size={30} />
       {children}
     </div>
   )

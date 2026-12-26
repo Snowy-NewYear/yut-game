@@ -30,7 +30,7 @@ export default function HomeDock({ state, clickablePieceIds = [], selectedPieceI
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className={i < home.length ? 'dock-cell' : 'dock-cell empty'} style={{ width: cell, height: cell }}>
             {i === 0 && aura && <span className={aura} style={{ '--g': GLOW }} />}
-            {i < home.length && <PieceIcon color={player.color} character={player.character} size={Math.round(cell * 0.86)} />}
+            {i < home.length && <PieceIcon color={player.color} character={player.character} wear={player.wear} size={Math.round(cell * 0.86)} />}
           </span>
         ))}
       </span>

@@ -10,6 +10,7 @@ import { pickerBox, roomLayout } from './lobbyLayout.js'
 import { recordLabel } from './record.js'
 import NoticeScreen from './NoticeScreen.jsx'
 import CharacterStand from './CharacterStand.jsx'
+import { myWear } from '../net/look.js'
 import CharacterPicker from './CharacterPicker.jsx'
 import { Glyph, RoomFrame } from './LobbyArt.jsx'
 import SettingsButton from './SettingsButton.jsx'
@@ -218,7 +219,7 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
           <span className="room-text">나</span>
         </span>
       )}
-      <CharacterStand character={character} color={PLAYER_COLORS[index]} size={standSize(box.height)} className="seat-character" />
+      <CharacterStand character={character} wear={me ? myWear() : undefined} color={PLAYER_COLORS[index]} size={standSize(box.height)} className="seat-character" />
       <span className="seat-name">{bot ? `컴퓨터${botNumber}` : person}</span>
       <span className="seat-record">{bot ? '컴퓨터' : recordLabel(view.records?.[index])}</span>
       {me ? (

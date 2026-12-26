@@ -2,6 +2,8 @@
 // - 우승 캐릭터가 받침대 위에 크게 서고, 머리에 픽셀 왕관을 쓴다
 // - 양옆에서 픽셀 폭죽이 번갈아 터지고 반짝이가 깜빡인다 (움직임 줄이기를 켠 사람에게는 멈춘 그림)
 // pieces: 그 게임의 말 개수 (3 또는 4). 서버가 결과와 함께 알려 준다
+import { useEffect, useState } from 'react'
+import { measureHeadTop, useLook } from '../net/look.js'
 import NoticeScreen from './NoticeScreen.jsx'
 import CharacterStand from './CharacterStand.jsx'
 import { Fit, Plank, PlankButton } from './Plank.jsx'
@@ -55,7 +57,23 @@ const SPARKS = [
   { dx: 112, dy: 190, w: 13, delay: 0.3 },
 ]
 
+// 맵에서 꾸민 모습이면 모자까지 포함한 머리 꼭대기 (왕관을 모자 위에 얹는다). 기본 동물이면 null
+function useHatTop(character, wear) {
+  const look = useLook(character, wear)
+  const [measured, setMeasured] = useState(null) // { look, top }
+  useEffect(() => {
+    if (!look) return
+    let live = true
+    measureHeadTop(look).then((top) => live && setMeasured({ look, top }), () => {}) // 못 재면 기본 자리에 둔다
+    return () => {
+      live = false
+    }
+  }, [look])
+  return look && measured?.look === look ? measured.top : null
+}
+
 export default function ResultScreen({ winner, pieces = 4, onBack }) {
+  const hatTop = useHatTop(winner?.character, winner?.wear)
   const actions = [['나가기', onBack]] // 나가기 = 로비로
   if (!winner) return <NoticeScreen text="게임이 끝났습니다" actions={actions} />
   const character = CHARACTERS.includes(winner.character) ? winner.character : 'rabbit'
@@ -79,7 +97,7 @@ export default function ResultScreen({ winner, pieces = 4, onBack }) {
         const crownW = 11 * u * 1.1
         const crownH = 6 * u * 1.1
         const crownLeft = size / 2 - crownW / 2
-        const crownTop = -0.02 * size + (HEAD_TOP[character] + 1) * u - crownH
+        const crownTop = -0.02 * size + ((hatTop ?? HEAD_TOP[character]) + 1) * u - crownH
         // 폭죽·반짝이 자리의 기준점(왕관 꼭대기 가운데)과 크기 비율
         const heroX = (L + R) / 2
         const heroY = top + crownTop
@@ -117,7 +135,7 @@ export default function ResultScreen({ winner, pieces = 4, onBack }) {
 
             {/* 우승 캐릭터 + 왕관 (팻말 위에 걸쳐 선다) */}
             <div className="win-hero" style={{ left: Math.floor((L + R - size) / 2), top, width: size, height: size }}>
-              <CharacterStand character={character} color={winner.color} size={size} />
+              <CharacterStand character={character} wear={winner.wear} color={winner.color} size={size} />
               <Pixels rows={CROWN} colors={CROWN_COLORS} className="win-crown" style={{ left: crownLeft, top: crownTop, width: crownW, height: crownH }} />
             </div>
 

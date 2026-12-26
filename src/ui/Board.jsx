@@ -4,7 +4,8 @@ import { POINTS, BOARD_W, BOARD_H, BOARD_ART } from './boardLayout.js'
 import { getGroupAt } from '../rules/game.js'
 import { GLOW } from './aura.js'
 import { asset } from './assets.js'
-import { characterImage, CHARACTERS } from './characters.js'
+import { CHARACTERS } from './characters.js'
+import { CharacterArtSvg } from './CharacterArt.jsx'
 import { pedestalOf } from './CharacterStand.jsx'
 
 // 칸 번호들을 뒤쪽(위)부터: 앞에 있는 말이 뒤의 말을 가리도록 이 순서로 그린다
@@ -181,7 +182,7 @@ function BoardPiece({ player, count }) {
       <svg x={-38} y={-10} width="76" height="32" viewBox="12 12 40 17">
         <image href={asset(`lobby/ped-${pedestalOf(player.color)}.png`)} width="64" height="41" className="pixel-image-svg" />
       </svg>
-      <image href={characterImage(character)} x={-38} y={-70} width="76" height="76" className="pixel-image-svg" />
+      <CharacterArtSvg character={character} wear={player.wear} x={-38} y={-70} size={76} />
       {count > 1 && (
         // 크림색 동글 배지 + 갈색 테두리 (예전 검은 네모 "2"가 안 어울린다는 피드백 2026-12-18)
         <g className="piece-count">

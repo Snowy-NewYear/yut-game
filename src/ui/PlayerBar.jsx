@@ -33,7 +33,7 @@ export default function PlayerBar({ state, seats = [], mySeat = null, height = 4
           >
             {/* 캐릭터: 바 위로 머리가 살짝 나오게 (자리는 avatar 폭만큼만 차지한다) */}
             <span className="pl-avatar" style={{ width: avatar }}>
-              <PieceIcon color={player.color} character={player.character} size={avatar} />
+              <PieceIcon color={player.color} character={player.character} wear={player.wear} size={avatar} />
             </span>
             {/* 컴퓨터도 이름만 (이름이 '컴퓨터1'이라 CPU 표시는 뺐다, 수정 요청 2026-12-21) */}
             {/* 내 칸은 닉네임 대신 "나" (사용자 결정 2026-12-26) */}

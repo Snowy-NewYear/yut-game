@@ -18,7 +18,7 @@ const NUMBERS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧']
 // 첫 쪽 윷가락 모양 (로비 장식과 같은 "개")
 const STICKS = { faces: [true, false, true, true], out: [false, false, false, false] }
 
-export default function TutorialDialog({ character, onClose }) {
+export default function TutorialDialog({ character, wear, onClose }) {
   const [page, setPage] = useState(0)
   // 창이 열리면 창 자체에 초점을 둔다 (Esc로 닫을 수 있게). [다음]에 두면 노란 초점 테두리가 생겨서 뺐다
   const boxRef = useRef(null)
@@ -38,7 +38,7 @@ export default function TutorialDialog({ character, onClose }) {
           {NUMBERS[page]} {title}
         </h2>
         <div className="tutorial-pic" aria-hidden="true">
-          <Picture name={pic} character={character} />
+          <Picture name={pic} character={character} wear={wear} />
         </div>
         <div className="tutorial-lines">
           {lines.map((line) => (
@@ -62,8 +62,8 @@ export default function TutorialDialog({ character, onClose }) {
 }
 
 // 쪽마다 작은 그림 (게임 화면에 나오는 것과 같은 그림으로)
-function Picture({ name, character }) {
-  const me = <PieceIcon color={ME} character={character} size={64} />
+function Picture({ name, character, wear }) {
+  const me = <PieceIcon color={ME} character={character} wear={wear} size={64} />
   if (name === 'sticks') return <YutSticks sticks={STICKS} rolling={false} rollKey={0} size={124} />
   if (name === 'move')
     return (
