@@ -15,6 +15,9 @@ import { isInVillage, exitToVillage } from './net/village.js'
 // 맵(눈꽃마을) 안에서 열렸으면 로비 왼쪽 위에 "← 마을" 버튼을 단다 (주소로 바로 열면 없음)
 const inVillage = isInVillage()
 const onVillage = inVillage ? () => exitToVillage() : undefined
+// 로그인 확인·서버 연결을 기다리는 안내창에도 [나가기]를 둔다: 서버가 깰 때까지 갇혀 있지 않게 (사용자 요청 2026-12-26)
+// 주소로 바로 열었으면 돌아갈 마을이 없어서 두지 않는다
+const waitActions = onVillage ? [['나가기', onVillage]] : []
 // 맵 안에서는 로그인을 맵 입구에서 하므로, 윷놀이 자체의 로그인·로그아웃 버튼을 숨긴다
 const canSignIn = authEnabled && !inVillage
 // 저장된 이름이 규칙(8글자)보다 길 때 띄우는 안내
@@ -35,7 +38,7 @@ export default function App() {
   if (new URLSearchParams(window.location.search).has('yut-test')) return <YutTestScreen />
 
   // 저장된 로그인을 읽는 중
-  if (!auth.ready) return <NoticeScreen text="로그인 확인 중…" />
+  if (!auth.ready) return <NoticeScreen text="로그인 확인 중…" actions={waitActions} />
 
   // 손님이고 닉네임이 없으면 닉네임부터 (로그인한 사람은 닉네임을 서버 계정에서 가져온다)
   if (!auth.session && !identity.name) {
@@ -59,8 +62,8 @@ function Online({ identity, auth }) {
   const { status, place, send, me } = server
 
   if (status === 'replaced') return <NoticeScreen text="다른 창에서 접속했습니다" />
-  if (status === 'waking') return <NoticeScreen text="서버를 깨우는 중…" sub="처음 접속하면 1분쯤 걸릴 수 있어요" />
-  if (status === 'connecting' || !place) return <NoticeScreen text="서버에 연결하는 중…" />
+  if (status === 'waking') return <NoticeScreen text="서버를 깨우는 중…" sub="처음 접속하면 1분쯤 걸릴 수 있어요" actions={waitActions} />
+  if (status === 'connecting' || !place) return <NoticeScreen text="서버에 연결하는 중…" actions={waitActions} />
 
   // 처음 로그인한 사람: 게임에서 쓸 닉네임을 정한다 (계정에 저장)
   if (me?.loggedIn && !me.nickname) {
