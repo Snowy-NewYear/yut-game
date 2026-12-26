@@ -6,6 +6,7 @@ import { createMatch, shuffle } from './match.js'
 import { matchResults } from './results.js'
 import { createNullStore } from './store.js'
 import { validNickname } from '../src/rules/nickname.js'
+import { cleanWear } from '../src/rules/wear.js'
 import { validCharacter, DEFAULT_CHARACTER } from '../src/rules/characters.js'
 import { pieceCount } from '../src/rules/game.js'
 import { isEmoji, EMOJI_COOLDOWN_MS } from '../src/rules/emojis.js'
@@ -27,6 +28,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
   //   matchId: 나가지 않은 게임이 있으면 그 번호, offer: "이어하기/나가기"를 묻는 중인지
   //   userId: 로그인한 계정 id (손님은 null)
   //   nameTooLong: 계정 닉네임이 8글자보다 길어서 다시 정해야 하는지
+  //   wear: 맵에서 입은 옷 (rules/wear.js 모양의 글자, 없으면 빈 글자)
   //   emojiAt: 마지막으로 이모지를 보낸 때 (도배 막기)
   //   record: 대기실에 보여 줄 승률 정보. 손님 { guest: true }, 로그인 { wins, losses }, 모르면 null
   const people = new Map()
@@ -40,6 +42,8 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     person.socket?.emit('where', { place })
   }
 
+  // 사람마다 맵에서 입은 옷 (사람 순서와 같음). 화면이 캐릭터에 옷을 입힐 때 쓴다
+  const wearsOf = (playerIds) => playerIds.map((id) => people.get(id)?.wear ?? '')
   // 대기실 모습에 사람마다 승률 정보(records, 사람 순서와 같음)를 붙인다
   const recordsOf = (playerIds) => playerIds.map((id) => people.get(id)?.record ?? null)
   const rooms = createRooms({ startMatch: (code, seats, options) => beginMatch(seats, code, options) })
@@ -50,7 +54,8 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     if (!view) return
     const members = rooms.members(code)
     const records = recordsOf(members)
-    members.forEach((id, i) => emitTo(id, 'room', { ...view, records, myIndex: i }))
+    const wears = wearsOf(members)
+    members.forEach((id, i) => emitTo(id, 'room', { ...view, records, wears, myIndex: i }))
   }
 
   // 게임을 보는 사람들에게 각자의 자리 번호와 함께 게임 모습을 보낸다
@@ -61,7 +66,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     for (const playerId of entry.players) {
       const person = people.get(playerId)
       if (person?.matchId === id && person.place === 'game') {
-        person.socket?.emit('game', { ...view, mySeat: entry.match.seatOf(playerId) })
+        person.socket?.emit('game', { ...view, wears: entry.wears, mySeat: entry.match.seatOf(playerId) })
       }
     }
   }
@@ -87,7 +92,8 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     const players = seats.filter((s) => s.kind === 'human').map((s) => s.playerId)
     // 자리마다 로그인한 계정 id (손님·컴퓨터는 null). 게임이 끝나면 기록에 쓴다
     const userIds = seats.map((s) => (s.kind === 'human' ? people.get(s.playerId)?.userId ?? null : null))
-    const entry = { players, code, userIds, match: null }
+    const wears = wearsOf(seats.map((s) => s.playerId)) // 자리마다 입은 옷 (컴퓨터는 빈 글자)
+    const entry = { players, code, userIds, wears, match: null }
     matches.set(id, entry)
     entry.match = createMatch({
       seats,
@@ -117,7 +123,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     if (!entry) return
     const { state } = entry.match.view()
     const result = {
-      winner: winner === null ? null : { name: state.players[winner].name, color: state.players[winner].color, character: state.players[winner].character },
+      winner: winner === null ? null : { name: state.players[winner].name, color: state.players[winner].color, character: state.players[winner].character, wear: entry.wears[winner] },
       pieces: pieceCount(state), // 결과 화면 문구("말 3개를 가장 먼저…")에 쓴다
     }
     for (const playerId of entry.players) {
@@ -193,7 +199,7 @@ export function createHub(io, timing = {}, store = createNullStore()) {
     }
 
     socket.on('hello', safe(async (data) => {
-      const { name, resume, token, character } = data ?? {}
+      const { name, resume, token, character, wear } = data ?? {}
       let { playerId } = data ?? {}
       if (person || greeting || typeof playerId !== 'string' || playerId.length === 0 || playerId.length > 100) return
       // 'user:'로 시작하는 이름표는 로그인한 사람만 쓴다 (손님이 남의 계정인 척하지 못하게)
@@ -216,13 +222,15 @@ export function createHub(io, timing = {}, store = createNullStore()) {
         old.disconnect(true)
       }
       if (!person) {
-        person = { playerId, name: '', character: DEFAULT_CHARACTER, socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false, emojiAt: 0 }
+        person = { playerId, name: '', character: DEFAULT_CHARACTER, wear: '', socket: null, place: 'entrance', matchId: null, offer: false, userId: null, record: null, nameTooLong: false, emojiAt: 0 }
         people.set(playerId, person)
       }
       person.socket = socket
       person.userId = auth?.userId ?? null
       // 캐릭터: 화면이 알려 준 것(맵에서 고른 동물). 이상한 값이면 지금 것을 그대로 둔다
       person.character = validCharacter(character) ?? person.character
+      // 맵에서 입은 옷 (옷 이름만. 그림은 화면이 각자의 맵에게 받는다)
+      person.wear = cleanWear(wear)
       // 로그인한 사람은 계정에 저장된 닉네임 (아직 없으면 빈 이름, 화면이 정하게 한다)
       // 계정 닉네임이 규칙(8글자)보다 길면 없는 것처럼 다루고 다시 정하게 한다
       person.name = auth ? validNickname(nickname) ?? '' : cleanName(name)

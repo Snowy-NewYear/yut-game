@@ -89,6 +89,7 @@ export default function RoomScreen({ view, onStart, onLeave, onBot, onCharacter,
                 index={i}
                 view={view}
                 character={characters[i]}
+                wear={i === view.myIndex ? myWear() : view.wears?.[i]}
                 bots={bots}
                 isHost={isHost}
                 onBot={onBot}
@@ -184,7 +185,7 @@ function CheckIcon() {
 const standSize = (height) => Math.max(40, Math.min(130, height - 118))
 
 // 자리 한 장: 사람 → 컴퓨터 → 빈자리 순서. 받침대 색은 자리 순서(빨강·파랑·초록·노랑)
-function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
+function Seat({ box, index, view, character, wear, bots, isHost, onBot, onOpen }) {
   const person = view.players[index]
   const botNumber = index - view.players.length + 1
   const bot = person === undefined && botNumber <= bots
@@ -219,7 +220,7 @@ function Seat({ box, index, view, character, bots, isHost, onBot, onOpen }) {
           <span className="room-text">나</span>
         </span>
       )}
-      <CharacterStand character={character} wear={me ? myWear() : undefined} color={PLAYER_COLORS[index]} size={standSize(box.height)} className="seat-character" />
+      <CharacterStand character={character} wear={wear} color={PLAYER_COLORS[index]} size={standSize(box.height)} className="seat-character" />
       <span className="seat-name">{bot ? `컴퓨터${botNumber}` : person}</span>
       <span className="seat-record">{bot ? '컴퓨터' : recordLabel(view.records?.[index])}</span>
       {me ? (

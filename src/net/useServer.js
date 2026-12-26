@@ -27,7 +27,6 @@ export function useServer(identity, session = null) {
   const [emojis, setEmojis] = useState({}) // 지금 떠 있는 이모지 { 자리 번호: { emoji, key } }
   const socketRef = useRef(null)
   const inGameRef = useRef(false) // 이 페이지에서 방금까지 게임을 하던 중인지 (잠깐 끊겼다 이어지면 바로 이어하기)
-  const myColorRef = useRef(null) // 이 게임에서 내 말 색 (우승자가 나인지 알아보는 데 쓴다. 색은 사람마다 다르다)
   // 로그인 표는 약 1시간마다 새로 받는다. 표가 바뀔 때마다 다시 접속하지 않도록, 접속할 때 가장 최근 표를 꺼내 쓴다
   const tokenRef = useRef(session?.token)
   tokenRef.current = session?.token
@@ -53,8 +52,8 @@ export function useServer(identity, session = null) {
       // (창을 오래 숨겼다 돌아오면 가지고 있던 표가 만료됐을 수 있고, 그대로 보내면 손님으로 들어가 버린다)
       const token = userId ? (await getFreshToken()) ?? tokenRef.current : null
       if (!socket.connected) return
-      // character: 처음 캐릭터는 맵에서 쓰던 캐릭터 (방에서 바꾸면 서버가 기억한다)
-      socket.emit('hello', { playerId: identity.playerId, name: identity.name, resume: inGameRef.current, token, character: myCharacter() })
+      // character: 처음 캐릭터는 맵에서 쓰던 캐릭터 (방에서 바꾸면 서버가 기억한다), wear: 맵에서 입은 옷 (상대 화면에도 보이게)
+      socket.emit('hello', { playerId: identity.playerId, name: identity.name, resume: inGameRef.current, token, character: myCharacter(), wear: myWear() })
     })
     socket.on('disconnect', () => {
       if (!replaced) setStatus('connecting')
@@ -73,10 +72,7 @@ export function useServer(identity, session = null) {
     })
     socket.on('room', setRoom)
     socket.on('room:error', ({ error }) => setRoomError(error))
-    socket.on('game', (view) => {
-      myColorRef.current = view?.state?.players?.[view.mySeat]?.color ?? null
-      setGame(dressGame(view, myWear())) // 내 말에는 맵에서 입은 옷을 입힌다
-    })
+    socket.on('game', (view) => setGame(dressGame(view, myWear()))) // 말마다 그 사람이 맵에서 입은 옷을 입힌다
     socket.on('emoji', ({ seat, emoji }) => {
       if (!isEmoji(emoji)) return
       clearTimeout(emojiTimers[seat])
@@ -86,8 +82,7 @@ export function useServer(identity, session = null) {
     socket.on('game:over', (result) => {
       inGameRef.current = false
       setResumeOffer(false) // 이어할지 묻던 게임이 끝났으면 더 묻지 않는다
-      const mine = result?.winner && result.winner.color === myColorRef.current
-      setGameOver(mine ? { ...result, winner: { ...result.winner, wear: myWear() } } : result)
+      setGameOver(result)
     })
     socket.on('resume:offer', () => setResumeOffer(true))
     socket.on('me', setMe)

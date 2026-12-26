@@ -18,7 +18,7 @@ afterEach(async () => {
 })
 
 // 소켓을 열고 hello를 보낸다. 받은 메시지는 모두 기록해 두고 waitFor로 꺼내 본다.
-function connectAs(playerId, name = playerId, resume = false, token, character) {
+function connectAs(playerId, name = playerId, resume = false, token, character, wear) {
   const socket = connect(`http://localhost:${server.port}`, { forceNew: true, transports: ['websocket'] })
   socket.log = []
   socket.waiters = []
@@ -33,7 +33,7 @@ function connectAs(playerId, name = playerId, resume = false, token, character) 
       }
     }
   })
-  socket.on('connect', () => socket.emit('hello', { playerId, name, resume, token, character }))
+  socket.on('connect', () => socket.emit('hello', { playerId, name, resume, token, character, wear }))
   sockets.push(socket)
   return socket
 }
@@ -530,4 +530,26 @@ test('이모지: 게임을 나간 사람은 보내지도 받지도 않는다', a
   await sleep(100)
   expect(emojiCount(b)).toBe(0)
   expect(a.log.filter((e) => e.event === 'emoji' && e.data.emoji === 'angry')).toHaveLength(0)
+})
+
+// ---------- 맵에서 입은 옷 ----------
+test('옷: 대기실과 게임에서 자리마다 입은 옷을 모두에게 알려 준다, 이상한 옷 정보는 버린다', async () => {
+  await server.close()
+  await startServer(SLOW)
+  const a = connectAs('a', '가', false, undefined, 'dog', '{"top":"top_musa","head":"head_gat"}')
+  await waitFor(a, 'where', place('entrance'))
+  const b = connectAs('b', '나', false, undefined, 'pig', { head: 'head_gat' }) // 글자가 아닌 옷 정보
+  await waitFor(b, 'where', place('entrance'))
+  a.emit('room:create', { isPublic: false })
+  const { code } = await waitFor(a, 'room')
+  b.emit('room:join', { code })
+  const wear = '{"head":"head_gat","top":"top_musa"}'
+  expect((await waitFor(b, 'room')).wears).toEqual([wear, ''])
+  a.emit('room:bot', { add: true })
+  await waitFor(a, 'room', (r) => r.bots === 1)
+  a.emit('room:start')
+  for (const socket of [a, b]) {
+    const { wears, state } = await waitFor(socket, 'game')
+    expect(wears).toEqual(state.players.map((p) => (p.name === '가' ? wear : ''))) // 차례 순서와 같은 순서, 컴퓨터는 빈 글자
+  }
 })
