@@ -770,15 +770,27 @@ button {
   position: absolute;
   top: 50%;
   right: calc(100% + 12px);
-  width: 30px;
-  height: 22px;
-  margin-top: -11px;
-  fill: #ffe58a;
-  filter: drop-shadow(0 2px 0 #3b2470);
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
   pointer-events: none;
 }
 
+/* 윷판 위 움직일 수 있는 내 말의 화살표: 머리 위에서 위아래로 살랑살랑 */
+.piece-arrow {
+  pointer-events: none;
+}
+
+@keyframes piece-arrow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .piece-arrow {
+    animation: piece-arrow 0.8s ease-in-out infinite;
+  }
+
   .dock-arrow {
     animation: dock-arrow 0.8s ease-in-out infinite;
   }

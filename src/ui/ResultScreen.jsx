@@ -2,8 +2,7 @@
 // - 우승 캐릭터가 받침대 위에 크게 서고, 머리에 픽셀 왕관을 쓴다
 // - 양옆에서 픽셀 폭죽이 번갈아 터지고 반짝이가 깜빡인다 (움직임 줄이기를 켠 사람에게는 멈춘 그림)
 // pieces: 그 게임의 말 개수 (3 또는 4). 서버가 결과와 함께 알려 준다
-import { useEffect, useState } from 'react'
-import { measureHeadTop, useLook } from '../net/look.js'
+import { useHatTop } from '../net/look.js'
 import NoticeScreen from './NoticeScreen.jsx'
 import CharacterStand from './CharacterStand.jsx'
 import { Fit, Plank, PlankButton } from './Plank.jsx'
@@ -56,21 +55,6 @@ const SPARKS = [
   { dx: 139, dy: 163, w: 20, delay: 1.1 },
   { dx: 112, dy: 190, w: 13, delay: 0.3 },
 ]
-
-// 맵에서 꾸민 모습이면 모자까지 포함한 머리 꼭대기 (왕관을 모자 위에 얹는다). 기본 동물이면 null
-function useHatTop(character, wear) {
-  const look = useLook(character, wear)
-  const [measured, setMeasured] = useState(null) // { look, top }
-  useEffect(() => {
-    if (!look) return
-    let live = true
-    measureHeadTop(look).then((top) => live && setMeasured({ look, top }), () => {}) // 못 재면 기본 자리에 둔다
-    return () => {
-      live = false
-    }
-  }, [look])
-  return look && measured?.look === look ? measured.top : null
-}
 
 export default function ResultScreen({ winner, pieces = 4, onBack }) {
   const hatTop = useHatTop(winner?.character, winner?.wear)

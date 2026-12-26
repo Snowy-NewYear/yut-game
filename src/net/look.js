@@ -7,7 +7,7 @@
 // svlook = { v:1, a:동물, w:입은 옷(sv_wear2 원문), cw, ch, ox, oy, img }
 //   그림은 칸 cw×ch가 5칸(서기, 걷기 1~4) × 4줄(앞, 왼쪽, 오른쪽, 뒤). 윷놀이는 첫 칸(앞모습, 서기)만 쓴다.
 //   칸 안의 (ox, oy)가 원래 32×32 동물 그림의 왼쪽 위다 (모자·날개가 몸 밖으로 나와도 안 잘리게 둘레가 있다)
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { cleanWear } from '../rules/wear.js'
 import { isInVillage, sendToVillage } from './village.js'
 
@@ -129,4 +129,19 @@ export async function measureHeadTop(look) {
   const g = canvas.getContext('2d')
   g.drawImage(img, look.ox + 8, 0, 16, look.ch, 0, 0, 16, look.ch)
   return headTop(g.getImageData(0, 0, 16, look.ch).data, look.oy)
+}
+
+// 맵에서 꾸민 모습이면 모자까지 포함한 머리 꼭대기 (왕관이나 화살표를 모자 위에 얹는다). 기본 동물이면 null
+export function useHatTop(character, wear) {
+  const look = useLook(character, wear)
+  const [measured, setMeasured] = useState(null) // { look, top }
+  useEffect(() => {
+    if (!look) return
+    let live = true
+    measureHeadTop(look).then((top) => live && setMeasured({ look, top }), () => {}) // 못 재면 기본 자리에 둔다
+    return () => {
+      live = false
+    }
+  }, [look])
+  return look && measured?.look === look ? measured.top : null
 }

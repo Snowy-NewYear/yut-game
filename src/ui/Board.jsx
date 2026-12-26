@@ -7,6 +7,7 @@ import { asset } from './assets.js'
 import { CHARACTERS } from './characters.js'
 import { CharacterArtSvg } from './CharacterArt.jsx'
 import { pedestalOf } from './CharacterStand.jsx'
+import { PieceArrow } from './GoldArrow.jsx'
 
 // 칸 번호들을 뒤쪽(위)부터: 앞에 있는 말이 뒤의 말을 가리도록 이 순서로 그린다
 const BACK_TO_FRONT = Object.keys(POINTS).map(Number).sort((a, b) => POINTS[a].y - POINTS[b].y)
@@ -113,6 +114,14 @@ export default function Board({ state, waitingBelow = false, clickablePieceIds =
             {clickable && <ellipse rx={hitRadius} ry={BODY_RY} cy={BODY_CY} className="hit" />}
           </g>
         )
+      })}
+
+      {/* 움직일 수 있는 말마다 머리 위에 화살표: 같은 캐릭터가 여럿이어도 내 말을 바로 찾게 (사용자 요청 2026-12-26)
+          말에 가려지지 않게 말 다음에 그리고, 누름은 받지 않는다 (App.css) */}
+      {BACK_TO_FRONT.map((pos) => {
+        const leader = getGroupAt(state, pos)[0]
+        if (!leader || !clickablePieceIds.includes(leader.id)) return null
+        return <PieceArrow key={`arrow-${pos}`} p={POINTS[pos]} player={state.players[leader.owner]} />
       })}
 
       {/* 완주 대기 표시 (말에 가려지지 않게 말 다음에 그린다)

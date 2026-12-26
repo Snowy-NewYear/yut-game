@@ -7,6 +7,7 @@
 // dock: 출발 대기 말 줄 (HomeDock), pointDock: 대기 말 줄 왼쪽에 화살표를 띄울지 (게임 처음에 어떤 말을 누를지 알려 준다)
 import { useState } from 'react'
 import ThrowButton from './ThrowButton.jsx'
+import GoldArrow from './GoldArrow.jsx'
 import { RoomFrame } from './LobbyArt.jsx'
 import YutSticks from './YutSticks.jsx'
 import { RESULT_LABELS } from '../rules/yut.js'
@@ -67,7 +68,7 @@ export default function ThrowPanel({ title, seconds, auto, pool, pointDock = fal
       {/* ④ 출발 대기 말 */}
       {dock && (
         <div className="panel-dock" style={{ height: parts.dock }}>
-          {pointDock && <DockArrow />}
+          {pointDock && <GoldArrow turned className="dock-arrow" />}
           {dock}
         </div>
       )}
@@ -98,15 +99,5 @@ export default function ThrowPanel({ title, seconds, auto, pool, pointDock = fal
         </div>
       </div>
     </>
-  )
-}
-
-// 대기 말 줄을 가리키는 픽셀 화살표 (조작부 바깥 왼쪽에서 오른쪽을 향해 살랑살랑)
-const ARROW = ['....oo..', '....ooo.', 'oooooooo', 'oooooooo', '....ooo.', '....oo..']
-function DockArrow() {
-  return (
-    <svg className="dock-arrow" viewBox="0 0 8 6" aria-hidden="true" shapeRendering="crispEdges">
-      {ARROW.flatMap((row, y) => [...row].map((ch, x) => (ch === 'o' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
-    </svg>
   )
 }

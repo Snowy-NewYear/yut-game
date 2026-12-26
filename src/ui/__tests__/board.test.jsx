@@ -5,6 +5,7 @@ import Board, { BODY_CY, BODY_RY } from '../Board.jsx'
 import { BOARD_H, BOARD_W, POINTS, BOARD_ART } from '../boardLayout.js'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
 import { GLOW } from '../aura.js'
+import { arrowTip } from '../GoldArrow.jsx'
 import { setPiece } from '../../rules/__tests__/helpers.js'
 
 const draw = (props) => renderToStaticMarkup(<Board hitRadius={56} {...props} />)
@@ -152,4 +153,20 @@ test('갈 칸 위에는 결과 이름(도·개·걸…)을 적지 않는다 (화
   const html = draw({ state: createGame(['가', '나']), targets, selectedPieceId: 0 })
   expect(html).not.toMatch(/<text[^>]*>걸<\/text>/)
   expect(html).toContain('aria-label="걸: 3번 칸으로 이동"')
+})
+
+test('움직일 수 있는 말마다 머리 위에 화살표 하나 (업힌 묶음도 하나). 말을 고르거나 내 차례가 아니면 없다', () => {
+  let s = setPiece(createGame(['가', '나']), 0, 'board', 5, [0, 5])
+  s = setPiece(setPiece(setPiece(s, 1, 'board', 5, [0, 5]), 2, 'board', 9, [0, 9]), 4, 'board', 12, [0, 12])
+  expect(count(draw({ state: s, clickablePieceIds: [0, 2, 3] }), /class="piece-arrow"/g)).toBe(2) // 3번은 출발 전 말
+  expect(draw({ state: s, selectedPieceId: 0 })).not.toContain('piece-arrow')
+  expect(draw({ state: s })).not.toContain('piece-arrow')
+})
+
+test('높은 모자를 쓰면 화살표가 조금 올라가지만, 맨 윗줄에서는 잘리지 않게 그대로다', () => {
+  expect(arrowTip(null, 290)).toBe(-66)
+  expect(arrowTip(4, 290)).toBe(-66) // 낮은 머리에 맞춰 내려오지는 않는다
+  expect(arrowTip(-4, 290)).toBeLessThan(-66)
+  expect(arrowTip(-14, 290)).toBe(-86) // 뒤 칸의 말을 가리지 않을 만큼만
+  expect(arrowTip(-14, 50)).toBe(-66)
 })
