@@ -46,7 +46,7 @@ const fake = (...inside) => ({ closest: (sel) => (sel.split(',').some((x) => ins
 test('판 밖을 누르면 취소, 판 안·완주 자리·나가기·확인 창은 취소가 아니다', () => {
   expect(isCancelTap(fake('.game'))).toBe(true) // 배경
   for (const cls of ['.game-panel', '.game-bar', '.game-home']) expect(isCancelTap(fake('.game', cls))).toBe(true)
-  for (const cls of ['.game-board', '.finish-spot', '.leave', '.dialog-back']) expect(isCancelTap(fake('.game', cls))).toBe(false)
+  for (const cls of ['.game-board', '.finish-spot', '.leave', '.dialog-back', '.emoji-box']) expect(isCancelTap(fake('.game', cls))).toBe(false)
 })
 
 test('중앙에서는 두 길의 도착 칸이 모두 나온다', () => {

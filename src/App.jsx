@@ -102,6 +102,8 @@ function Online({ identity, auth }) {
         onAction={(action) => send('game:action', { action })}
         onManual={() => send('game:manual')}
         onLeave={() => send('game:leave')}
+        emojis={server.emojis}
+        onEmoji={(emoji) => send('game:emoji', { emoji })}
       />
     )
   }

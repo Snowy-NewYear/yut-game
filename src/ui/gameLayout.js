@@ -91,6 +91,20 @@ export function gameLayout({ width, height, safe = {} }) {
     height: finishH,
   }
 
+  // 이모지 버튼: 조작부 바로 왼쪽 아래 (설정 버튼과 같은 크기). 고르는 창은 그 위로 열린다 (2개씩 세 줄).
+  // 윷판과 조작부 사이의 빈자리라 윷판을 가리지 않는다. 이모지와 말풍선은 윷판 위의 말보다 작게 (사용자 결정 2026-12-26)
+  const cell = phone ? 36 : 44 // 창에서 이모지 하나를 누르는 칸
+  const frame = 16 // 창의 테두리와 안쪽 여백 (양쪽 합)
+  const emojiButton = { left: panel.left - GAP - size, top: areaBottom - size, width: size, height: size }
+  const pickerH = cell * 3 + frame
+  const emoji = {
+    button: emojiButton,
+    picker: { left: panel.left - GAP - (cell * 2 + frame), top: emojiButton.top - 8 - pickerH, width: cell * 2 + frame, height: pickerH },
+    cell,
+    icon: phone ? 24 : 32, // 버튼과 창의 이모지 크기
+    bubble: Math.min(phone ? 28 : 40, Math.floor((board.width * 64) / 588) - 1), // 말풍선 크기 (플레이어 바). 윷판 위의 말(윷판 588px에 64px)보다 늘 작게
+  }
+
   // 완주한 말이 나가는 곳: 완주 팻말 가운데 (윷판 그림 좌표)
   const unit = BOARD_W / Math.max(1, boardW)
   const exit = {
@@ -99,5 +113,5 @@ export function gameLayout({ width, height, safe = {} }) {
   }
 
   // waitingBelow: "완주 대기 중" 글자를 도착점 칸 바로 아래(판 테두리)에 작게 쓸지 (PC). 휴대폰은 지금처럼 판 안쪽에
-  return { bar, board, finish, leave, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, parts, unit: dot, waitingBelow: !phone }
+  return { bar, board, emoji, finish, leave, settings, panel, exit, buttonHeight, matSize, dockHeight: dock, parts, unit: dot, waitingBelow: !phone }
 }

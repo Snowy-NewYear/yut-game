@@ -58,3 +58,17 @@ test.each(SIZES)('%i×%i: 낙으로 나간 가락(나무판 너비의 1.12배까
   const matLeft = panel.left + (panel.width - matSize) / 2
   expect(matLeft + matSize * 1.12).toBeLessThanOrEqual(width - (safe?.right ?? 0))
 })
+
+test.each([...SIZES, [740, 360, undefined]])('%i×%i: 이모지 버튼은 조작부 왼쪽 아래, 창은 그 위. 윷판·팻말·나가기를 가리지 않고, 이모지는 말보다 작다', (width, height, safe) => {
+  const { board, leave, finish, panel, bar, settings, emoji } = gameLayout({ width, height, safe })
+  const { button, picker } = emoji
+  for (const b of [button, picker]) for (const other of [board, leave, finish, panel, bar]) expect(hits(b, other)).toBe(false)
+  expect(hits(button, picker)).toBe(false)
+  expect(button.width).toBe(settings.width)
+  expect(button.left + button.width).toBeLessThan(panel.left)
+  expect(picker.top + picker.height).toBeLessThan(button.top)
+  // 윷판 위 말의 크기: 윷판 588px일 때 64px (2026-12-26 잰 값)
+  const piece = (board.width * 64) / 588
+  for (const size of [emoji.icon, emoji.bubble]) expect(size).toBeLessThan(piece)
+  expect(emoji.bubble).toBeLessThan(bar.height)
+})

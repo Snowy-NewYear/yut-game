@@ -1049,7 +1049,6 @@ button {
   text-overflow: ellipsis;
 }
 
-.pl .me,
 .pl-note {
   flex: none;
   font-size: 0.8em;
@@ -1110,6 +1109,114 @@ button {
 
   .pl .dn {
     gap: 2px;
+  }
+}
+
+/* 휴대폰: 4명이 해도 이름 4글자가 "…" 없이 보이게 글씨를 작게 (사용자 결정 2026-12-26, 가장 좁은 667px에서 잰 크기).
+   세로로 들면 화면을 돌려 그려서 화면 높이로는 알 수 없으므로 무대의 phone 표시로 고른다 */
+.stage.phone .pl {
+  font-size: 12px;
+}
+
+/* ---------- 이모지 (EmojiButton.jsx, PlayerBar.jsx) ---------- */
+.emoji-img {
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* 버튼: 설정 버튼과 같은 판. 방금 보내서 쉬는 동안은 흐리게 */
+.emoji-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 고르는 창: 조작부와 같은 남보라 판에 금색 테두리 */
+.emoji-picker {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  background: var(--ui-bg);
+  border: 3px solid #eeb766;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(20, 12, 50, 0.45);
+}
+
+.emoji-picker button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .emoji-picker button:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.emoji-picker button:active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* 말풍선: 이름 자리에 뜨고 꼬리는 왼쪽 캐릭터를 가리킨다 */
+.pl-who.talking {
+  position: relative;
+  align-self: stretch;
+}
+
+.pl-who.talking .nm {
+  visibility: hidden;
+}
+
+.pl-emoji {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  background: #fffaf0;
+  border: 2px solid #6e4638;
+  border-radius: 8px;
+}
+
+.pl-emoji::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  margin-top: -4px;
+  rotate: 45deg;
+  background: #fffaf0;
+  border: solid #6e4638;
+  border-width: 0 0 2px 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pl-emoji {
+    animation: emoji-pop 0.2s ease-out;
+  }
+}
+
+@keyframes emoji-pop {
+  from {
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.12);
   }
 }
 

@@ -19,6 +19,7 @@ import ThrowPanel from './ThrowPanel.jsx'
 import HomeDock from './HomeDock.jsx'
 import FinishSpot from './FinishSpot.jsx'
 import PlayerBar from './PlayerBar.jsx'
+import EmojiButton from './EmojiButton.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import SettingsButton from './SettingsButton.jsx'
 import { RoomFrame } from './LobbyArt.jsx'
@@ -45,8 +46,9 @@ const EFFECT_MS = 1100
 // - mySeat: 내 자리 번호
 // - onAction(action): { type: 'throw' } 또는 { type: 'move', move: { resultIndex, pieceId, route } }
 // - onManual(): 자동 진행 끄기 (컴퓨터가 대신 두던 내 차례를 내가 이어서 둔다)
+// - emojis: 지금 떠 있는 이모지 { 자리 번호: { emoji, key } }, onEmoji(id): 이모지 보내기
 // - onLeave(): 게임 나가기 (로비로). 오른쪽 위 [나가기] 버튼에서 한 번 묻고 부른다 (마을로는 로비의 [나가기] 버튼으로)
-export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }) {
+export default function GameScreen({ view, mySeat, onAction, onManual, onLeave, emojis, onEmoji }) {
   const [shown, setShown] = useState(view) // 지금 화면에 그리는 모습 (굴러가는 동안은 이전 모습)
   const [rollingSticks, setRollingSticks] = useState(null) // 굴러가는 중이면 새 윷가락 모양
   const [rollKey, setRollKey] = useState(0)
@@ -295,8 +297,11 @@ export default function GameScreen({ view, mySeat, onAction, onManual, onLeave }
       </div>
 
       <div className="game-bar" style={layout.bar}>
-        <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} />
+        <PlayerBar state={state} seats={seats} mySeat={mySeat} height={layout.bar.height} emojis={emojis} bubble={layout.emoji.bubble} />
       </div>
+
+      {/* 이모지: 조작부 왼쪽 아래 버튼. 내 차례가 아니어도 보낼 수 있다 */}
+      <EmojiButton box={layout.emoji} onSend={onEmoji} />
 
       {settingsOpen && (
         <SettingsDialog onClose={() => setSettingsOpen(false)} />

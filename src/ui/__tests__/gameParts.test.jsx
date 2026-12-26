@@ -6,6 +6,8 @@ import FinishSpot from '../FinishSpot.jsx'
 import { gameLayout } from '../gameLayout.js'
 import PlayerBar from '../PlayerBar.jsx'
 import ResultScreen from '../ResultScreen.jsx'
+import EmojiButton, { EmojiPicker } from '../EmojiButton.jsx'
+import { EMOJIS } from '../../rules/emojis.js'
 import { createGame, PLAYER_COLORS } from '../../rules/game.js'
 import { GLOW } from '../aura.js'
 import { setPiece } from '../../rules/__tests__/helpers.js'
@@ -78,7 +80,20 @@ test('플레이어 바: 컴퓨터와 나', () => {
   const html = draw(<PlayerBar state={createGame(['가', '컴퓨터1'])} seats={[{ kind: 'human', status: 'playing' }, { kind: 'bot', status: 'bot' }]} mySeat={0} />)
   expect(html).not.toContain('CPU')
   expect(html).toContain('컴퓨터1')
-  expect(html).toContain('(나)')
+  // 내 칸은 닉네임 대신 "나" (사용자 결정 2026-12-26: 휴대폰에서 이름이 잘려서)
+  expect(html).toContain('<span class="nm">나</span>')
+  expect(html).not.toContain('>가<')
+  expect(html).not.toContain('(나)')
+})
+
+test('플레이어 바: 이모지를 보낸 사람 칸에만 말풍선이 뜨고, 그동안 이름은 숨긴다', () => {
+  const s = createGame(['가', '다라'])
+  const html = draw(<PlayerBar state={s} seats={seatsOf(2)} mySeat={0} emojis={{ 1: { emoji: 'heart', key: 1 } }} />)
+  expect(count(html, /class="pl-emoji"/g)).toBe(1)
+  expect(html).toContain('emoji/heart.png')
+  expect(html).toContain('다라: 하트')
+  expect(count(html, /class="pl-who talking"/g)).toBe(1)
+  expect(draw(<PlayerBar state={s} seats={seatsOf(2)} mySeat={0} />)).not.toContain('pl-emoji')
 })
 
 test('플레이어 바: 10글자 이름이 모두 자동이어도 완주 수는 따로 남는다', () => {
@@ -90,8 +105,8 @@ test('플레이어 바: 10글자 이름이 모두 자동이어도 완주 수는 
 
 test('플레이어 바: 이름 묶음과 상태 묶음이 나뉘어 있다 (작은 휴대폰에서 두 줄로 쌓기 위해)', () => {
   const s = setPiece(createGame(['가나다라마바사아자차', '나']), 0, 'waiting', 0, [0, 19, 0])
-  const html = draw(<PlayerBar state={s} seats={seatsOf(2, 'away')} mySeat={0} />)
-  expect(html).toMatch(/class="pl-who">.*?가나다라마바사아자차.*?\(나\)<\/span><\/span><span class="pl-meta">.*?자동.*?대기 1.*?완주 0\/4/)
+  const html = draw(<PlayerBar state={s} seats={seatsOf(2, 'away')} mySeat={1} />)
+  expect(html).toMatch(/class="pl-who">.*?가나다라마바사아자차<\/span><\/span><span class="pl-meta">.*?자동.*?대기 1.*?완주 0\/4/)
 })
 
 test('출발 대기: 꺼낼 수 있으면 말 하나에만 아우라, 고르면 켜진 아우라 하나, 아니면 없음', () => {
@@ -170,4 +185,23 @@ test('우승 화면: 고른 말 개수로 문구', () => {
   const winner = { name: '가', color: '#e53935', character: 'rabbit' }
   expect(draw(<ResultScreen winner={winner} pieces={3} onBack={() => {}} />)).toContain('말 3개를 가장 먼저 완주했어요!')
   expect(draw(<ResultScreen winner={winner} onBack={() => {}} />)).toContain('말 4개를 가장 먼저 완주했어요!')
+})
+
+test('이모지 창: 이모지 6개가 버튼으로 나오고, 누르면 그 이모지를 알려 준다', () => {
+  const box = gameLayout({ width: 844, height: 390 }).emoji
+  let got = null
+  const html = draw(<EmojiPicker box={box} onPick={() => {}} />)
+  expect(count(html, /<button/g)).toBe(6)
+  for (const { id, label } of EMOJIS) {
+    expect(html).toContain(`emoji/${id}.png`)
+    expect(html).toContain(`aria-label="${label}"`)
+  }
+  EmojiPicker({ box, onPick: (id) => (got = id) }).props.children[1].props.onClick()
+  expect(got).toBe('heart')
+})
+
+test('이모지 버튼: 처음에는 창이 닫혀 있다', () => {
+  const html = draw(<EmojiButton box={gameLayout({ width: 844, height: 390 }).emoji} onSend={() => {}} />)
+  expect(html).toContain('aria-expanded="false"')
+  expect(count(html, /<button/g)).toBe(1)
 })

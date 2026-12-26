@@ -5,11 +5,14 @@
 import PieceIcon from './PieceIcon.jsx'
 import { auraOf } from './aura.js'
 import { pieceCount } from '../rules/game.js'
+import { EMOJIS } from '../rules/emojis.js'
+import { EmojiImage } from './EmojiButton.jsx'
 
 const SEAT_NOTES = { away: '자동', left: '나감' }
 
 // height: 바의 높이(px). 캐릭터 크기를 여기에 맞춘다
-export default function PlayerBar({ state, seats = [], mySeat = null, height = 42 }) {
+// emojis: 지금 떠 있는 이모지 { 자리 번호: { emoji, key } }, bubble: 말풍선 크기(px)
+export default function PlayerBar({ state, seats = [], mySeat = null, height = 42, emojis = {}, bubble = 28 }) {
   const total = pieceCount(state)
   return (
     <div className="player-bar" aria-label="플레이어">
@@ -19,6 +22,7 @@ export default function PlayerBar({ state, seats = [], mySeat = null, height = 4
         const waiting = mine.filter((p) => p.status === 'waiting').length
         const note = SEAT_NOTES[seats[owner]?.status]
         const color = auraOf(player.color)
+        const said = emojis[owner]
         const avatar = Math.round(height * 1.18) // 예전(0.72배)보다 크게: 바 높이보다 커서 머리가 바 위로 나온다
         return (
           <div
@@ -32,9 +36,21 @@ export default function PlayerBar({ state, seats = [], mySeat = null, height = 4
               <PieceIcon color={player.color} character={player.character} size={avatar} />
             </span>
             {/* 컴퓨터도 이름만 (이름이 '컴퓨터1'이라 CPU 표시는 뺐다, 수정 요청 2026-12-21) */}
-            <span className="pl-who">
-              <span className="nm">{player.name}</span>
-              {owner === mySeat && <span className="me">(나)</span>}
+            {/* 내 칸은 닉네임 대신 "나" (사용자 결정 2026-12-26) */}
+            {/* 이모지를 보내면 캐릭터 옆 이름 자리에 말풍선이 잠깐 뜬다 (윷판을 가리지 않게 바 안에). 그동안 이름은 숨긴다 */}
+            <span className={said ? 'pl-who talking' : 'pl-who'}>
+              <span className="nm">{owner === mySeat ? '나' : player.name}</span>
+              {said && (
+                <span
+                  key={said.key}
+                  className="pl-emoji"
+                  role="img"
+                  aria-label={`${owner === mySeat ? '나' : player.name}: ${EMOJIS.find((e) => e.id === said.emoji)?.label}`}
+                  style={{ width: bubble, height: bubble }}
+                >
+                  <EmojiImage id={said.emoji} size={bubble - 8} />
+                </span>
+              )}
             </span>
             <span className="pl-meta">
               {note && <span className="pl-note">{note}</span>}
